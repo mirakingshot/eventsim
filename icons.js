@@ -22,6 +22,8 @@
     [/governor gear mat/, "govmatschest"],
     [/pet adv/, "petadvmatchest"],
     [/forgehammer/, "forgehammer"],
+    [/finder xp/, "finderxp"],
+    [/buttery bone/, "butterybone"],
     [/mithril/, "mithril"],
     [/satin/, "satin"],
     [/thread/, "threads"],

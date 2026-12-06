@@ -31,6 +31,11 @@
       blurb: "Pick the Lucky Shop items you want and see the cheapest Lucky Packs to get there, with your wheel luck.",
       tags: ["Shop wishlist", "Wheel odds", "Pack planner"],
     },
+    {
+      href: "findersfortune.html", label: "Finder's Fortune", icon: "paw",
+      blurb: "How far your Buttery Bones and Royal Cans go, and whether buying more cans gets you the next chapter's rewards.",
+      tags: ["Chapter rewards", "Pack value"],
+    },
     // Hidden until its simulation is fixed (the page is still at fantasy-theater.html):
     // {
     //   href: "fantasy-theater.html", label: "Fantasy Theater", icon: "mask",
@@ -57,6 +62,7 @@
     mask: '<path d="M4 5c3 1.3 5.3 1.3 8 0 2.7 1.3 5 1.3 8 0v6a8 8 0 01-16 0z"/><path d="M8.5 10.5h1.5M14 10.5h1.5"/><path d="M9 14.5c1.8 1.3 4.2 1.3 6 0"/>',
     flask: '<path d="M9.5 3h5"/><path d="M10 3v6.2L5.2 17.4A2.4 2.4 0 007.3 21h9.4a2.4 2.4 0 002.1-3.6L14 9.2V3"/><path d="M7.4 14.5h9.2"/>',
     clover: '<path d="M12 12c-1.8-2.6-5.5-3-5.5-5.4A2.6 2.6 0 0112 5.2a2.6 2.6 0 015.5 1.4C17.5 9 13.8 9.4 12 12z"/><path d="M12 12c1.8 2.6 5.5 3 5.5 5.4a2.6 2.6 0 01-5.5 1.4 2.6 2.6 0 01-5.5-1.4C6.5 15 10.2 14.6 12 12z" transform="rotate(90 12 12)"/><path d="M12 12l2.5 8"/>',
+    paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="10.5" cy="5.8" r="1.8"/><circle cx="14.5" cy="5.8" r="1.8"/><circle cx="18" cy="9" r="1.8"/><path d="M12.5 11c-2.6 0-5 3.2-5 5.6 0 1.6 1.2 2.4 2.6 2.4 1 0 1.6-.5 2.4-.5s1.4.5 2.4.5c1.4 0 2.6-.8 2.6-2.4 0-2.4-2.4-5.6-5-5.6z"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',

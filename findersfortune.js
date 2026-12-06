@@ -1,0 +1,259 @@
+// Finder's Fortune: data and math. The page (findersfortune.html) draws everything.
+// Chapters are cleared stage by stage with Buttery Bones; a chapter's rewards are only
+// claimed once every stage in it is cleared. Royal Cans (10 bones each) carry over
+// between events, Buttery Bones don't.
+(function () {
+  "use strict";
+
+  const BONES_PER_CAN = 10;
+  const START_BONES = 60;   // given at the start of the event
+  const DAILY_BONES = 60;   // login mission, once a day
+  const GUIDE_FREE_BONES = 60; // free path of the Finder's Guide, assumed fully collected
+  const POPUP_BONES = 10;      // free popup pack before Finder Power Pack 2
+
+  // Reward names match the Value Guide masterlist where we know them.
+  // `guess: true` marks names that haven't been confirmed from the game yet.
+  const SPEED = "5m General Speed";
+  const ITEMS = {
+    paw: { name: "Finder XP" }, // levels you up for the Finder passes; not on the masterlist
+    tg: { name: "Truegold" },
+    shard: { name: "Mythic General Hero Shard" },
+    hammer: { name: "Forgehammer" },
+    speed: { name: SPEED },
+    island: { name: "Island Decoration", guess: true },
+    chest: { name: "Governor Gear Mats Chest" },
+  };
+  const R = (k, q) => [ITEMS[k].name, q];
+
+  // Every stage costs 10 Buttery Bones.
+  const CHAPTERS = [
+    { n: 1, stages: 5, rewards: [R("paw", 500), R("tg", 6), R("shard", 2), R("hammer", 9), R("speed", 30)] },
+    { n: 2, stages: 6, rewards: [R("paw", 600), R("tg", 9), R("shard", 2), R("hammer", 10), R("speed", 40)] },
+    { n: 3, stages: 8, rewards: [R("paw", 800), R("tg", 18), R("shard", 3), R("hammer", 12), R("speed", 60)] },
+    { n: 4, stages: 8, rewards: [R("paw", 800), R("tg", 21), R("shard", 3), R("hammer", 15), R("speed", 80)] },
+    { n: 5, stages: 10, rewards: [R("paw", 1000), R("island", 1), R("tg", 50), R("shard", 3), R("hammer", 24)] },
+    { n: 6, stages: 12, rewards: [R("paw", 1200), R("island", 1), R("tg", 75), R("chest", 30), R("shard", 3)] },
+    { n: 7, stages: 12, rewards: [R("paw", 1200), R("island", 1), R("tg", 75), R("chest", 30), R("shard", 3)] },
+    { n: 8, stages: 12, rewards: [R("paw", 1800), R("island", 1), R("tg", 90), R("chest", 40), R("shard", 5)] },
+    { n: 9, stages: 12, rewards: [R("paw", 1800), R("island", 1), R("tg", 90), R("chest", 40), R("shard", 5)] },
+    { n: 10, stages: 12, rewards: [R("paw", 2400), R("island", 1), R("tg", 90), R("chest", 40), R("shard", 5)] },
+  ];
+  const COSTS = CHAPTERS.map(() => 10); // bones per stage, by chapter
+
+  // Packs that give Royal Cans. More to come.
+  // `pass: true` packs pay out by Finder level; `cans` and `items` are the totals for all levels
+  // ("All Level Rewards"), assuming you collect them all during the event.
+  const PACKS = [
+    {
+      key: "guide", name: "Treasure Guide", priceUSD: 4.99, cans: 6, limit: 1, pass: true,
+      note: "Finder's Guide paid path · +10% Finder XP",
+      items: [
+        ["Gems", 2000], ["Truegold", 90], ["Lucky Hero Gear Chest", 8], ["Focusbell", 200],
+        ["Finder Portrait", 1], ["Mythic General Hero Shard", 7], ["Mythic Expedition Skill Manual", 2], ["1hr General Speed", 6],
+      ],
+    },
+    {
+      key: "trove", name: "Trove Map", priceUSD: 9.99, cans: 12, limit: 1, pass: true,
+      note: "Finder's Guide paid path · +20% Finder XP · a few rewards cut off in the screenshot aren't listed",
+      items: [
+        ["Gems", 5000], ["Truegold", 135], ["Lucky Hero Gear Chest", 20], ["Focusbell", 400],
+        ["Forgehammer", 30], ["Mythic Conquest Skill Manual", 8], ["Mythic Expedition Skill Manual", 4], ["3hr General Speed", 3], ["10K EXP Potion", 1],
+      ],
+    },
+    {
+      key: "power2", name: "Finder Power Pack 2", priceUSD: 4.99, cans: 5, limit: 1,
+      items: [
+        ["Focusbell", 100], ["Gems", 2500], ["Mythic General Hero Shard", 5], ["Truegold", 50],
+        [SPEED, 25], ["Yellow Badge", 25], ["Purple Chest", 2000], ["Wooden Crate", 1],
+      ],
+    },
+  ];
+
+  // ---------- progress ----------
+  // Spend `bones` stage by stage from (chapter index ci, stages already cleared s).
+  // Returns where you end up and which chapters you finish on the way.
+  function progress(costs, ci, s, bones) {
+    const cleared = [];
+    let spent = 0, spentClear = 0;
+    while (ci < CHAPTERS.length) {
+      const c = costs[ci];
+      if (!(c > 0) || bones - spent < c) break;
+      spent += c; s++;
+      if (s >= CHAPTERS[ci].stages) { cleared.push(ci); ci++; s = 0; spentClear = spent; }
+    }
+    const done = ci >= CHAPTERS.length;
+    const toNext = done ? 0 : (CHAPTERS[ci].stages - s) * costs[ci] - (bones - spent);
+    return { ci, s, spent, spentClear, left: bones - spent, cleared, done, toNext };
+  }
+
+  // Bones you have this event: loose Buttery Bones (gone when the event ends) and Royal Cans.
+  function budget(u, extraCans) {
+    // Finder's Guide free path and the free popup are always added (not part of "on hand").
+    const loose = u.bones + u.loginDays * DAILY_BONES + GUIDE_FREE_BONES + POPUP_BONES;
+    const cans = u.cans + (extraCans || 0);
+    return { loose, cans, total: loose + cans * BONES_PER_CAN };
+  }
+  // Spend smart: loose bones first, and open a Royal Can only when it helps finish a chapter.
+  // Stage progress resets each event, so cans spent on a chapter you don't finish are lost.
+  // `full` is how far everything would go (for "how short am I"); `end` is where you really stop.
+  function play(costs, ci, s, b, opened) {
+    const full = progress(costs, ci, s, b.total);
+    const need = Math.max(0, Math.ceil((full.spentClear - b.loose) / BONES_PER_CAN));
+    const open = opened == null ? Math.min(b.cans, need) : Math.min(b.cans, opened);
+    const end = progress(costs, ci, s, b.loose + open * BONES_PER_CAN);
+    return { full, end, opened: open, kept: b.cans - open };
+  }
+
+  // A fresh run of the event: everyone starts at chapter 1 with the free bones.
+  const FRESH_BONES = START_BONES + 3 * DAILY_BONES + GUIDE_FREE_BONES + POPUP_BONES;
+
+  // What finishing each chapter costs in Royal Cans, from a starting point with `loose` bones.
+  function canLadder(costs, ci, s, loose) {
+    const out = [];
+    let cum = 0, prevCans = 0;
+    for (let i = ci; i < CHAPTERS.length; i++) {
+      cum += (CHAPTERS[i].stages - (i === ci ? s : 0)) * costs[i];
+      const cans = Math.max(0, Math.ceil((cum - loose) / BONES_PER_CAN));
+      out.push({ ci: i, bones: cum, cans, step: cans - prevCans });
+      prevCans = cans;
+    }
+    return out;
+  }
+
+  // Best way to split Royal Cans across this event and the next few runs.
+  // starts[e] = { ci, s, loose } for each run; perEvent cans arrive before each later run.
+  // valueOf(ci) = dollar worth of a chapter's rewards. Ties go to using cans sooner, but only
+  // ever in amounts that exactly finish a chapter.
+  function canSchedule(costs, starts, cans0, perEvent, valueOf) {
+    const E = starts.length;
+    const maxPool = Math.min(2000, cans0 + perEvent * E);
+    // f[e][k] = reward value from opening k cans in run e (only finished chapters count).
+    const f = starts.map((st) => {
+      const lad = canLadder(costs, st.ci, st.s, st.loose);
+      const row = new Float64Array(maxPool + 1);
+      lad.forEach((r) => { if (r.cans <= maxPool) for (let k = r.cans; k <= maxPool; k++) row[k] += valueOf(r.ci); });
+      return row;
+    });
+    const V = Array.from({ length: E + 1 }, () => new Float64Array(maxPool + 1));
+    const pick = Array.from({ length: E }, () => new Int32Array(maxPool + 1));
+    for (let e = E - 1; e >= 0; e--) {
+      for (let c = 0; c <= maxPool; c++) {
+        let best = -1, bk = 0;
+        for (let k = 0; k <= c; k++) {
+          if (k > 0 && f[e][k] === f[e][k - 1]) continue; // these cans wouldn't finish anything
+          const nc = Math.min(maxPool, c - k + (e + 1 < E ? perEvent : 0));
+          const v = f[e][k] + V[e + 1][nc];
+          if (v >= best - 1e-9) { best = Math.max(best, v); bk = k; }
+        }
+        V[e][c] = best; pick[e][c] = bk;
+      }
+    }
+    const runs = [];
+    let c = Math.min(maxPool, cans0);
+    for (let e = 0; e < E; e++) {
+      const k = pick[e][c];
+      const st = starts[e];
+      const base = progress(costs, st.ci, st.s, st.loose).cleared;
+      const withCans = progress(costs, st.ci, st.s, st.loose + k * BONES_PER_CAN).cleared;
+      runs.push({ have: c, open: k, saved: c - k, free: base, gained: withCans.filter((x) => !base.includes(x)), value: f[e][k] - f[e][0] });
+      c = Math.min(maxPool, c - k + (e + 1 < E ? perEvent : 0));
+    }
+    return { runs, total: V[0][Math.min(maxPool, cans0)] };
+  }
+
+  function rewardItems(chapters) {
+    const m = new Map();
+    chapters.forEach((ci) => CHAPTERS[ci].rewards.forEach(([it, q]) => m.set(it, (m.get(it) || 0) + q)));
+    return m;
+  }
+  function packItems(add) {
+    const m = new Map();
+    add.forEach(({ key, n }) => {
+      const p = PACKS.find((x) => x.key === key);
+      p.items.forEach(([it, q]) => m.set(it, (m.get(it) || 0) + q * n));
+    });
+    return m;
+  }
+
+  // Every way to buy from what's left of each pack (limits are small).
+  function combos(remaining) {
+    let out = [{ add: [], price: 0, cans: 0 }];
+    PACKS.forEach((p) => {
+      const max = remaining[p.key] || 0;
+      const next = [];
+      out.forEach((c) => {
+        for (let n = 0; n <= max; n++) {
+          next.push(n ? { add: [...c.add, { key: p.key, n }], price: c.price + p.priceUSD * n, cans: c.cans + p.cans * n } : c);
+        }
+      });
+      out = next;
+    });
+    return out.sort((a, b) => a.price - b.price || b.cans - a.cans);
+  }
+
+  // ---------- values (Mira's KS Value Guide) ----------
+  const SHEET = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQTRHqvowpJsZVEXMTkBAK2orlNrEuHnkpcbK_c_-dA4YNPxhzq95mzzxm3OxVjh33QylX-W1IIWj-c/pub?single=true&output=csv&gid=";
+  const VALUES_URL = SHEET + "552825098";
+  const VALUES_PAGE = "https://mirakingshot.github.io/ks-value-guide/masterlist.html";
+  const DERIVED_SPEEDS = { [SPEED]: 1 / 12, "3hr General Speed": 3 };
+  // Saved 2026-11-24: dollars per item.
+  const VALUES_SNAPSHOT = withDerived({
+    "Gems": { unit: 4.7 / 25000 },
+    "Lucky Hero Gear Chest": { unit: 0.1967 },
+    "Truegold": { unit: 0.0715 },
+    "1hr General Speed": { unit: 0.1049 },
+    "Forgehammer": { unit: 0.1967 },
+    "Governor Gear Mats Chest": { unit: 0.1731 },
+    "Mythic General Hero Shard": { unit: 0.45 },
+  });
+  // Other General Speed sizes are priced from the 1hr one when the masterlist has no row for them.
+  function withDerived(m) {
+    const hr = m["1hr General Speed"];
+    if (hr) for (const [name, f] of Object.entries(DERIVED_SPEEDS)) if (!m[name]) m[name] = { unit: hr.unit * f, derived: true };
+    return m;
+  }
+  function parseCSV(t) {
+    const rows = []; let r = [], c = "", q = false;
+    for (let i = 0; i < t.length; i++) {
+      const ch = t[i];
+      if (q) { if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ",") { r.push(c); c = ""; }
+      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && t[i + 1] === "\n") i++; r.push(c); rows.push(r); r = []; c = ""; }
+      else c += ch;
+    }
+    if (c || r.length) { r.push(c); rows.push(r); }
+    const [h, ...b] = rows.filter((x) => x.some((v) => v.trim()));
+    if (!h) return [];
+    return b.map((x) => Object.fromEntries(h.map((k, i) => [k.trim().toLowerCase(), (x[i] || "").trim()])));
+  }
+  const money = (s) => parseFloat(String(s).replace(/[$,\s]/g, ""));
+  function parseValues(csv) {
+    const m = {};
+    for (const r of parseCSV(csv)) {
+      if (!r.item || /^(true|yes|1|x)$/i.test(r.superseded || "")) continue;
+      const qty = money(r.qty), usd = money(r.usd);
+      if (qty > 0 && isFinite(usd)) m[r.item] = { unit: usd / qty, source: r.source || "" };
+    }
+    return withDerived(m);
+  }
+  function valueItems(items, values) {
+    const rows = [], unpriced = [];
+    let total = 0;
+    for (const [item, qty] of items) {
+      if (!qty) continue;
+      const v = values[item];
+      if (!v) { unpriced.push({ item, qty }); continue; }
+      rows.push({ item, qty, unit: v.unit, value: v.unit * qty });
+      total += v.unit * qty;
+    }
+    rows.sort((a, b) => b.value - a.value);
+    return { rows, unpriced, total };
+  }
+
+  window.FF = {
+    BONES_PER_CAN, START_BONES, DAILY_BONES, GUIDE_FREE_BONES, POPUP_BONES, ITEMS, CHAPTERS, COSTS, PACKS,
+    FRESH_BONES, progress, budget, play, canLadder, canSchedule, rewardItems, packItems, combos,
+    VALUES_URL, VALUES_PAGE, VALUES_SNAPSHOT, parseValues, valueItems,
+  };
+})();

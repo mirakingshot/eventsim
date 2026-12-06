@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en" data-event="finder">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finder's Fortune</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Neutral palette: warm off-white, white cards, charcoal text, and a mix of amber / coral / green accents.
+     Each voyage has its own color (--ev), set from <html data-event="…">. Light only. */
+  :root {
+    color-scheme: light;
+    --shell: #fafaf8; --board: #f4f4f1; --panel: #ffffff; --panel-solid: #ffffff; --panel-line: #efeee9;
+    --white: #ffffff; --ink: #2b2b2e; --muted: #9a9a9f; --line: #ecebe6;
+    --amber: #f2a93b; --amber-soft: #fdf0dc; --amber-ink: #b26c0a;
+    --coral: #f06a6a; --coral-soft: #fde4e2; --coral-ink: #c43f3f;
+    --green: #74bd4f; --green-soft: #e8f5df; --green-ink: #4b8a2c;
+    --stone: #efeeea; --stone-ink: #6c6b70; --charcoal: #2b2b2e;
+    --ev: var(--amber); --ev-soft: var(--amber-soft); --ev-ink: var(--amber-ink);
+    /* role names kept from earlier themes */
+    --grad: var(--ev); --sage: transparent; --sage-dark: var(--charcoal);
+    --rose: var(--coral); --peach: var(--stone); --orange: var(--amber);
+    --purple: var(--ev); --lime: var(--green-soft); --lime-ink: var(--green-ink);
+    --navy: var(--ev); --navy-ink: #ffffff; --accent: var(--ev); --accent-ink: #ffffff; --accent-soft: var(--ev-soft);
+    --pill: #fbfbf9; --input: #ffffff; --select-bg: #ffffff;
+    --p-blue: var(--stone); --p-blue-ink: var(--stone-ink);
+    --p-lav: var(--stone); --p-pink: var(--coral-soft); --p-pink-ink: var(--coral-ink);
+    --p-peach: var(--amber-soft); --p-yellow-ink: var(--amber-ink);
+    --p-mint: var(--green-soft); --p-green-ink: var(--green-ink); --p-lav-ink: var(--stone-ink);
+    --warn-bg: var(--amber-soft); --warn-ink: #7a4a08; --ok: var(--green-ink);
+    --c-common: #9a9a9f; --c-premium: #4b8a2c; --c-exquisite: #d08a1c; --c-majestic: #d94e4e;
+    --shadow: 0 6px 24px rgba(60, 50, 30, .06);
+    --shadow-blue: 0 8px 18px rgba(60, 50, 30, .14);
+  }
+  :root[data-event="windward"] { --ev: var(--coral); --ev-soft: var(--coral-soft); --ev-ink: var(--coral-ink); }
+  :root[data-event="wavebound"] { --ev: var(--green); --ev-soft: var(--green-soft); --ev-ink: var(--green-ink); }
+  :root[data-event="light"] { --ev: var(--amber); --ev-soft: var(--amber-soft); --ev-ink: var(--amber-ink); }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); min-height: 100vh; background: var(--shell);
+    font: 14px/1.5 "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { padding: 0; position: relative; overflow-x: hidden; }
+  .contours { position: absolute; top: -30px; right: -60px; width: 640px; height: auto; pointer-events: none; opacity: .4; }
+  .page-head, .sub-head, .board { position: relative; }
+
+  /* page header — like "My Projects | 6 Running Projects" */
+  .page-head {
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 26px 32px 22px;
+  }
+  .page-title { display: flex; align-items: center; gap: 18px; margin-right: auto; }
+  .page-title h1 { font-size: 30px; font-weight: 500; letter-spacing: -.02em; margin: 0; line-height: 1.1; }
+  .page-title .count { padding-left: 18px; border-left: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+  .page-title .count b { color: var(--accent); font-weight: 600; }
+
+  /* segmented switch — like "Board | List" */
+  .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; border: 1px solid var(--line); background: var(--white); flex-wrap: wrap; }
+  .tabs button {
+    background: transparent; color: var(--muted); border: 0; font-weight: 500; font-size: 13px;
+    padding: 8px 16px; border-radius: 9px; box-shadow: none;
+  }
+  .tabs button:hover { color: var(--ink); background: var(--pill); }
+  .tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; box-shadow: var(--shadow-blue); }
+  .tabs button::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; background: var(--coral); }
+  .tabs button:nth-child(2)::before { background: var(--green); }
+  .tabs button:nth-child(3)::before { background: var(--amber); }
+  .tabs button[aria-pressed="true"]::before { background: #fff; }
+
+  /* sub header — like "Design Task ⌄" */
+  .sub-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 18px 32px 20px; }
+  .sub-head h2 { font-size: 21px; font-weight: 500; margin: 0; }
+  .sub-head .lede { flex-basis: 100%; color: var(--muted); margin: 0; max-width: 90ch; font-size: 13px; }
+
+  /* board — the soft grey area with white cards */
+  .board { background: var(--board); border-radius: 32px 0 0 0; padding: 26px 28px 28px; min-height: 60vh; }
+  @media (max-width: 900px) {
+    .page-head { padding: 18px 16px 16px; }
+    .page-title h1 { font-size: 24px; }
+    .sub-head { padding: 14px 16px 16px; }
+    .board { border-radius: 22px 22px 0 0; padding: 16px; }
+    .tabs { width: 100%; flex-direction: column; }
+    .tabs button { width: 100%; text-align: left; }
+  }
+
+  h2 { font-size: 17px; font-weight: 500; margin: 0 0 14px; letter-spacing: -.01em; }
+  h3 { font-size: 12px; margin: 18px 0 8px; color: var(--muted); font-weight: 500; }
+  .grid { display: grid; gap: 22px; grid-template-columns: 330px minmax(0, 1fr); align-items: start; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); }
+  .panel + .panel { margin-top: 22px; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .panel-head h2 { margin: 0; }
+  .pill-tag {
+    font-size: 11.5px; font-weight: 500; padding: 6px 14px; border-radius: 999px;
+    background: var(--lime); color: var(--lime-ink); white-space: nowrap;
+  }
+
+  label.field { display: grid; grid-template-columns: 1fr 156px; gap: 8px; align-items: center; margin: 10px 0; font-size: 13.5px; font-weight: 500; }
+  label.field small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; grid-column: 1; grid-row: 2; margin-top: -8px; }
+  label.field > input, label.field > select { grid-column: 2; grid-row: 1 / span 2; }
+  #waysTbl td:nth-child(3) { white-space: nowrap; }
+  input, select {
+    font: inherit; font-size: 13.5px; color: var(--ink); background: var(--input);
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; width: 100%; min-width: 0;
+  }
+  select { background-color: var(--select-bg); cursor: pointer; }
+  select option { background-color: var(--select-bg); color: var(--ink); }
+  input[type="checkbox"] { width: 18px; height: 18px; justify-self: end; accent-color: var(--accent); }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* stat cards — soft colored cards, each a different color (like the currency cards) */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .kpi { display: flex; flex-direction: column; padding: 14px 16px 12px; border-radius: 14px; background: var(--amber-soft); min-width: 0; }
+  .kpi:nth-child(2) { background: var(--coral-soft); }
+  .kpi:nth-child(3) { background: var(--stone); }
+  .kpi:nth-child(4) { background: var(--green-soft); }
+  .kpi .label { font-size: 11.5px; font-weight: 600; color: var(--amber-ink); }
+  .kpi:nth-child(2) .label { color: var(--coral-ink); }
+  .kpi:nth-child(3) .label { color: var(--stone-ink); }
+  .kpi:nth-child(4) .label { color: var(--green-ink); }
+  .kpi .value { font-size: 26px; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; margin: 10px 0 10px; font-variant-numeric: tabular-nums; }
+  .kpi .sub { margin-top: auto; padding-top: 8px; border-top: 1px solid rgba(43, 43, 46, .08); font-size: 11px; color: var(--muted); line-height: 1.35; }
+
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+  th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 12px; color: var(--muted); font-weight: 500; }
+  td.l, th.l { text-align: left; }
+  td.best { font-weight: 600; color: var(--c-premium); }
+  tr.chosen td { background: var(--accent-soft); }
+  tr.chosen td:first-child { font-weight: 600; border-radius: 10px 0 0 10px; }
+  tr.chosen td:last-child { border-radius: 0 10px 10px 0; }
+  tr.chosen td:first-child::after { content: " · using"; color: var(--muted); font-weight: 400; font-size: 11px; }
+  tr.reached td { color: var(--muted); }
+  tr.pickable { cursor: pointer; }
+  tr.pickable:hover td { background: var(--pill); }
+  tr.pickable:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  tr.goal td, tr.goal:hover td { background: var(--charcoal); color: #fff; }
+  tr.goal td .ok { color: #fff; }
+  .covered { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 2px 10px; border-radius: 6px; background: var(--line); color: var(--muted); }
+  tr.goal td .covered { background: rgba(255, 255, 255, .16); color: #fff; }
+  tr.goal td:first-child { border-radius: 10px 0 0 10px; }
+  tr.goal td:last-child { border-radius: 0 10px 10px 0; }
+  tr.next td { background: var(--p-peach); }
+  tr.next td:first-child { border-radius: 10px 0 0 10px; }
+  tr.next td:last-child { border-radius: 0 10px 10px 0; }
+
+  /* goal box */
+  .goal-box { margin-top: 14px; border-radius: 14px; padding: 16px 18px; background: var(--pill); border: 1px solid var(--line); }
+  .goal-empty {
+    display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 13.5px; font-weight: 500;
+    margin: -16px -18px; padding: 14px 18px; border-radius: 14px; background: var(--peach);
+  }
+  .goal-empty::before {
+    content: "+"; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--grad); color: var(--accent-ink); font-size: 18px; line-height: 1; flex: none;
+  }
+  .goal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .goal-kicker { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .goal-title { font-size: 16px; font-weight: 600; }
+  .goal-head button { padding: 6px 14px; font-size: 12px; }
+  .buy-list { list-style: none; margin: 0; padding: 0; }
+  .buy-list li, .goal-total, .goal-sub { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+  .buy-list li { padding: 9px 12px; margin: 6px 0; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 13.5px; font-weight: 500; }
+  .goal-total { margin-top: 10px; padding: 0 12px; font-size: 15px; align-items: baseline; }
+  .goal-total b { font-size: 22px; font-weight: 600; color: var(--rose); }
+  .goal-sub { padding: 0 12px; font-size: 12.5px; color: var(--muted); }
+  .goal-line { font-size: 13.5px; }
+
+  td input { width: 72px; text-align: right; padding: 5px 10px; border-radius: 8px; }
+  .table-wrap { overflow-x: auto; }
+  .warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 12px; padding: 10px 14px; font-size: 13px; margin-top: 12px; }
+  .note { color: var(--muted); font-size: 12.5px; margin-bottom: 0; }
+  .note a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .note a:hover { text-decoration: underline; }
+  .callout { background: var(--p-blue); color: var(--ink); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; font-size: 13.5px; }
+  button {
+    font: inherit; border: 0; border-radius: 10px; padding: 9px 18px; cursor: pointer;
+    background: var(--grad); color: #fff; font-weight: 500; font-size: 13px;
+    box-shadow: var(--shadow-blue);
+  }
+  button.ghost { background: var(--white); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 3px 10px rgba(60, 50, 30, .06); border-radius: 999px; }
+  button.ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  /* packs */
+  .stepper { display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
+  .stepper button {
+    width: 30px; height: 30px; padding: 0; background: var(--panel); color: var(--ink);
+    border: 1px solid var(--line); font-size: 16px; border-radius: 8px; box-shadow: none;
+  }
+  .stepper button:not(:disabled):hover { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .stepper button:disabled { opacity: .35; cursor: default; }
+  .stepper span { width: 28px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pack {
+    display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin: 8px 0;
+    font-size: 13.5px; font-weight: 500; padding: 10px 10px 10px 14px; border-radius: 12px; background: var(--pill); border: 1px solid var(--line);
+  }
+  .pack small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+
+  .ok { color: var(--ok); font-weight: 600; }
+  .t-common { color: var(--c-common); font-weight: 600; }
+  .t-premium { color: var(--c-premium); font-weight: 600; }
+  .t-exquisite { color: var(--c-exquisite); font-weight: 600; }
+  .t-majestic { color: var(--c-majestic); font-weight: 600; }
+  .own { display: none; }
+  .own.show { display: block; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 10px; border-radius: 6px; background: var(--p-blue); color: var(--p-blue-ink); margin-left: 6px; vertical-align: middle; }
+  .sub-head .tag { margin-left: 0; font-size: 12px; padding: 3px 12px; }
+
+  .start-here { display: inline-flex; align-items: center; gap: 6px; margin: -4px 0 10px; padding: 3px 12px 3px 10px; border-radius: 999px; background: var(--ev-soft); color: var(--ev-ink); font-size: 12px; font-weight: 600; }
+  .start-here::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ev); }
+  .credits { margin: 26px auto 0; width: fit-content; padding: 8px 16px; border-radius: 10px; font-size: 12.5px; color: var(--muted); }
+  .credits a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  .credits a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+  /* ---------- Finder's Fortune ---------- */
+  :root[data-event="finder"] { --ev: var(--amber); --ev-soft: var(--amber-soft); --ev-ink: var(--amber-ink); }
+  .contours g { stroke: #f6d6a4; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .top-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: stretch; }
+  .top-row > .panel, .grid .panel { margin-top: 0; }
+  .stack { display: grid; gap: 22px; }
+  .page-head, .sub-head { max-width: 1260px; }
+  .board > * { max-width: 1200px; }
+  @media (max-width: 900px) { .top-row { grid-template-columns: minmax(0, 1fr); } }
+  .fixed-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; padding: 10px 14px; border-radius: 12px; background: var(--pill); border: 1px solid var(--line); font-size: 13.5px; font-weight: 500; }
+  .fixed-row small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+  .fixed-row b { font-variant-numeric: tabular-nums; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .item-ic { width: 22px; height: 22px; object-fit: contain; vertical-align: middle; margin: -3px 8px -3px 0; }
+  .rw { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: flex-end; }
+  .rw span { white-space: nowrap; font-size: 12.5px; }
+  .kpi-ic { width: 26px; height: 26px; object-fit: contain; vertical-align: -3px; margin-right: 8px; }
+  .rw .item-ic { width: 18px; height: 18px; margin: -2px 4px -2px 0; }
+  .assumed { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--amber-soft); color: var(--amber-ink); margin-left: 6px; vertical-align: 1px; }
+  tr.here td { background: var(--p-peach); }
+  tr.here td:first-child { border-radius: 10px 0 0 10px; }
+  tr.here td:last-child { border-radius: 0 10px 10px 0; }
+  .bar { position: relative; height: 6px; border-radius: 999px; background: var(--stone); margin-top: 6px; overflow: hidden; min-width: 80px; }
+  .bar i { position: absolute; inset: 0 auto 0 0; background: var(--ev); border-radius: inherit; }
+  .verdict { font-weight: 600; }
+  .verdict.good { color: var(--green-ink); }
+  .verdict.meh { color: var(--amber-ink); }
+  .verdict.bad { color: var(--coral-ink); }
+  td.l .note { display: block; margin: 2px 0 0; font-size: 11.5px; }
+  .verdict-big { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+  .verdict-why { margin: 4px 0 0; font-size: 13px; color: var(--ink); }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 14px; }
+  .opt { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .opt.on { border-color: var(--green); box-shadow: 0 0 0 1px var(--green) inset; }
+  .opt-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .opt-tag { font-size: 11px; padding: 2px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green-ink); }
+  .opt-total { font-size: 24px; font-weight: 600; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .opt-sub { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+  .opt ul { list-style: none; margin: 0; padding: 0; }
+  .opt li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--panel-line); font-size: 12.5px; }
+  .opt li span { color: var(--muted); white-space: nowrap; }
+  .opt li b { font-weight: 500; text-align: right; }
+  .save-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin-bottom: 8px; }
+  @media (max-width: 900px) { .save-inputs { grid-template-columns: minmax(0, 1fr); } }
+  .pack h3, #packs h3 { margin: 14px 0 4px; }
+</style>
+</head>
+<body>
+<main>
+  <svg class="contours" viewBox="0 0 600 260" aria-hidden="true"><g fill="none" stroke-width="1" transform="rotate(-14 470 30)"><ellipse cx="470" cy="30" rx="60" ry="34"/><ellipse cx="470" cy="30" rx="84" ry="49"/><ellipse cx="470" cy="30" rx="108" ry="64"/><ellipse cx="470" cy="30" rx="132" ry="79"/><ellipse cx="470" cy="30" rx="156" ry="94"/><ellipse cx="470" cy="30" rx="180" ry="109"/><ellipse cx="470" cy="30" rx="204" ry="124"/><ellipse cx="470" cy="30" rx="228" ry="139"/><ellipse cx="470" cy="30" rx="252" ry="154"/><ellipse cx="470" cy="30" rx="276" ry="169"/><ellipse cx="470" cy="30" rx="300" ry="184"/></g></svg>
+  <header class="page-head">
+    <div class="page-title">
+      <h1>Finder's Fortune</h1>
+      <span class="count">made for <b>#1584</b></span>
+    </div>
+  </header>
+
+  <div class="sub-head">
+    <h2>Buttery Bones planner</h2>
+    <p class="lede">Every stage costs Buttery Bones, and a chapter's rewards are only claimed once you clear all of its stages.
+      Enter where you are and what you hold to see how far your bones go, and whether buying more Royal Cans gets you to the next chapter's rewards.</p>
+  </div>
+
+  <div class="board">
+  <div class="grid stack">
+    <div class="top-row">
+      <section class="panel">
+        <span class="start-here">start here 😊</span>
+        <h2>Where you are</h2>
+        <label class="field">Current chapter <small>The chapter you're working on</small>
+          <select id="chapter"></select></label>
+        <label class="field">Stages cleared in it <small id="stageHint"></small>
+          <input id="stage" type="number" min="0" step="1" value="0"></label>
+        <label class="field"><span><img class="item-ic" src="images/items/butterybone.png" alt=""> Buttery Bones on hand</span> <small>Gone when the event ends · leave out the Finder's Guide free path and free popup, they're added below</small>
+          <input id="bones" type="number" min="0" step="1" value="60"></label>
+        <label class="field">Royal Cans in inventory <small>10 bones each · they carry over to the next event</small>
+          <input id="cans" type="number" min="0" step="1" value="0"></label>
+        <label class="field">Event day <small>It's a 3-day event</small>
+          <select id="day"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option></select></label>
+        <label class="field">Today's login bones collected <small>Tick once they're in your Buttery Bones above</small>
+          <input id="claimed" type="checkbox"></label>
+        <div class="fixed-row"><div><img class="item-ic" src="images/items/butterybone.png" alt=""> Login bones still to come <small>60 a day from the login mission</small></div><b id="loginLeft"></b></div>
+        <div class="fixed-row"><div><img class="item-ic" src="images/items/butterybone.png" alt=""> Finder's Guide free path <small>Assumed fully collected</small></div><b>60</b></div>
+        <div class="fixed-row"><div><img class="item-ic" src="images/items/butterybone.png" alt=""> Free popup pack <small>Before Finder Power Pack 2</small></div><b>10</b></div>
+        <p class="note">Free over the whole event: 60 at the start + 60 a day × 3 days + 60 from the Finder's Guide free path + 10 from the free popup = 310 Buttery Bones.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Packs with Royal Cans</h2>
+        <p class="note" style="margin:-6px 0 6px">Mark packs you've ALREADY bought (their cans should already be in your Royal Cans count). What's left is what the planner can suggest.</p>
+        <div id="packs"></div>
+        <p class="note">More packs coming soon.</p>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Your run</h2><span class="pill-tag" id="runTag"></span></div>
+      <div class="kpis" id="kpis"></div>
+      <p class="note" id="runNote"></p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Use your Royal Cans now, or save them?</h2><span class="pill-tag" id="saveTag"></span></div>
+      <p class="note" style="margin:-6px 0 12px">Finder's Fortune comes back, chapters start over each time, and Royal Cans carry over. Your free bones always cover the first chapters, so cans only ever pay for the last chapters you reach, and they only count if they finish one.</p>
+      <div class="save-inputs">
+        <label class="field">Future runs to plan for <small>Besides this event</small>
+          <select id="runs"><option value="1">Next run</option><option value="2">Next 2 runs</option><option value="3">Next 3 runs</option></select></label>
+        <label class="field">Royal Cans you'll get before each future run <small>From packs you usually buy · 0 if none</small>
+          <input id="perRun" type="number" min="0" step="1" value="0"></label>
+      </div>
+      <div class="callout" id="saveCallout"></div>
+      <div class="table-wrap"><table id="saveTbl"></table></div>
+      <h3>What each chapter costs in Royal Cans</h3>
+      <div class="table-wrap"><table id="ladderTbl"></table></div>
+      <p class="note" id="saveNote"></p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Is buying more worth it?</h2><span class="pill-tag" id="buyTag"></span></div>
+      <div class="callout" id="buyCallout"></div>
+      <div class="opts" id="buyCards" style="margin-bottom:18px"></div>
+      <h3>Every combination</h3>
+      <div class="table-wrap"><table id="buyTbl"></table></div>
+      <p class="note">"Value" is everything a buy adds on top of what you already have, divided by its price: 2× or more is a good deal, under 1× costs more than it gives. "Bones alone" leaves out the pack's items. Cans that can't finish a chapter now still count if they finish one in a later run.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Chapters</h2><span class="pill-tag" id="chTag"></span></div>
+      <div class="table-wrap"><table id="chTbl"></table></div>
+      <p class="note" id="chNote"></p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Spend vs value</h2><span class="pill-tag" id="valueTag"></span></div>
+      <p class="note" style="margin:-6px 0 14px">What the packs you've bought cost, against what everything you collect this event would cost in regular packs: the chapters you'll clear plus the packs' own items. This includes the chapters your free bones clear anyway, so it's a summary of your event, not a guide to the next buy: for that, use "Is buying more worth it?" above.</p>
+      <div class="kpis" id="valueKpis"></div>
+      <h3>By item</h3>
+      <div class="table-wrap"><table id="valueTbl"></table></div>
+      <p class="note" id="valueNote"></p>
+      <div class="row" style="margin-top:12px"><button class="ghost" id="reset">Reset all to defaults</button></div>
+    </section>
+  </div>
+
+  <footer class="credits">made with love by <a href="https://mirakingshot.github.io/" target="_blank" rel="noopener">Mira [238339221]</a></footer>
+  </div>
+</main>
+
+<script src="nav.js"></script>
+<script src="icons.js"></script>
+<script src="findersfortune.js"></script>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n, d) => (isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: d == null ? 0 : d }) : "—");
+  const usd = (n) => "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const usdItem = (n) => (n >= 1 ? usd(n) : "$" + n.toFixed(4));
+  const STORE = "findersfortune-calc-v1";
+  const CH = FF.CHAPTERS;
+  const INPUTS = ["chapter", "stage", "bones", "cans", "day", "claimed", "runs", "perRun"];
+  const EVENT_DAYS = 3;
+  const valOf = (el) => (el.type === "checkbox" ? el.checked : el.value);
+
+  let state = { bought: {} };
+  CH.forEach((c, i) => { const o = document.createElement("option"); o.value = i; o.textContent = "Chapter " + c.n; $("chapter").appendChild(o); });
+  { const o = document.createElement("option"); o.value = CH.length; o.textContent = "All cleared"; $("chapter").appendChild(o); }
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || "null");
+    if (saved) {
+      Object.assign(state, saved.state || {});
+      if (saved.inputs) for (const [k, v] of Object.entries(saved.inputs)) { const el = $(k); if (!el) continue; if (el.type === "checkbox") el.checked = !!v; else el.value = v; }
+    }
+  } catch (e) { /* storage unavailable */ }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify({ state, inputs: Object.fromEntries(INPUTS.map((k) => [k, valOf($(k))])) })); } catch (e) { /* ignore */ }
+  }
+  const num = (id) => Math.max(0, Math.floor(+$(id).value || 0));
+
+  function user() {
+    const ci = Math.min(CH.length, num("chapter"));
+    const s = ci < CH.length ? Math.min(CH[ci].stages - 1, num("stage")) : 0;
+    const day = Math.min(EVENT_DAYS, Math.max(1, num("day")));
+    const loginDays = EVENT_DAYS - day + ($("claimed").checked ? 0 : 1);
+    return { ci, s, bones: num("bones"), cans: num("cans"), loginDays };
+  }
+  const remaining = () => Object.fromEntries(FF.PACKS.map((p) => [p.key, Math.max(0, p.limit - (state.bought[p.key] || 0))]));
+
+  // ---------- packs ----------
+  function stepper(n, max, label, onSet) {
+    const st = document.createElement("div"); st.className = "stepper";
+    const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.disabled = n <= 0;
+    minus.setAttribute("aria-label", "One fewer " + label);
+    const val = document.createElement("span"); val.textContent = n;
+    const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.disabled = n >= max;
+    plus.setAttribute("aria-label", "One more " + label);
+    minus.onclick = () => onSet(Math.max(0, n - 1));
+    plus.onclick = () => onSet(Math.min(max, n + 1));
+    st.append(minus, val, plus);
+    return st;
+  }
+  function renderPacks() {
+    const box = $("packs"); box.innerHTML = "";
+    const group = (title, list) => {
+      if (!list.length) return;
+      const h = document.createElement("h3"); h.textContent = title; box.appendChild(h);
+      list.forEach((p) => {
+        const n = state.bought[p.key] || 0;
+        const row = document.createElement("div"); row.className = "pack";
+        row.innerHTML = `<div>${p.name} <small>${usd(p.priceUSD)} · ${p.cans} Royal Cans (${fmt(p.cans * FF.BONES_PER_CAN)} bones)${p.pass ? " over all Finder levels" : ""} · ${p.limit} per event${p.note ? " · " + p.note : ""}</small></div>`;
+        row.appendChild(stepper(n, p.limit, p.name, (v) => { state.bought[p.key] = v; renderPacks(); update(); }));
+        box.appendChild(row);
+      });
+    };
+    group("Finder's Guide paid paths · they level up alongside the free path; assumes you finish every level this event", FF.PACKS.filter((p) => p.pass));
+    group("Power packs", FF.PACKS.filter((p) => !p.pass));
+  }
+
+  // ---------- values ----------
+  const data = { values: FF.VALUES_SNAPSHOT, live: false, error: null };
+  const worth = (items) => FF.valueItems(items, data.values);
+  async function loadData() {
+    try {
+      const r = await fetch(FF.VALUES_URL); if (!r.ok) throw new Error("HTTP " + r.status);
+      const vm = FF.parseValues(await r.text());
+      if (!Object.keys(vm).length) throw new Error("empty sheet");
+      data.values = vm; data.live = true;
+    } catch (e) { data.error = e.message || String(e); }
+    update();
+  }
+  const isGuess = (item) => Object.values(FF.ITEMS).some((x) => x.guess && x.name === item);
+  const rewardList = (items) => `<div class="rw">${items.map(([it, q]) => `<span>${itemIcon(it)}${fmt(q)} ${it}${isGuess(it) ? "<span class=\"assumed\">?</span>" : ""}</span>`).join("")}</div>`;
+
+  // ---------- main ----------
+  function update() {
+    const u = user();
+    $("stage").max = u.ci < CH.length ? CH[u.ci].stages - 1 : 0;
+    $("stageHint").textContent = u.ci < CH.length ? `0 to ${CH[u.ci].stages - 1} · chapter ${CH[u.ci].n} has ${CH[u.ci].stages} stages` : "Every chapter is done";
+    const costs = FF.COSTS;
+
+    const b = FF.budget(u, 0);
+    $("loginLeft").textContent = `${u.loginDays} × 60 = ${fmt(u.loginDays * FF.DAILY_BONES)}`;
+    const pl = FF.play(costs, u.ci, u.s, b);
+    const now = pl.end, full = pl.full;
+    // Every chapter you'll have this event: the ones already claimed before your current
+    // chapter, plus the ones your bones will still clear.
+    const claimed = CH.map((_, i) => i).filter((i) => i < u.ci);
+    const allCleared = claimed.concat(now.cleared);
+    const nowItems = FF.rewardItems(allCleared);
+    const nowVal = worth(nowItems).total;
+    // What you've spent on packs this event, and everything it and the chapters are worth.
+    const boughtAdd = FF.PACKS.filter((p) => state.bought[p.key]).map((p) => ({ key: p.key, n: state.bought[p.key] }));
+    const packIt = FF.packItems(boughtAdd);
+    const sv = { spend: boughtAdd.reduce((a, x) => a + FF.PACKS.find((p) => p.key === x.key).priceUSD * x.n, 0), chapters: nowVal, packs: worth(packIt).total };
+    sv.total = sv.chapters + sv.packs; sv.nCh = allCleared.length;
+
+    // What each purchase would add, on top of the Buttery Bones and Royal Cans you already have.
+    const P = planner(u, costs, b);
+    const buyRows = evalBuys(u, costs, b, P);
+    const bestBuy = buyRows.filter((r) => r.single).sort((a, b2) => b2.total / b2.o.price - a.total / a.o.price)[0];
+
+    // KPIs
+    const kpi = (l, v, sub) => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${sub}</div></div>`;
+    const endAt = now.done ? "All chapters cleared" : `Chapter ${CH[now.ci].n}, ${now.s}/${CH[now.ci].stages} stages`;
+    $("kpis").innerHTML =
+      kpi("Bones to spend", itemIcon("Buttery Bones", "kpi-ic") + fmt(b.total), `${fmt(b.loose)} Buttery Bones + ${fmt(b.cans)} Royal Cans × 10`) +
+      kpi("You'll reach", now.done ? "The end" : `Ch ${CH[now.ci].n} · ${now.s}/${CH[now.ci].stages}`, allCleared.length ? `chapter${allCleared.length > 1 ? "s" : ""} ${allCleared.map((i) => CH[i].n).join(", ")} claimed` : "no chapter cleared yet") +
+      kpi("Next chapter's rewards", full.done ? "—" : `${fmt(full.toNext)} bones`, full.done ? "nothing left to clear" : `short${b.cans ? ", counting your cans" : ""} · ${fmt(Math.ceil(full.toNext / FF.BONES_PER_CAN))} more Royal Cans to clear chapter ${CH[full.ci].n}`) +
+      (bestBuy ? kpi("Best next buy", `${fmt(bestBuy.total / bestBuy.o.price, 1)}×`, `${label(bestBuy.o)}: +${usd(bestBuy.total)} for ${usd(bestBuy.o.price)} · bones alone ${fmt(bestBuy.bonesVal / bestBuy.o.price, 1)}×`)
+        : kpi("Best next buy", "—", "no packs left to buy"));
+    $("runTag").textContent = endAt;
+    $("runNote").innerHTML = `Loose bones are spent first, since they vanish when the event ends. Royal Cans are only opened when they finish a chapter: stage progress resets every event, so cans spent on a chapter you don't finish are lost. ` +
+      `This view opens every can that helps this event (<b>${fmt(pl.opened)}</b>, keeping <b>${fmt(pl.kept)}</b>); see "Use your Royal Cans now, or save them?" below for whether that's the best move. Assumes you clear every stage on the first try.`;
+
+    renderSave(u, costs, b, pl);
+    renderBuy(buyRows, P);
+    renderChapters(u, costs, now, b.total);
+    renderValue(nowItems, packIt, sv);
+    save();
+  }
+
+  // ---------- use now or save ----------
+  function renderSave(u, costs, b, pl) {
+    const future = Math.min(3, Math.max(1, num("runs")));
+    const perRun = num("perRun");
+    const chVal = CH.map((_, i) => worth(FF.rewardItems([i])).total);
+    const valueOf = (ci) => chVal[ci];
+    const here = { ci: u.ci, s: u.s, loose: b.loose };
+    const fresh = { ci: 0, s: 0, loose: FF.FRESH_BONES };
+    const starts = [here, ...Array(future).fill(fresh)];
+    const best = FF.canSchedule(costs, starts, b.cans, perRun, valueOf);
+
+    const r0 = best.runs[0];
+    const runName = (e) => (e === 0 ? "This event" : e === 1 ? "Next run" : `Run +${e}`);
+    const chList = (l) => (l.length ? "ch " + l.map((i) => CH[i].n).join(", ") : "—");
+    $("saveTag").textContent = b.cans ? `${fmt(b.cans)} Royal Cans` : "no Royal Cans yet";
+
+    // Score one choice: open k cans this event, then do the best possible with the rest later.
+    const baseNow = FF.progress(costs, u.ci, u.s, b.loose).cleared;
+    const option = (k) => {
+      const now = FF.progress(costs, u.ci, u.s, b.loose + k * FF.BONES_PER_CAN);
+      const gained = now.cleared.filter((ci) => !baseNow.includes(ci));
+      const nowVal = gained.reduce((a, ci) => a + chVal[ci], 0);
+      const later = FF.canSchedule(costs, starts.slice(1), b.cans - k + perRun, perRun, valueOf);
+      const laterVal = later.runs.reduce((a, r) => a + r.value, 0);
+      const lastRun = later.runs[later.runs.length - 1];
+      return { k, gained, nowVal, laterVal, total: nowVal + laterVal, later: later.runs, left: lastRun ? lastRun.saved : b.cans - k, reach: now.cleared.length ? Math.max(...now.cleared) : null };
+    };
+    const useNow = option(pl.opened), saveAll = option(0), bestOpt = option(r0.open);
+
+    // Chapter 10 this event: how many cans it takes, against what you have.
+    const lNow = FF.canLadder(costs, u.ci, u.s, b.loose);
+    const toEnd = lNow.length ? lNow[lNow.length - 1].cans : 0;
+    const endLine = u.ci >= CH.length ? "" : toEnd <= b.cans
+      ? `You have enough Royal Cans to clear <b>every chapter up to 10</b> this event (it takes ${fmt(toEnd)}).`
+      : `Clearing all the way to <b>chapter 10</b> this event takes <b>${fmt(toEnd)}</b> Royal Cans. You have ${fmt(b.cans)}, so you're ${fmt(toEnd - b.cans)} short` +
+        (pl.opened ? ` and would stop after ${useNow.reach != null ? "chapter " + CH[useNow.reach].n : "your current chapter"}.` : ".");
+
+    const card = (title, o, tag, on) => `<div class="opt${on ? " on" : ""}"><div class="opt-head"><span>${title}</span>${tag ? `<span class="opt-tag">${tag}</span>` : ""}</div>` +
+      `<div class="opt-total">${usd(o.total)}</div><div class="opt-sub">worth across this event + ${future === 1 ? "next run" : `next ${future} runs`}</div>` +
+      `<ul><li><span>Open now</span><b>${fmt(o.k)} can${o.k === 1 ? "" : "s"}</b></li>` +
+      `<li><span>This event</span><b>${o.nowVal ? `+${usd(o.nowVal)} · ${chList(o.gained)}` : "nothing extra"}</b></li>` +
+      o.later.map((r, i) => `<li><span>${runName(i + 1)}</span><b>${r.value ? `+${usd(r.value)} · opens ${fmt(r.open)}, ${chList(r.gained)}` : "nothing extra"}</b></li>`).join("") +
+      `<li><span>Still saved after</span><b>${fmt(o.left)}</b></li></ul></div>`;
+
+    let verdict, why;
+    const same = (a, b2) => Math.abs(a - b2) < 0.005;
+    if (!b.cans && !perRun) {
+      verdict = "You don't have any Royal Cans yet";
+      why = "Enter the Royal Cans in your inventory above to compare using them now with saving them. The table below shows what each chapter costs in cans.";
+    } else if (!pl.opened) {
+      verdict = `Save your ${fmt(b.cans)} Royal Can${b.cans === 1 ? "" : "s"}`;
+      why = `They can't finish another chapter this event, and cans spent on a chapter you don't finish are lost when progress resets.`;
+    } else if (r0.open === pl.opened) {
+      verdict = `Use ${fmt(pl.opened)} Royal Can${pl.opened === 1 ? "" : "s"} now`;
+      why = same(useNow.total, saveAll.total)
+        ? `Saving them gets you the same ${usd(saveAll.total)}, not more. Every run starts the same way, so a can finishes the same chapters whether you open it now or next time, and using it now gets you the rewards sooner.`
+        : `That's ${usd(useNow.total - saveAll.total)} more than saving them all (${usd(saveAll.total)}).`;
+      if (useNow.left && pl.kept) why += ` Keep the other ${fmt(pl.kept)}: they can't finish another chapter this event.`;
+    } else {
+      verdict = `Open ${fmt(r0.open)} now and save ${fmt(b.cans - r0.open)}`;
+      why = `That's worth ${usd(bestOpt.total)}, against ${usd(useNow.total)} if you open every can that helps now. The saved cans combine with the ones you get later to reach the deeper chapters (8–10), which pay more per can than chapters 5–7.`;
+    }
+
+    const cards = [card("Use them now", useNow, r0.open === pl.opened && pl.opened ? "best" : "", r0.open === pl.opened && pl.opened)];
+    if (r0.open !== pl.opened && r0.open !== 0) cards.push(card("Best split", bestOpt, "best", true));
+    cards.push(card("Save them all", saveAll, r0.open === 0 && b.cans ? "best" : "", r0.open === 0 && b.cans));
+    $("saveCallout").innerHTML = `<div class="verdict-big">${verdict}</div><p class="verdict-why">${why}</p>` +
+      (b.cans || perRun ? `<div class="opts">${cards.join("")}</div>` : "") +
+      (endLine ? `<p class="verdict-why" style="margin:12px 0 0">${endLine}</p>` : "");
+
+    $("saveTbl").innerHTML = `<thead><tr><th>Run</th><th>Free bones reach</th><th>Royal Cans on hand</th><th>Open</th><th>Cans finish</th><th>Worth from cans</th><th>Saved after</th></tr></thead><tbody>` +
+      best.runs.map((r, e) => {
+        const st = starts[e], fp = FF.progress(costs, st.ci, st.s, st.loose);
+        return `<tr class="${e === 0 ? "here" : ""}"><td>${runName(e)}</td><td>${fp.done ? "The end" : `Ch ${CH[fp.ci].n} · ${fp.s}/${CH[fp.ci].stages}`}</td>` +
+          `<td>${fmt(r.have)}</td><td><b>${fmt(r.open)}</b></td><td>${chList(r.gained)}</td><td>${r.value ? usd(r.value) : "—"}</td><td>${fmt(r.saved)}</td></tr>`;
+      }).join("") + "</tbody>";
+
+    // Can ladder: this event vs a fresh run.
+    const lFresh = FF.canLadder(costs, 0, 0, FF.FRESH_BONES);
+    const cell = (l, i) => {
+      const r = l.find((x) => x.ci === i);
+      if (!r) return `<td>—</td><td>—</td>`;
+      if (!r.cans) return `<td><span class="covered">free bones</span></td><td>—</td>`;
+      return `<td>${fmt(r.cans)}<span class="note" style="display:block;margin:0;font-size:11px">+${fmt(r.step)} for this chapter</span></td><td>${r.step ? usd(chVal[i] / r.step) : "—"}</td>`;
+    };
+    $("ladderTbl").innerHTML = `<thead><tr><th>Chapter</th><th>Worth</th><th>This event: cans to clear</th><th>Worth per can</th><th>Fresh run: cans to clear</th><th>Worth per can</th></tr></thead><tbody>` +
+      CH.map((c, i) => `<tr><td>${c.n}</td><td>${usd(chVal[i])}</td>${i < u.ci ? `<td><span class="covered">claimed</span></td><td>—</td>` : cell(lNow, i)}${cell(lFresh, i)}</tr>`).join("") + "</tbody>";
+    $("saveNote").innerHTML = `"Cans to clear" is the running total from where that run starts; a chapter is only worth it if you have enough cans to reach it. ` +
+      `A fresh run starts at chapter 1 with ${fmt(FF.FRESH_BONES)} free bones (60 at the start + 60 a day × 3 + 60 from the Finder's Guide free path + 10 from the free popup). Worth leaves out Finder XP (it levels up the Finder passes rather than having a pack price) and Island Decorations, which aren't priced. ` +
+      `Cans still saved after the last run aren't given a value.`;
+  }
+
+  // ---------- buying more ----------
+  const packName = (key) => FF.PACKS.find((x) => x.key === key).name;
+  const label = (o) => (o.add.length ? o.add.map((a) => `${a.n > 1 ? a.n + "× " : ""}${packName(a.key)}`).join(" + ") : "Nothing more");
+
+  // The best plan for a given number of Royal Cans, across this event and the future runs set in
+  // the "use now or save" section. Only the worth the cans add is counted.
+  function planner(u, costs, b) {
+    const future = Math.min(3, Math.max(1, num("runs")));
+    const perRun = num("perRun");
+    const chVal = CH.map((_, i) => worth(FF.rewardItems([i])).total);
+    const starts = [{ ci: u.ci, s: u.s, loose: b.loose }, ...Array(future).fill({ ci: 0, s: 0, loose: FF.FRESH_BONES })];
+    const cache = new Map();
+    const plan = (cans) => {
+      if (!cache.has(cans)) {
+        const runs = FF.canSchedule(costs, starts, cans, perRun, (ci) => chVal[ci]).runs;
+        cache.set(cans, { runs, now: runs[0].value, total: runs.reduce((a, r) => a + r.value, 0), openNow: runs[0].open });
+      }
+      return cache.get(cans);
+    };
+    return { plan, future, chVal };
+  }
+
+  // Each way to buy from what's left: what its cans add (this event and later runs) and its items.
+  function evalBuys(u, costs, b, P) {
+    const base = P.plan(b.cans);
+    return FF.combos(remaining()).filter((o) => o.price > 0).map((o) => {
+      const w = P.plan(b.cans + o.cans);
+      const bonesVal = w.total - base.total, nowPart = w.now - base.now;
+      const reach = FF.progress(costs, u.ci, u.s, b.loose + w.openNow * FF.BONES_PER_CAN);
+      const pkVal = worth(FF.packItems(o.add)).total;
+      return { o, single: o.add.length === 1 && o.add[0].n === 1, bonesVal, nowPart, laterPart: bonesVal - nowPart, pkVal, total: bonesVal + pkVal, reach, gained: w.runs[0].gained };
+    });
+  }
+
+  function renderBuy(rows, P) {
+    const runsTxt = P.future === 1 ? "next run" : `next ${P.future} runs`;
+    const mult = (v, p) => `${fmt(v / p, 1)}×`;
+    // Negative when the new cans let you spend more of your own now, leaving fewer for later runs.
+    const laterTxt = (v) => (v > 0.004 ? `+${usd(v)} (cans carried over)` : v < -0.004 ? `<span class="verdict bad" style="font-weight:500">−${usd(-v)}</span> (your own cans used now instead)` : "nothing extra");
+    const cls = (x) => (x >= 2 ? "good" : x >= 1 ? "meh" : "bad");
+    const word = (x) => (x >= 2 ? "Worth it" : x >= 1 ? "Break-even-ish" : "Not worth it");
+    $("buyTag").textContent = rows.length ? `${rows.length} option${rows.length > 1 ? "s" : ""}` : "nothing left to buy";
+
+    // One card per pack you can still buy.
+    const singles = rows.filter((r) => r.single);
+    const card = (r) => {
+      const x = r.total / r.o.price, xb = r.bonesVal / r.o.price;
+      return `<div class="opt${x >= 2 ? " on" : ""}"><div class="opt-head"><span>${label(r.o)} · ${usd(r.o.price)}</span><span class="verdict ${cls(x)}">${word(x)}</span></div>` +
+        `<div class="opt-total">${mult(r.total, r.o.price)}</div><div class="opt-sub">+${usd(r.total)} of value for ${usd(r.o.price)}</div><ul>` +
+        `<li><span>Its ${fmt(r.o.cans)} Royal Cans</span><b>+${usd(r.bonesVal)} <span class="verdict ${cls(xb)}" style="font-weight:500">(${mult(r.bonesVal, r.o.price)} alone)</span></b></li>` +
+        `<li><span>· this event</span><b>${r.nowPart ? `+${usd(r.nowPart)} · ${r.gained.length ? "ch " + r.gained.map((i) => CH[i].n).join(", ") : ""}` : "nothing extra"}</b></li>` +
+        `<li><span>· ${runsTxt}</span><b>${laterTxt(r.laterPart)}</b></li>` +
+        `<li><span>Pack items</span><b>+${usd(r.pkVal)}</b></li></ul></div>`;
+    };
+    $("buyCards").innerHTML = singles.length ? singles.map(card).join("") : `<p class="note">No packs left to buy this event.</p>`;
+
+    $("buyTbl").innerHTML = `<thead><tr><th>Buy</th><th>Price</th><th>+ Royal Cans</th><th>Cans' worth: this event</th><th>${P.future === 1 ? "Next run" : "Later runs"}</th><th>Pack items</th><th>You'd reach now</th><th>Value</th></tr></thead><tbody>` +
+      (rows.length ? rows.map((r) => `<tr><td class="l">${label(r.o)}</td><td>${usd(r.o.price)}</td><td>+${fmt(r.o.cans)}</td>` +
+        `<td>${r.nowPart ? usd(r.nowPart) : "—"}</td><td>${Math.abs(r.laterPart) > 0.004 ? (r.laterPart < 0 ? "−" : "") + usd(Math.abs(r.laterPart)) : "—"}</td><td>${usd(r.pkVal)}</td>` +
+        `<td>${r.reach.done ? "The end" : `Ch ${CH[r.reach.ci].n} · ${r.reach.s}/${CH[r.reach.ci].stages}`}</td>` +
+        `<td><span class="verdict ${cls(r.total / r.o.price)}">${mult(r.total, r.o.price)}</span><span class="note" style="display:block;margin:0;font-size:11px">bones alone ${mult(r.bonesVal, r.o.price)}</span></td></tr>`).join("")
+        : `<tr><td colspan="8" class="note">Nothing left to buy.</td></tr>`) + "</tbody>";
+
+    const best = singles.slice().sort((a, b2) => b2.total / b2.o.price - a.total / a.o.price)[0];
+    const bestBones = singles.slice().sort((a, b2) => b2.bonesVal / b2.o.price - a.bonesVal / a.o.price)[0];
+    $("buyCallout").innerHTML = !best ? "There are no packs left to buy this event." :
+      `With what you have now, the best buy is <b>${label(best.o)}</b>: ${mult(best.total, best.o.price)} its price in value.` +
+      (bestBones && bestBones.bonesVal > 0 ? ` For the bones alone, <b>${label(bestBones.o)}</b> is best at ${mult(bestBones.bonesVal, bestBones.o.price)}.` : ` None of the packs' cans add anything on their own right now.`) +
+      ` <span class="note">Cans are valued by what they add to your best plan, including cans you'd carry into the ${runsTxt} (set in the section above). Pack items count at their regular-pack price.</span>`;
+  }
+
+  function renderChapters(u, costs, now, total) {
+    let cum = 0;
+    $("chTbl").innerHTML = `<thead><tr><th>Chapter</th><th>Stages</th><th>Bones per stage</th><th>To clear</th><th>Rewards</th><th>Worth</th><th>Status</th></tr></thead><tbody>` +
+      CH.map((c, i) => {
+        let status, need = 0;
+        if (i < u.ci) status = '<span class="covered">Claimed</span>';
+        else {
+          const left = c.stages - (i === u.ci ? u.s : 0);
+          need = left * costs[i]; cum += need;
+          const pct = Math.min(1, total / cum);
+          status = cum <= total ? '<span class="ok">✓ You can clear it</span>'
+            : `${fmt(cum - total)} bones short<div class="bar"><i style="width:${(pct * 100).toFixed(0)}%"></i></div>`;
+        }
+        const v = worth(new Map(c.rewards)).total;
+        return `<tr class="${i === now.ci ? "here" : i < u.ci ? "reached" : ""}"><td>${c.n}</td><td>${c.stages}</td>` +
+          `<td>${fmt(costs[i])}</td>` +
+          `<td>${i < u.ci ? "—" : fmt(need)}${i >= u.ci ? `<span class="note" style="display:block;margin:0;font-size:11px">${fmt(cum)} total</span>` : ""}</td>` +
+          `<td>${rewardList(c.rewards)}</td><td>${usd(v)}</td><td>${status}</td></tr>`;
+      }).join("") + "</tbody>";
+    $("chTag").textContent = `${fmt(CH.reduce((a, c, i) => a + c.stages * costs[i], 0))} bones for all 10`;
+    $("chNote").innerHTML = `"To clear" is what's left in each chapter from where you are; the small number is the running total. Every stage costs 10 Buttery Bones. Rewards marked ? have names we haven't confirmed, so they aren't priced.`;
+  }
+
+  function renderValue(chItems, pkItems, sv) {
+    const all = new Map(chItems);
+    for (const [k, q] of pkItems) all.set(k, (all.get(k) || 0) + q);
+    const v = worth(all);
+    const kpi = (l, val, sub) => `<div class="kpi"><div class="label">${l}</div><div class="value">${val}</div><div class="sub">${sub}</div></div>`;
+    const ratio = sv.spend ? sv.total / sv.spend : null;
+    $("valueKpis").innerHTML =
+      kpi("You've spent", usd(sv.spend), sv.spend ? "on packs this event" : "free to play") +
+      kpi("Worth collected", usd(sv.total), `${usd(sv.chapters)} from ${sv.nCh} chapter${sv.nCh === 1 ? "" : "s"} + ${usd(sv.packs)} from pack items`) +
+      kpi("Value", ratio == null ? "Free" : `${fmt(ratio, 1)}×`, ratio == null ? "nothing spent" : ratio >= 1 ? `${usd(sv.total - sv.spend)} more than you paid` : `${usd(sv.spend - sv.total)} less than you paid`);
+    $("valueTag").textContent = data.live ? "Live prices" : "Saved prices";
+    const q = (n) => (n ? fmt(n) : "—");
+    $("valueTbl").innerHTML = `<thead><tr><th>Item</th><th>From chapters</th><th>From packs</th><th>Regular price each</th><th>Worth</th></tr></thead><tbody>` +
+      (v.rows.length ? v.rows.map((r) => `<tr><td>${itemIcon(r.item)}${r.item}</td><td>${q(chItems.get(r.item))}</td><td>${q(pkItems.get(r.item))}</td><td>${usdItem(r.unit)}</td><td><b>${usd(r.value)}</b></td></tr>`).join("")
+        : `<tr><td colspan="5" class="note">No chapters cleared or packs bought yet.</td></tr>`) + "</tbody>";
+    const sp = data.values["5m General Speed"];
+    $("valueNote").innerHTML = (v.unpriced.length ? `Not priced, so not counted: ${v.unpriced.map((x) => `${fmt(x.qty)} ${x.item}`).join(", ")}. ` : "") +
+      (sp && sp.derived ? "5m General Speeds are priced as 1/12 of a 1hr General Speed. " : "") +
+      (data.live ? `Prices load live from <a href="${FF.VALUES_PAGE}" target="_blank" rel="noopener">Mira's KS Value Guide masterlist</a>.`
+        : `Couldn't load the live <a href="${FF.VALUES_PAGE}" target="_blank" rel="noopener">masterlist</a>${data.error ? ` (${data.error})` : ""}, so these are the prices saved on 2026-11-24.`);
+  }
+
+  // ---------- wiring ----------
+  INPUTS.forEach((k) => $(k).addEventListener($(k).type === "checkbox" || $(k).tagName === "SELECT" ? "change" : "input", update));
+  $("chapter").addEventListener("change", () => { $("stage").value = 0; update(); });
+  $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
+
+  renderPacks();
+  update();
+  loadData();
+})();
+</script>
+</body>
+</html>
