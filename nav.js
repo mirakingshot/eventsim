@@ -3,7 +3,7 @@
 // the Value Guide tile and a phone menu, and adds the "ksn-on" class to <body>.
 //
 // To add a simulator, add an entry to PAGES (the home page lists it automatically).
-// Recurring events are listed first; one-time seasonal events set `seasonal` (the season's name)
+// Recurring events are listed first, alphabetically; one-time seasonal events set `seasonal` (the season's name)
 // and `retired: true` once they're over, which keeps the page but marks it retired.
 // `children` are views inside one page (matched by URL parameters), so a page like
 // Voyage keeps its sub-events together.
@@ -266,7 +266,7 @@
       <a class="ksn-brand" href="${HOME.href}">${LOGO("ksnlg-side")}<span><b>Mira's KS</b><small>Event simulators</small></span></a>
       <nav aria-label="Site">${itemHTML(HOME, cur)}</nav>
       <div class="ksn-label">Recurring events</div>
-      <nav aria-label="Recurring events">${PAGES.filter((p) => !p.seasonal).map((p) => itemHTML(p, cur)).join("")}</nav>
+      <nav aria-label="Recurring events">${PAGES.filter((p) => !p.seasonal).sort((a, b) => a.label.localeCompare(b.label)).map((p) => itemHTML(p, cur)).join("")}</nav>
       ${PAGES.some((p) => p.seasonal) ? `<div class="ksn-label">Seasonal events</div>
       <nav aria-label="Seasonal events">${PAGES.filter((p) => p.seasonal).map((p) => itemHTML(p, cur)).join("")}</nav>` : ""}
       <div class="ksn-label">More</div>
