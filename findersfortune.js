@@ -74,6 +74,13 @@
         ["1hr General Speed", 50],
       ],
     },
+    {
+      key: "power4", name: "Finder Power Pack 4", priceUSD: 19.99, cans: 12, limit: 1,
+      items: [
+        ["Focusbell", 400], ["Gems", 10000], ["Mythic General Hero Shard", 20], ["Truegold", 200],
+        ["1hr General Speed", 100],
+      ],
+    },
   ];
 
   // ---------- progress ----------

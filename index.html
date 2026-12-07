@@ -395,10 +395,15 @@
   }
   queueTiers();
   if (T && window.AS) {
-    Promise.all([window.AS.VALUES_URL, window.AJ ? window.AJ.SHOPS_URL : null].map((u) => (u ? fetch(u).then((r) => (r.ok ? r.text() : null)).catch(() => null) : null)))
-      .then(([csv, shopCsv]) => {
-        if (!csv || !Object.keys(window.AS.parseValues(csv)).length) return;
-        Object.assign(tierData, { csv, shopCsv, live: true });
+    // Live prices, Alchemy's shop, and Finder's packs (the popups tab adds packs like Power Pack 4).
+    Promise.all([window.AS.VALUES_URL, window.AJ ? window.AJ.SHOPS_URL : null, window.FF ? window.FF.POPUPS_URL : null].map((u) => (u ? fetch(u).then((r) => (r.ok ? r.text() : null)).catch(() => null) : null)))
+      .then(([csv, shopCsv, popups]) => {
+        let packs = 0;
+        try { packs = popups ? window.FF.applyPacks(popups) : 0; } catch (e) {}
+        const live = !!csv && Object.keys(window.AS.parseValues(csv)).length > 0;
+        if (!live && !packs) return;
+        if (packs) for (const k in tierCache) delete tierCache[k];
+        if (live) Object.assign(tierData, { csv, shopCsv, live: true });
         queueTiers();
       });
   }
