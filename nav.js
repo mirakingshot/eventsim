@@ -3,6 +3,8 @@
 // the Value Guide tile and a phone menu, and adds the "ksn-on" class to <body>.
 //
 // To add a simulator, add an entry to PAGES (the home page lists it automatically).
+// Recurring events are listed first; one-time seasonal events set `seasonal` (the season's name)
+// and `retired: true` once they're over, which keeps the page but marks it retired.
 // `children` are views inside one page (matched by URL parameters), so a page like
 // Voyage keeps its sub-events together.
 (function () {
@@ -28,6 +30,7 @@
     },
     {
       href: "luckycabin.html", label: "Lucky Cabin", icon: "clover",
+      seasonal: "Harvest Festival", retired: true, // one-time seasonal event: kept, marked retired
       blurb: "Pick the Lucky Shop items you want and see the cheapest Lucky Packs to get there, with your wheel luck.",
       tags: ["Shop wishlist", "Wheel odds", "Pack planner"],
     },
@@ -76,6 +79,7 @@
     cards: '<rect x="3.5" y="6" width="10" height="14" rx="1.8" transform="rotate(-10 8.5 13)"/><rect x="10.5" y="4" width="10" height="14" rx="1.8" transform="rotate(8 15.5 11)"/><path d="M15.6 8.6l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
     paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="10.5" cy="5.8" r="1.8"/><circle cx="14.5" cy="5.8" r="1.8"/><circle cx="18" cy="9" r="1.8"/><path d="M12.5 11c-2.6 0-5 3.2-5 5.6 0 1.6 1.2 2.4 2.6 2.4 1 0 1.6-.5 2.4-.5s1.4.5 2.4.5c1.4 0 2.6-.8 2.6-2.4 0-2.4-2.4-5.6-5-5.6z"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
     out: '<path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M18 14v4a1 1 0 01-1 1H6a1 1 0 01-1-1V7a1 1 0 011-1h4"/>',
@@ -110,6 +114,10 @@
   .ksn-item { position: relative; }
   .ksn-item.on { background: var(--ksn-soft); color: var(--ksn-ink); font-weight: 600; }
   .ksn-item.on .ksn-ico { color: var(--ksn-accent); }
+  .ksn-retired { margin-left: auto; font-size: 10px; font-weight: 600; padding: 1px 7px; border-radius: 6px; background: var(--ksn-hover); color: var(--ksn-muted); letter-spacing: .02em; }
+  .ksn-item.ksn-old:not(.on) { color: var(--ksn-muted); }
+  .ksn-item.ksn-old { white-space: nowrap; }
+  .ksn-retired { flex: none; }
   .ksn-ext .ksn-out { width: 13px; height: 13px; margin-left: auto; opacity: .55; stroke-width: 2.2; }
   .ksn-item.on::before { content: ""; position: absolute; left: -13px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--ksn-accent); }
   .ksn-subs { list-style: none; margin: 2px 0 8px 23px; padding: 0 0 0 16px; border-left: 1.5px solid var(--ksn-line); }
@@ -168,6 +176,53 @@
     .ksn-close { position: absolute; top: 22px; right: 14px; }
   }
   @media (min-width: 901px) { .ksn-close { display: none; } }
+
+  /* Active events calendar (same idea as the Value Guide's) */
+  .ksn-cal { position: absolute; top: 22px; right: 28px; z-index: 25; }
+  .ksn-bell {
+    all: unset; box-sizing: border-box; cursor: pointer; position: relative; width: 40px; height: 40px;
+    display: grid; place-items: center; border-radius: 50%; color: var(--ksn-ink); transition: background .15s;
+  }
+  .ksn-bell:hover, .ksn-bell[aria-expanded="true"] { background: #fff; }
+  .ksn-bell:focus-visible { outline: 2px solid var(--ksn-accent); outline-offset: 3px; }
+  .ksn-bell .ksn-ico { width: 21px; height: 21px; }
+  .ksn-badge {
+    position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
+    border-radius: 999px; background: var(--ksn-accent); color: #fff; font-size: 10.5px; font-weight: 700;
+    display: grid; place-items: center; border: 2px solid #faf9f6;
+  }
+  .ksn-badge[hidden], .ksn-evpop[hidden] { display: none; }
+  .ksn-evpop {
+    position: absolute; right: 0; top: 48px; width: 320px; max-width: calc(100vw - 32px); box-sizing: border-box;
+    background: #fff; border-radius: 20px; box-shadow: 0 20px 50px rgba(90, 70, 40, .16); padding: 14px 16px 10px; color: var(--ksn-ink);
+  }
+  .ksn-evpop-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .ksn-evpop-head strong { font-size: 15px; font-weight: 700; }
+  .ksn-evpop-x { all: unset; cursor: pointer; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: var(--ksn-muted); }
+  .ksn-evpop-x:hover { background: var(--ksn-soft); }
+  .ksn-evpop-x .ksn-ico { width: 16px; height: 16px; }
+  .ksn-evlist { list-style: none; margin: 0; padding: 0; }
+  .ksn-ev { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--ksn-line); }
+  .ksn-evlist .ksn-ev:first-child { border-top: 0; }
+  .ksn-ev-dot { flex: none; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: #5bb36a; box-shadow: 0 0 0 4px #e3f3e5; }
+  .ksn-ev.upcoming .ksn-ev-dot { background: #e9b949; box-shadow: 0 0 0 4px #fbf0d4; }
+  .ksn-ev-main { display: flex; flex-direction: column; min-width: 0; }
+  .ksn-ev-main strong { font-size: 14px; font-weight: 600; }
+  .ksn-ev-main span { font-size: 12px; color: var(--ksn-muted); }
+  .ksn-ev-main a {
+    align-self: flex-start; margin-top: 6px; padding: 4px 11px; border-radius: 999px; background: var(--ksn-soft);
+    font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; color: var(--ksn-ink);
+  }
+  .ksn-ev-main a:hover { color: var(--ksn-accent); }
+  .ksn-ev-sub { margin: 10px 0 0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ksn-muted); }
+  .ksn-ev-none { font-size: 13px; color: var(--ksn-muted); margin: 4px 0 8px; }
+  /* "Event ended ..." line next to a simulator's title */
+  .ksn-evstat { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--ksn-muted); white-space: nowrap; }
+  .ksn-evstat::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c9c7c2; }
+  .ksn-evstat.active { color: #3f8a4c; }
+  .ksn-evstat.active::before { background: #5bb36a; box-shadow: 0 0 0 3px #e3f3e5; }
+  .ksn-evstat.upcoming::before { background: #e9b949; }
+  @media (max-width: 900px) { .ksn-cal { position: fixed; top: 11px; right: 14px; z-index: 35; } }
   `;
 
   // Each copy needs its own gradient id: the phone bar's copy is hidden on desktop,
@@ -200,7 +255,8 @@
       subs = `<ul class="ksn-subs">${p.children.map((c) =>
         `<li><a href="${c.href}"${c === hit ? ' class="on" aria-current="page"' : ""}><span>${c.label}</span>${c.sub ? `<small>${c.sub}</small>` : ""}</a></li>`).join("")}</ul>`;
     }
-    return `<a class="ksn-item${on ? " on" : ""}" href="${p.href}"${on ? ' aria-current="page"' : ""}>${svg(p.icon)}${p.label}</a>${subs}`;
+    const tag = p.retired ? `<span class="ksn-retired">Retired</span>` : "";
+    return `<a class="ksn-item${on ? " on" : ""}${p.retired ? " ksn-old" : ""}" href="${p.href}"${on ? ' aria-current="page"' : ""}>${svg(p.icon)}${p.label}${tag}</a>${subs}`;
   }
 
   function render() {
@@ -209,8 +265,10 @@
       <button type="button" class="ksn-burger ksn-close" aria-label="Close menu">${svg("close")}</button>
       <a class="ksn-brand" href="${HOME.href}">${LOGO("ksnlg-side")}<span><b>Mira's KS</b><small>Event simulators</small></span></a>
       <nav aria-label="Site">${itemHTML(HOME, cur)}</nav>
-      <div class="ksn-label">Simulators</div>
-      <nav aria-label="Simulators">${PAGES.map((p) => itemHTML(p, cur)).join("")}</nav>
+      <div class="ksn-label">Recurring events</div>
+      <nav aria-label="Recurring events">${PAGES.filter((p) => !p.seasonal).map((p) => itemHTML(p, cur)).join("")}</nav>
+      ${PAGES.some((p) => p.seasonal) ? `<div class="ksn-label">Seasonal events</div>
+      <nav aria-label="Seasonal events">${PAGES.filter((p) => p.seasonal).map((p) => itemHTML(p, cur)).join("")}</nav>` : ""}
       <div class="ksn-label">More</div>
       <nav aria-label="More">${LINKS.map((l) => `<a class="ksn-item ksn-ext" href="${l.href}" target="_blank" rel="noopener">${svg(l.icon)}${l.label}${svg("out", "ksn-ico ksn-out")}</a>`).join("")}</nav>
       <div class="ksn-spacer"></div>
@@ -245,18 +303,151 @@
     aside.querySelector(".ksn-close").onclick = () => open(false);
     scrim.onclick = () => open(false);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
+    mountCal();
+  }
+
+  // ---------- events calendar ----------
+  // Event dates come from the Value Guide's events tab (event, start, end, simulator). They follow
+  // the game's UTC reset: a start date begins at 00:00 UTC, an end date runs until 23:59 UTC.
+  const EVENTS_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQTRHqvowpJsZVEXMTkBAK2orlNrEuHnkpcbK_c_-dA4YNPxhzq95mzzxm3OxVjh33QylX-W1IIWj-c/pub?gid=1816018587&single=true&output=csv";
+  const EVENTS_KEY = "ksn-events-v1", EVENTS_TTL = 10 * 60 * 1000;
+  let events = null, eventsP = null;
+  // Event rows with their status and simulator view, loaded once per page.
+  function getEvents() {
+    if (!eventsP) eventsP = loadEvents().then((rows) => (events = rows.map((e) => ({ ...e, st: status(e), view: viewOf(e) }))));
+    return eventsP;
+  }
+
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+      else cell += ch;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    const head = (rows.shift() || []).map((h) => h.trim().toLowerCase());
+    return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
+  }
+  function parseDate(v, endOfDay) {
+    if (!v) return null;
+    const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v.trim());
+    const p = iso ? null : new Date(v);
+    if (p && isNaN(p)) return null;
+    const [y, m, d] = iso ? [+iso[1], +iso[2] - 1, +iso[3]] : [p.getFullYear(), p.getMonth(), p.getDate()];
+    return new Date(endOfDay ? Date.UTC(y, m, d, 23, 59, 59, 999) : Date.UTC(y, m, d));
+  }
+  const shortDate = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  function status(e) {
+    const start = parseDate(e.start), end = parseDate(e.end, true), now = new Date();
+    if (end && now > end) return { state: "past", label: "Ended " + shortDate(end), start, end };
+    if (start && now < start) return { state: "upcoming", label: "Starts " + shortDate(start), start, end };
+    return { state: "active", label: end ? "Active until " + shortDate(end) : "Active", start, end };
+  }
+  const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  // Which simulator view an event row belongs to: by its simulator link, else by name.
+  function viewOf(e) {
+    if (e.simulator) {
+      try {
+        const u = new URL(e.simulator, location.href);
+        const file = u.pathname.split("/").pop() || "index.html";
+        const page = PAGES.find((p) => fileOf(p.href) === file);
+        if (page) return { page, href: file + u.search, params: Object.fromEntries(u.searchParams) };
+      } catch (err) { /* bad link */ }
+    }
+    const page = PAGES.find((p) => norm(p.label) === norm(e.event) || norm(p.seasonal) === norm(e.event));
+    return page ? { page, href: page.href, params: {} } : null;
+  }
+  function loadEvents() {
+    try {
+      const c = JSON.parse(sessionStorage.getItem(EVENTS_KEY) || "null");
+      if (c && Date.now() - c.at < EVENTS_TTL) return Promise.resolve(c.rows);
+    } catch (err) { /* no storage */ }
+    return fetch(EVENTS_URL).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }).then((t) => {
+      const rows = parseCSV(t).filter((r) => r.event);
+      try { sessionStorage.setItem(EVENTS_KEY, JSON.stringify({ at: Date.now(), rows })); } catch (err) { /* ignore */ }
+      return rows;
+    });
+  }
+  const escH = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function calHTML() {
+    return `<button type="button" class="ksn-bell" aria-haspopup="dialog" aria-expanded="false" aria-controls="ksnEvpop" aria-label="Active events">${svg("cal")}<span class="ksn-badge" hidden></span></button>
+      <div class="ksn-evpop" id="ksnEvpop" role="dialog" aria-label="Active events" hidden>
+        <div class="ksn-evpop-head"><strong>Active events</strong><button type="button" class="ksn-evpop-x" aria-label="Close">${svg("close")}</button></div>
+        <div class="ksn-evpop-body"><p class="ksn-ev-none">Loading…</p></div>
+      </div>`;
+  }
+  function mountCal() {
+    const main = document.querySelector("main");
+    if (!main || document.getElementById("ksnCal")) return;
+    const box = document.createElement("div");
+    box.className = "ksn-cal"; box.id = "ksnCal"; box.innerHTML = calHTML();
+    main.prepend(box);
+    const btn = box.querySelector(".ksn-bell"), pop = box.querySelector(".ksn-evpop");
+    const setOpen = (o) => { pop.hidden = !o; btn.setAttribute("aria-expanded", String(o)); if (o) pop.querySelector(".ksn-evpop-x").focus(); };
+    btn.addEventListener("click", (e) => { e.stopPropagation(); setOpen(pop.hidden); });
+    pop.querySelector(".ksn-evpop-x").addEventListener("click", () => { setOpen(false); btn.focus(); });
+    document.addEventListener("click", (e) => { if (!pop.hidden && !box.contains(e.target)) setOpen(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) { setOpen(false); btn.focus(); } });
+    getEvents().then(() => { drawCal(); drawStatus(); })
+      .catch(() => { box.querySelector(".ksn-evpop-body").innerHTML = `<p class="ksn-ev-none">Couldn't load the event calendar.</p>`; });
+  }
+  function drawCal() {
+    const box = document.getElementById("ksnCal");
+    if (!box || !events) return;
+    const now = events.filter((e) => e.st.state === "active").sort((a, b) => (a.st.end || Infinity) - (b.st.end || Infinity));
+    const soon = events.filter((e) => e.st.state === "upcoming").sort((a, b) => a.st.start - b.st.start);
+    const badge = box.querySelector(".ksn-badge");
+    badge.textContent = now.length; badge.hidden = !now.length;
+    const row = (e) => `<li class="ksn-ev ${e.st.state}"><span class="ksn-ev-dot"></span><div class="ksn-ev-main"><strong>${escH(e.event)}</strong><span>${escH(e.st.label)}</span>` +
+      (e.view ? `<a href="${escH(e.view.href)}">Simulator</a>` : "") + `</div></li>`;
+    box.querySelector(".ksn-evpop-body").innerHTML =
+      (now.length ? `<ul class="ksn-evlist">${now.map(row).join("")}</ul>` : `<p class="ksn-ev-none">No events running right now.</p>`) +
+      (soon.length ? `<p class="ksn-ev-sub">Coming up</p><ul class="ksn-evlist">${soon.map(row).join("")}</ul>` : "");
+  }
+  // On a simulator page: when its event last ran (or is running / starts next), next to the title.
+  function drawStatus() {
+    const old = document.getElementById("ksnEvstat");
+    if (old) old.remove();
+    const title = document.querySelector(".page-head .page-title");
+    if (!title || !events) return;
+    const cur = fileOf(location.href), page = PAGES.find((p) => fileOf(p.href) === cur);
+    if (!page) return;
+    // For a page with views (Voyage), the view in the URL, or the default one.
+    const child = page.children ? page.children.find(matches) || page.children.find((c) => c.isDefault) : null;
+    const want = child ? child.params : {};
+    const mine = events.filter((e) => e.view && e.view.page === page &&
+      Object.entries(want).every(([k, v]) => e.view.params[k] === v));
+    if (!mine.length) return;
+    const active = mine.find((e) => e.st.state === "active");
+    const next = mine.filter((e) => e.st.state === "upcoming").sort((a, b) => a.st.start - b.st.start)[0];
+    const last = mine.filter((e) => e.st.state === "past").sort((a, b) => b.st.end - a.st.end)[0];
+    let cls, text;
+    if (active) { cls = "active"; text = `Event live · ${active.st.end ? "ends " + shortDate(active.st.end) : "running now"}`; }
+    else if (next) { cls = "upcoming"; text = `Next event starts ${shortDate(next.st.start)}${last ? ` · last ended ${shortDate(last.st.end)}` : ""}`; }
+    else { cls = "past"; text = `Event ended ${shortDate(last.st.end)}`; }
+    const el = document.createElement("span");
+    el.id = "ksnEvstat"; el.className = "ksn-evstat " + cls; el.textContent = text;
+    title.appendChild(el);
   }
 
   window.KSNav = {
     pages: PAGES,
     guide: GUIDE,
     icon: svg,
+    events: getEvents, // Promise of event rows: { event, start, end, simulator, st: { state, label, start, end }, view }
+    shortDate,
     // Pages that change their URL without reloading (e.g. switching voyage) call this.
     refresh() {
       const a = document.getElementById("ksn");
       if (!a) return;
       a.innerHTML = render();
       a.querySelector(".ksn-close").onclick = () => document.body.classList.remove("ksn-open");
+      drawStatus();
     },
   };
 

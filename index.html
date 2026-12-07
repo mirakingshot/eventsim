@@ -102,6 +102,40 @@
   .home-card .shapes svg { width: 100%; height: 100%; display: block; }
 
   .credits { margin: 30px auto 0; width: fit-content; font-size: 12.5px; color: var(--muted); }
+  /* Active events + event tiers */
+  .duo-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); margin-top: 22px; }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .card-head h3 { margin: 0; font-size: 16px; }
+  .card-head .chip { flex: none; }
+  .card-head .chip[hidden] { display: none; }
+  .evs { list-style: none; margin: 0; padding: 0; }
+  .evs li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+  .evs li:first-child { border-top: 0; }
+  .evs .dot { flex: none; width: 9px; height: 9px; margin-top: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+  .evs li.upcoming .dot { background: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); }
+  .evs .ev-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .evs .ev-text b { font-weight: 600; font-size: 14px; }
+  .evs .ev-text span { font-size: 12px; color: var(--muted); }
+  .evs a.go { flex: none; align-self: center; text-decoration: none; font-size: 11.5px; font-weight: 600; padding: 5px 14px; border-radius: 999px; background: var(--stone); }
+  .evs a.go:hover { background: var(--coral-soft); color: var(--coral-ink); }
+  .ev-sub { margin: 12px 0 2px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .dim { color: var(--muted); font-size: 13px; }
+  .tiers { display: grid; gap: 6px; }
+  .tier-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: stretch; }
+  .tier-badge { border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 17px; color: #fff; min-height: 40px; }
+  .tier-row[data-t="S"] .tier-badge { background: #f06a6a; }
+  .tier-row[data-t="A"] .tier-badge { background: #f2a93b; }
+  .tier-row[data-t="B"] .tier-badge { background: #e9c94a; }
+  .tier-row[data-t="C"] .tier-badge { background: #74bd4f; }
+  .tier-row[data-t="F"] .tier-badge { background: #b9b8b4; }
+  .tier-items { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px; border-radius: 10px; background: var(--stone); min-height: 40px; }
+  .tier-ev { display: flex; flex-direction: column; text-decoration: none; padding: 5px 11px; border-radius: 8px; background: var(--panel); box-shadow: 0 1px 2px rgba(60, 50, 30, .06); line-height: 1.3; }
+  .tier-ev b { font-size: 12.5px; font-weight: 600; }
+  .tier-ev span { font-size: 11px; color: var(--muted); }
+  .tier-ev:hover b { color: var(--coral-ink); }
+  .tier-empty { font-size: 11.5px; color: var(--muted); padding: 0 8px; }
+  .tier-note { margin: 12px 0 0; font-size: 11.5px; color: var(--muted); max-width: none !important; }
+  @media (max-width: 900px) { .duo-top { grid-template-columns: minmax(0, 1fr); } }
   .credits a { color: var(--coral); font-weight: 600; text-decoration: none; }
   .credits a:hover { text-decoration: underline; }
 
@@ -174,6 +208,19 @@
         </div>
       </section>
 
+      <div class="duo duo-top">
+        <section class="card" aria-labelledby="evTitle">
+          <div class="card-head"><h3 id="evTitle">Active events</h3><span class="chip tag" id="evCount"></span></div>
+          <ul class="evs" id="evList"><li class="dim">Loading…</li></ul>
+          <div id="evSoon"></div>
+        </section>
+        <section class="card" aria-labelledby="tierTitle">
+          <div class="card-head"><h3 id="tierTitle">Recurring event tiers</h3><span class="chip tag">value of $100 spent</span></div>
+          <div class="tiers" id="tierList"></div>
+          <p class="tier-note" id="tierNote"></p>
+        </section>
+      </div>
+
       <div class="sec-head" id="simulators"><h3>Simulators</h3><span id="simCount"></span></div>
       <div class="list" id="simList"></div>
 
@@ -230,6 +277,12 @@
 </main>
 
 <script src="nav.js"></script>
+<script src="adventurestall.js"></script>
+<script src="alchemy.js"></script>
+<script src="findersfortune.js"></script>
+<script src="mysticdivination.js"></script>
+<script src="voyage.js"></script>
+<script src="tiers.js"></script>
 <script>
 (function () {
   "use strict";
@@ -238,9 +291,11 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   document.getElementById("simCount").textContent = `${pages.length} simulator${pages.length === 1 ? "" : "s"}`;
   // Each simulator row is a block of links; the whole row opens the page, chips open a sub-view.
-  document.getElementById("simList").innerHTML = pages.map((p) => {
+  // Recurring events first, then seasonal ones (retired ones stay listed, marked as retired).
+  document.getElementById("simList").innerHTML = [...pages.filter((p) => !p.seasonal), ...pages.filter((p) => p.seasonal)].map((p) => {
     const subs = (p.children || []).map((c) => `<a class="chip" href="${esc(c.href)}">${esc(c.label)}${c.sub ? " · " + esc(c.sub) : ""}</a>`).join("");
-    const tags = (p.tags || []).map((t) => `<span class="chip tag">${esc(t)}</span>`).join("");
+    const season = p.seasonal ? `<span class="chip tag">${p.retired ? "Retired · " : ""}${esc(p.seasonal)}</span>` : "";
+    const tags = season + (p.tags || []).map((t) => `<span class="chip tag">${esc(t)}</span>`).join("");
     return `<div class="sim" role="group" aria-label="${esc(p.label)}">
       <a class="sim-icon" href="${esc(p.href)}" aria-hidden="true" tabindex="-1">${nav.icon(p.icon, "")}</a>
       <div>
@@ -251,6 +306,48 @@
       <a class="open" href="${esc(p.href)}">Open</a>
     </div>`;
   }).join("");
+
+  // ---------- Active events (from the Value Guide's events tab, via nav.js) ----------
+  if (nav && nav.events) {
+    nav.events().then((events) => {
+      const now = events.filter((e) => e.st.state === "active").sort((a, b) => (a.st.end || Infinity) - (b.st.end || Infinity));
+      const soon = events.filter((e) => e.st.state === "upcoming").sort((a, b) => a.st.start - b.st.start).slice(0, 4);
+      const row = (e) => `<li class="${e.st.state}"><span class="dot"></span><div class="ev-text"><b>${esc(e.event)}</b><span>${esc(e.st.label)}</span></div>` +
+        (e.view ? `<a class="go" href="${esc(e.view.href)}">Simulator</a>` : "") + `</li>`;
+      document.getElementById("evCount").textContent = now.length ? `${now.length} live` : "none live";
+      document.getElementById("evList").innerHTML = now.length ? now.map(row).join("") : `<li class="dim">No events running right now.</li>`;
+      document.getElementById("evSoon").innerHTML = soon.length ? `<p class="ev-sub">Coming up</p><ul class="evs">${soon.map(row).join("")}</ul>` : "";
+    }).catch(() => {
+      document.getElementById("evList").innerHTML = `<li class="dim">Couldn't load the event calendar.</li>`;
+      document.getElementById("evCount").hidden = true;
+    });
+  }
+
+  // ---------- Recurring event tiers (tiers.js) ----------
+  const T = window.KSTiers;
+  function drawTiers(csv, shopCsv, live) {
+    if (!T) return;
+    const list = T.rank(csv, shopCsv);
+    const x = (n) => (Math.round(n * 10) / 10).toLocaleString() + "×";
+    const usd = (n) => "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById("tierList").innerHTML = T.TIERS.map((t) => {
+      const evs = list.filter((e) => e.tier === t.tier);
+      return `<div class="tier-row" data-t="${t.tier}"><div class="tier-badge" aria-label="${t.tier} tier">${t.tier}</div><div class="tier-items">` +
+        (evs.length ? evs.map((e) => `<a class="tier-ev" href="${esc(e.href)}" title="${esc(e.mix)}"><b>${esc(e.label)}</b><span>${x(e.ratio)} · ${usd(e.spent)} → ${usd(e.value)}${e.capped ? " (all packs)" : ""}</span></a>`).join("")
+          : `<span class="tier-empty">—</span>`) + `</div></div>`;
+    }).join("");
+    const cut = T.TIERS.filter((t) => t.min > 0).map((t) => `${t.tier} ${x(t.min)}`).join(", ");
+    document.getElementById("tierNote").textContent =
+      `What $${T.BUDGET} spent on each event gets a fresh player (the simulator's default settings), with the best mix of packs for that money: everything the packs add on top of the free rewards, at Value Guide prices, divided by what's spent. ` +
+      `In events with a shop, each coin or voucher counts at the average value of the shop's top 3 items. Events with less than $${T.BUDGET} of packs on sale count all of them. ` +
+      `${cut} or more; F below. Hover an event for its pack mix. Rewards nobody has priced, like Finder's Island Decorations, aren't counted. ${live ? "Live prices." : "Saved prices."}`;
+  }
+  // The ranking plays thousands of events, so let the page draw first.
+  setTimeout(() => drawTiers(null, null, false), 0);
+  if (window.AS) {
+    Promise.all([window.AS.VALUES_URL, window.AJ ? window.AJ.SHOPS_URL : null].map((u) => (u ? fetch(u).then((r) => (r.ok ? r.text() : null)).catch(() => null) : null)))
+      .then(([csv, shopCsv]) => { if (csv && Object.keys(window.AS.parseValues(csv)).length) drawTiers(csv, shopCsv, true); });
+  }
 })();
 </script>
 </body>

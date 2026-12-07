@@ -128,6 +128,25 @@
     return out;
   }
 
+
+  // The Royal Can plan: open cans only in amounts that finish a chapter. Go up to the last chapter
+  // at the cheap stage cost (chapter 7); past it (15-bone stages, 18 cans an Island Decoration
+  // instead of 12) only with cans you won't need for next event's chapters 5-7.
+  // u = { ci, s }: where this event starts. perRun = cans expected before next event.
+  const LAST_CHEAP = COSTS.findIndex((c) => c > COSTS[0]) - 1;
+  function canPlan(costs, u, loose, cans, perRun) {
+    const lad = canLadder(costs, u.ci, u.s, loose);
+    const freshTo7 = (canLadder(costs, 0, 0, FRESH_BONES).find((r) => r.ci === LAST_CHEAP) || { cans: 0 }).cans;
+    const reserve = Math.max(0, freshTo7 - (perRun || 0));
+    let open = 0, held = null, short = null;
+    for (const r of lad) {
+      if (r.cans > cans) { short = r; break; }
+      if (r.ci > LAST_CHEAP && cans - r.cans < reserve) { held = r; break; }
+      open = r.cans;
+    }
+    const cleared = progress(costs, u.ci, u.s, loose + open * BONES_PER_CAN).cleared;
+    return { lad, open, kept: cans - open, held, short, reserve, cleared };
+  }
   // Best way to split Royal Cans across this event and the next few runs.
   // starts[e] = { ci, s, loose } for each run; perEvent cans arrive before each later run.
   // valueOf(ci) = dollar worth of a chapter's rewards. Ties go to using cans sooner, but only
@@ -284,6 +303,7 @@
   }
 
   window.FF = {
+    LAST_CHEAP, canPlan,
     BONES_PER_CAN, START_BONES, DAILY_BONES, GUIDE_FREE_BONES, POPUP_BONES, ITEMS, CHAPTERS, COSTS, PACKS,
     FRESH_BONES, progress, budget, play, canLadder, canSchedule, rewardItems, packItems, combos,
     VALUES_URL, VALUES_PAGE, VALUES_SNAPSHOT, parseValues, valueItems, POPUPS_URL, applyPacks,
