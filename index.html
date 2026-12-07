@@ -383,14 +383,13 @@
     document.getElementById("tierList").innerHTML = T.TIERS.map((t) => {
       const evs = list.filter((e) => e.tier === t.tier);
       return `<div class="tier-row" data-t="${t.tier}"><div class="tier-badge" aria-label="${t.tier} tier">${t.tier}</div><div class="tier-items">` +
-        (evs.length ? evs.map((e) => `<a class="tier-ev" href="${esc(e.href)}" title="${esc(e.mix)}"><b>${esc(e.label)}</b><span>${x(e.ratio)} · ${usd(e.spent)} → ${usd(e.value)}${e.capped ? " (all packs)" : e.stopped ? " (more adds nothing)" : ""}</span></a>`).join("")
+        (evs.length ? evs.map((e) => `<a class="tier-ev" href="${esc(e.href)}" title="${esc(e.mix)}"><b>${esc(e.label)}</b><span>${x(e.ratio)} · ${usd(e.spent)} → ${usd(e.value)}</span></a>`).join("")
           : `<span class="tier-empty">—</span>`) + `</div></div>`;
     }).join("");
     const cut = T.TIERS.filter((t) => t.min > 0).map((t) => `${t.tier} ${x(t.min)}`).join(", ");
     document.getElementById("tierNote").innerHTML =
       `<p><b>Score</b> = value the best $${budget} of packs adds over free rewards ÷ $ spent. Fresh player, default settings, Value Guide prices${live ? "" : " (saved)"}.</p>` +
       `<p><b>Shops:</b> coins/vouchers count at the top 3 items' average value.</p>` +
-      `<p><b>All packs</b> = the event sells less than $${budget}. <b>More adds nothing</b> = extra packs gain nothing.</p>` +
       `<p><b>Cut-offs:</b> ${cut}; F below. Unpriced rewards (e.g. Island Decorations) aren't counted. Hover an event for its pack mix.</p>`;
   }
   queueTiers();
