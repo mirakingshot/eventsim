@@ -584,7 +584,7 @@
       if (useNow.left && pl.kept) why += ` Keep the other ${fmt(pl.kept)}: they can't finish another chapter this event.`;
     } else {
       verdict = `Open ${fmt(r0.open)} now and save ${fmt(b.cans - r0.open)}`;
-      why = `That's worth ${usd(bestOpt.total)}, against ${usd(useNow.total)} if you open every can that helps now. The saved cans combine with the ones you get later to reach the deeper chapters (8–10), which pay more per can than chapters 5–7.`;
+      why = `That's worth ${usd(bestOpt.total)}, against ${usd(useNow.total)} if you open every can that helps now. Chapters 8–10 cost 15 bones a stage, so they pay less per can than chapters 5–7: saved cans do more in a later run's cheaper chapters than in this run's expensive ones.`;
     }
 
     const cards = [card("Use them now", useNow, r0.open === pl.opened && pl.opened ? "best" : "", r0.open === pl.opened && pl.opened)];
@@ -707,7 +707,7 @@
           `<td>${rewardList(c.rewards)}</td><td>${usd(v)}</td><td>${status}</td></tr>`;
       }).join("") + "</tbody>";
     $("chTag").textContent = `${fmt(CH.reduce((a, c, i) => a + c.stages * costs[i], 0))} bones for all 10`;
-    $("chNote").innerHTML = `"To clear" is what's left in each chapter from where you are; the small number is the running total. Every stage costs 10 Buttery Bones. Rewards marked ? have names we haven't confirmed, so they aren't priced.`;
+    $("chNote").innerHTML = `"To clear" is what's left in each chapter from where you are; the small number is the running total. Stages cost 10 Buttery Bones in chapters 1–7 and 15 from chapter 8. Rewards marked ? have names we haven't confirmed, so they aren't priced.`;
   }
 
   function renderValue(chItems, pkItems, sv) {

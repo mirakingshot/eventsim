@@ -25,7 +25,7 @@
   };
   const R = (k, q) => [ITEMS[k].name, q];
 
-  // Every stage costs 10 Buttery Bones.
+  // Stages cost 10 Buttery Bones in chapters 1-7 and 15 from chapter 8.
   const CHAPTERS = [
     { n: 1, stages: 5, rewards: [R("paw", 500), R("tg", 6), R("shard", 2), R("hammer", 9), R("speed", 30)] },
     { n: 2, stages: 6, rewards: [R("paw", 600), R("tg", 9), R("shard", 2), R("hammer", 10), R("speed", 40)] },
@@ -38,7 +38,7 @@
     { n: 9, stages: 12, rewards: [R("paw", 1800), R("island", 1), R("tg", 90), R("chest", 40), R("shard", 5)] },
     { n: 10, stages: 12, rewards: [R("paw", 2400), R("island", 1), R("tg", 90), R("chest", 40), R("shard", 5)] },
   ];
-  const COSTS = CHAPTERS.map(() => 10); // bones per stage, by chapter
+  const COSTS = CHAPTERS.map((c, i) => (i >= 7 ? 15 : 10)); // bones per stage: 10 in chapters 1-7, 15 from chapter 8
 
   // Packs that give Royal Cans. More to come.
   // `pass: true` packs pay out by Finder level; `cans` and `items` are the totals for all levels
