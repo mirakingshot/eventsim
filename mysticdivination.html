@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en" data-event="mystic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mystic Divination</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Neutral palette: warm off-white, white cards, charcoal text, and a mix of amber / coral / green accents.
+     Each voyage has its own color (--ev), set from <html data-event="…">. Light only. */
+  :root {
+    color-scheme: light;
+    --shell: #fafaf8; --board: #f4f4f1; --panel: #ffffff; --panel-solid: #ffffff; --panel-line: #efeee9;
+    --white: #ffffff; --ink: #2b2b2e; --muted: #9a9a9f; --line: #ecebe6;
+    --amber: #f2a93b; --amber-soft: #fdf0dc; --amber-ink: #b26c0a;
+    --coral: #f06a6a; --coral-soft: #fde4e2; --coral-ink: #c43f3f;
+    --green: #74bd4f; --green-soft: #e8f5df; --green-ink: #4b8a2c;
+    --stone: #efeeea; --stone-ink: #6c6b70; --charcoal: #2b2b2e;
+    --ev: var(--amber); --ev-soft: var(--amber-soft); --ev-ink: var(--amber-ink);
+    /* role names kept from earlier themes */
+    --grad: var(--ev); --sage: transparent; --sage-dark: var(--charcoal);
+    --rose: var(--coral); --peach: var(--stone); --orange: var(--amber);
+    --purple: var(--ev); --lime: var(--green-soft); --lime-ink: var(--green-ink);
+    --navy: var(--ev); --navy-ink: #ffffff; --accent: var(--ev); --accent-ink: #ffffff; --accent-soft: var(--ev-soft);
+    --pill: #fbfbf9; --input: #ffffff; --select-bg: #ffffff;
+    --p-blue: var(--stone); --p-blue-ink: var(--stone-ink);
+    --p-lav: var(--stone); --p-pink: var(--coral-soft); --p-pink-ink: var(--coral-ink);
+    --p-peach: var(--amber-soft); --p-yellow-ink: var(--amber-ink);
+    --p-mint: var(--green-soft); --p-green-ink: var(--green-ink); --p-lav-ink: var(--stone-ink);
+    --warn-bg: var(--amber-soft); --warn-ink: #7a4a08; --ok: var(--green-ink);
+    --c-common: #9a9a9f; --c-premium: #4b8a2c; --c-exquisite: #d08a1c; --c-majestic: #d94e4e;
+    --shadow: 0 6px 24px rgba(60, 50, 30, .06);
+    --shadow-blue: 0 8px 18px rgba(60, 50, 30, .14);
+  }
+  :root[data-event="windward"] { --ev: var(--coral); --ev-soft: var(--coral-soft); --ev-ink: var(--coral-ink); }
+  :root[data-event="wavebound"] { --ev: var(--green); --ev-soft: var(--green-soft); --ev-ink: var(--green-ink); }
+  :root[data-event="light"] { --ev: var(--amber); --ev-soft: var(--amber-soft); --ev-ink: var(--amber-ink); }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); min-height: 100vh; background: var(--shell);
+    font: 14px/1.5 "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { padding: 0; position: relative; overflow-x: hidden; }
+  .contours { position: absolute; top: -30px; right: -60px; width: 640px; height: auto; pointer-events: none; opacity: .4; }
+  .page-head, .sub-head, .board { position: relative; }
+
+  /* page header — like "My Projects | 6 Running Projects" */
+  .page-head {
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 26px 32px 22px;
+  }
+  .page-title { display: flex; align-items: center; gap: 18px; margin-right: auto; }
+  .page-title h1 { font-size: 30px; font-weight: 500; letter-spacing: -.02em; margin: 0; line-height: 1.1; }
+  .page-title .count { padding-left: 18px; border-left: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+  .page-title .count b { color: var(--accent); font-weight: 600; }
+
+  /* segmented switch — like "Board | List" */
+  .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; border: 1px solid var(--line); background: var(--white); flex-wrap: wrap; }
+  .tabs button {
+    background: transparent; color: var(--muted); border: 0; font-weight: 500; font-size: 13px;
+    padding: 8px 16px; border-radius: 9px; box-shadow: none;
+  }
+  .tabs button:hover { color: var(--ink); background: var(--pill); }
+  .tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; box-shadow: var(--shadow-blue); }
+  .tabs button::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; background: var(--coral); }
+  .tabs button:nth-child(2)::before { background: var(--green); }
+  .tabs button:nth-child(3)::before { background: var(--amber); }
+  .tabs button[aria-pressed="true"]::before { background: #fff; }
+
+  /* sub header — like "Design Task ⌄" */
+  .sub-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 18px 32px 20px; }
+  .sub-head h2 { font-size: 21px; font-weight: 500; margin: 0; }
+  .sub-head .lede { flex-basis: 100%; color: var(--muted); margin: 0; max-width: 90ch; font-size: 13px; }
+
+  /* board — the soft grey area with white cards */
+  .board { background: var(--board); border-radius: 32px 0 0 0; padding: 26px 28px 28px; min-height: 60vh; }
+  @media (max-width: 900px) {
+    .page-head { padding: 18px 16px 16px; }
+    .page-title h1 { font-size: 24px; }
+    .sub-head { padding: 14px 16px 16px; }
+    .board { border-radius: 22px 22px 0 0; padding: 16px; }
+    .tabs { width: 100%; flex-direction: column; }
+    .tabs button { width: 100%; text-align: left; }
+  }
+
+  h2 { font-size: 17px; font-weight: 500; margin: 0 0 14px; letter-spacing: -.01em; }
+  h3 { font-size: 12px; margin: 18px 0 8px; color: var(--muted); font-weight: 500; }
+  .grid { display: grid; gap: 22px; grid-template-columns: 330px minmax(0, 1fr); align-items: start; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); }
+  .panel + .panel { margin-top: 22px; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .panel-head h2 { margin: 0; }
+  .pill-tag {
+    font-size: 11.5px; font-weight: 500; padding: 6px 14px; border-radius: 999px;
+    background: var(--lime); color: var(--lime-ink); white-space: nowrap;
+  }
+
+  label.field { display: grid; grid-template-columns: 1fr 156px; gap: 8px; align-items: center; margin: 10px 0; font-size: 13.5px; font-weight: 500; }
+  label.field small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; grid-column: 1; grid-row: 2; margin-top: -8px; }
+  label.field > input, label.field > select { grid-column: 2; grid-row: 1 / span 2; }
+  #waysTbl td:nth-child(3) { white-space: nowrap; }
+  input, select {
+    font: inherit; font-size: 13.5px; color: var(--ink); background: var(--input);
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; width: 100%; min-width: 0;
+  }
+  select { background-color: var(--select-bg); cursor: pointer; }
+  select option { background-color: var(--select-bg); color: var(--ink); }
+  input[type="checkbox"] { width: 18px; height: 18px; justify-self: end; accent-color: var(--accent); }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* stat cards — soft colored cards, each a different color (like the currency cards) */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .kpi { display: flex; flex-direction: column; padding: 14px 16px 12px; border-radius: 14px; background: var(--amber-soft); min-width: 0; }
+  .kpi:nth-child(2) { background: var(--coral-soft); }
+  .kpi:nth-child(3) { background: var(--stone); }
+  .kpi:nth-child(4) { background: var(--green-soft); }
+  .kpi .label { font-size: 11.5px; font-weight: 600; color: var(--amber-ink); }
+  .kpi:nth-child(2) .label { color: var(--coral-ink); }
+  .kpi:nth-child(3) .label { color: var(--stone-ink); }
+  .kpi:nth-child(4) .label { color: var(--green-ink); }
+  .kpi .value { font-size: 26px; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; margin: 10px 0 10px; font-variant-numeric: tabular-nums; }
+  .kpi .sub { margin-top: auto; padding-top: 8px; border-top: 1px solid rgba(43, 43, 46, .08); font-size: 11px; color: var(--muted); line-height: 1.35; }
+
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+  th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 12px; color: var(--muted); font-weight: 500; }
+  td.l, th.l { text-align: left; }
+  td.best { font-weight: 600; color: var(--c-premium); }
+  tr.chosen td { background: var(--accent-soft); }
+  tr.chosen td:first-child { font-weight: 600; border-radius: 10px 0 0 10px; }
+  tr.chosen td:last-child { border-radius: 0 10px 10px 0; }
+  tr.chosen td:first-child::after { content: " · using"; color: var(--muted); font-weight: 400; font-size: 11px; }
+  tr.reached td { color: var(--muted); }
+  tr.pickable { cursor: pointer; }
+  tr.pickable:hover td { background: var(--pill); }
+  tr.pickable:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  tr.goal td, tr.goal:hover td { background: var(--charcoal); color: #fff; }
+  tr.goal td .ok { color: #fff; }
+  .covered { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 2px 10px; border-radius: 6px; background: var(--line); color: var(--muted); }
+  tr.goal td .covered { background: rgba(255, 255, 255, .16); color: #fff; }
+  tr.goal td:first-child { border-radius: 10px 0 0 10px; }
+  tr.goal td:last-child { border-radius: 0 10px 10px 0; }
+  tr.next td { background: var(--p-peach); }
+  tr.next td:first-child { border-radius: 10px 0 0 10px; }
+  tr.next td:last-child { border-radius: 0 10px 10px 0; }
+
+  /* goal box */
+  .goal-box { margin-top: 14px; border-radius: 14px; padding: 16px 18px; background: var(--pill); border: 1px solid var(--line); }
+  .goal-empty {
+    display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 13.5px; font-weight: 500;
+    margin: -16px -18px; padding: 14px 18px; border-radius: 14px; background: var(--peach);
+  }
+  .goal-empty::before {
+    content: "+"; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--grad); color: var(--accent-ink); font-size: 18px; line-height: 1; flex: none;
+  }
+  .goal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .goal-kicker { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .goal-title { font-size: 16px; font-weight: 600; }
+  .goal-head button { padding: 6px 14px; font-size: 12px; }
+  .buy-list { list-style: none; margin: 0; padding: 0; }
+  .buy-list li, .goal-total, .goal-sub { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+  .buy-list li { padding: 9px 12px; margin: 6px 0; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 13.5px; font-weight: 500; }
+  .goal-total { margin-top: 10px; padding: 0 12px; font-size: 15px; align-items: baseline; }
+  .goal-total b { font-size: 22px; font-weight: 600; color: var(--rose); }
+  .goal-sub { padding: 0 12px; font-size: 12.5px; color: var(--muted); }
+  .goal-line { font-size: 13.5px; }
+
+  td input { width: 72px; text-align: right; padding: 5px 10px; border-radius: 8px; }
+  .table-wrap { overflow-x: auto; }
+  .warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 12px; padding: 10px 14px; font-size: 13px; margin-top: 12px; }
+  .note { color: var(--muted); font-size: 12.5px; margin-bottom: 0; }
+  .note a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .note a:hover { text-decoration: underline; }
+  .callout { background: var(--p-blue); color: var(--ink); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; font-size: 13.5px; }
+  button {
+    font: inherit; border: 0; border-radius: 10px; padding: 9px 18px; cursor: pointer;
+    background: var(--grad); color: #fff; font-weight: 500; font-size: 13px;
+    box-shadow: var(--shadow-blue);
+  }
+  button.ghost { background: var(--white); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 3px 10px rgba(60, 50, 30, .06); border-radius: 999px; }
+  button.ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  /* packs */
+  .stepper { display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
+  .stepper button {
+    width: 30px; height: 30px; padding: 0; background: var(--panel); color: var(--ink);
+    border: 1px solid var(--line); font-size: 16px; border-radius: 8px; box-shadow: none;
+  }
+  .stepper button:not(:disabled):hover { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .stepper button:disabled { opacity: .35; cursor: default; }
+  .stepper span { width: 28px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pack {
+    display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin: 8px 0;
+    font-size: 13.5px; font-weight: 500; padding: 10px 10px 10px 14px; border-radius: 12px; background: var(--pill); border: 1px solid var(--line);
+  }
+  .pack small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+
+  .ok { color: var(--ok); font-weight: 600; }
+  .t-common { color: var(--c-common); font-weight: 600; }
+  .t-premium { color: var(--c-premium); font-weight: 600; }
+  .t-exquisite { color: var(--c-exquisite); font-weight: 600; }
+  .t-majestic { color: var(--c-majestic); font-weight: 600; }
+  .own { display: none; }
+  .own.show { display: block; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 10px; border-radius: 6px; background: var(--p-blue); color: var(--p-blue-ink); margin-left: 6px; vertical-align: middle; }
+  .sub-head .tag { margin-left: 0; font-size: 12px; padding: 3px 12px; }
+
+  .start-here { display: inline-flex; align-items: center; gap: 6px; margin: -4px 0 10px; padding: 3px 12px 3px 10px; border-radius: 999px; background: var(--ev-soft); color: var(--ev-ink); font-size: 12px; font-weight: 600; }
+  .start-here::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ev); }
+  .credits { margin: 26px auto 0; width: fit-content; padding: 8px 16px; border-radius: 10px; font-size: 12.5px; color: var(--muted); }
+  .credits a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  .credits a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+  /* ---------- shared shop-planner styles ---------- */
+  :root[data-event="mystic"] { --ev: var(--violet); --ev-soft: var(--violet-soft); --ev-ink: var(--violet-ink); }
+  .contours g { stroke: #ddd0f3; }
+  .fixed-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; padding: 10px 14px; border-radius: 12px; background: var(--pill); border: 1px solid var(--line); font-size: 13.5px; font-weight: 500; }
+  .fixed-row small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+  .fixed-row b { font-variant-numeric: tabular-nums; }
+
+  /* pop-up path tiles: each one toggles on its own */
+  .path-tiles { display: flex; flex-direction: column; gap: 8px; }
+  .path-tile {
+    display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px;
+    width: 100%; padding: 9px 12px 9px 9px; text-align: left; box-shadow: none;
+    border-radius: 12px; background: var(--pill); color: var(--ink); border: 1px solid var(--line); font-weight: 500;
+  }
+  .path-tile:hover { border-color: var(--accent); }
+  .path-tile.locked { cursor: default; opacity: 1; }
+  .path-tile.locked:hover { border-color: transparent; }
+  .path-tile .pt-n { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--stone); color: var(--stone-ink); font-size: 14px; font-weight: 600; }
+  .path-tile .pt-text { display: flex; flex-direction: column; min-width: 0; }
+  .path-tile .pt-label { font-size: 13.5px; font-weight: 600; }
+  .path-tile .pt-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+  .path-tile .pt-cost { font-size: 12px; font-weight: 500; white-space: nowrap; padding: 3px 10px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
+  .path-tile.on { background: var(--grad); color: #fff; border-color: transparent; box-shadow: var(--shadow-blue); }
+  .path-tile.on .pt-n { background: rgba(255, 255, 255, .22); color: inherit; }
+  .path-tile.on .pt-sub { color: inherit; opacity: .8; }
+  .path-tile.on .pt-cost { background: rgba(255, 255, 255, .18); border-color: transparent; color: inherit; }
+
+  /* jar dots in the levels table */
+  .jars { display: inline-flex; gap: 3px; vertical-align: middle; }
+  .jars i { width: 8px; height: 12px; border-radius: 3px 3px 4px 4px; background: var(--c, var(--stone-ink)); opacity: .85; }
+  .jars i:nth-child(6n+1) { --c: #74bd4f; } .jars i:nth-child(6n+2) { --c: #f2a93b; } .jars i:nth-child(6n+3) { --c: #f06a6a; }
+  .jars i:nth-child(6n+4) { --c: #b07ad8; } .jars i:nth-child(6n+5) { --c: #5b9bf0; } .jars i:nth-child(6n+6) { --c: #e0602f; }
+  .jars.same i { --c: #74bd4f !important; }
+  tr.goal .jars i { opacity: 1; }
+  .chance { display: inline-block; min-width: 48px; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; background: var(--stone); color: var(--stone-ink); text-align: center; }
+  .chance.hi { background: var(--green-soft); color: var(--green-ink); }
+  .chance.mid { background: var(--amber-soft); color: var(--amber-ink); }
+  .chance.lo { background: var(--coral-soft); color: var(--coral-ink); }
+  tr.goal .chance { background: rgba(255, 255, 255, .16); color: #fff; }
+  .more { margin-top: 10px; }
+  .luck-seg { display: flex; gap: 2px; padding: 3px; border-radius: 12px; border: 1px solid var(--line); background: var(--white); margin: 4px 0 6px; }
+  .luck-seg button { flex: 1; background: transparent; color: var(--muted); box-shadow: none; padding: 7px 4px; font-size: 12.5px; border-radius: 9px; }
+  .luck-seg button:hover { color: var(--ink); background: var(--pill); }
+  .luck-seg button[aria-pressed="true"] { background: var(--charcoal); color: #fff; font-weight: 600; }
+  tr.chosen-shop td { background: var(--accent-soft); }
+  tr.chosen-shop td:first-child { font-weight: 600; border-radius: 10px 0 0 10px; }
+  tr.chosen-shop td:last-child { border-radius: 0 10px 10px 0; }
+  /* shop wishlist tiles */
+  /* Best value rankings: pill that opens a small ranked list on hover (or tap/focus) */
+  .rank-wrap { position: relative; }
+  button.rank-pill {
+    font-size: 11.5px; font-weight: 500; padding: 6px 14px; border-radius: 999px; white-space: nowrap;
+    background: var(--amber-soft); color: var(--amber-ink); border: 0; box-shadow: none; cursor: default;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .rank-i { width: 13px; height: 13px; flex: none; }
+  .rank-pop {
+    position: absolute; right: 0; top: 100%; z-index: 30; padding-top: 8px; width: 320px; max-width: calc(100vw - 32px);
+    visibility: hidden; opacity: 0; transform: translateY(-4px); transition: opacity .15s, transform .15s, visibility .15s;
+  }
+  .rank-wrap:hover .rank-pop, .rank-wrap:focus-within .rank-pop { visibility: visible; opacity: 1; transform: none; }
+  .rank-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-blue); padding: 12px 14px; }
+  .rank-title { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .rank-list { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; counter-reset: rank; }
+  .rank-list li { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12.5px; border-top: 1px solid var(--panel-line); counter-increment: rank; }
+  .rank-list li:first-child { border-top: 0; }
+  .rank-list li::before { content: counter(rank); width: 18px; flex: none; color: var(--muted); font-size: 11px; text-align: right; }
+  .rank-list li.unpriced::before { content: "–"; }
+  .rank-list .item-ic { width: 20px; height: 20px; margin: 0; flex: none; }
+  .rank-list .rk-name { flex: 1; min-width: 0; }
+  .rank-list .rk-val { font-weight: 600; white-space: nowrap; }
+  .rank-list li.unpriced { color: var(--muted); }
+  .rank-list li.unpriced .rk-val { font-weight: 400; }
+  .rank-more { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--amber-ink); text-decoration: none; }
+  .rank-more:hover { text-decoration: underline; }
+  .cart-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ctile {
+    --c: var(--stone-ink); --c-soft: var(--stone);
+    aspect-ratio: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+    padding: 8px 7px 7px; border-radius: 14px; background: var(--pill); border: 1px solid var(--line);
+  }
+  .ctile.c-amber { --c: var(--amber-ink); --c-soft: var(--amber-soft); }
+  .ctile.c-green { --c: var(--green-ink); --c-soft: var(--green-soft); }
+  .ctile.c-coral { --c: var(--coral-ink); --c-soft: var(--coral-soft); }
+  .ct-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .ct-max { font: inherit; font-size: 10.5px; font-weight: 600; white-space: nowrap; padding: 2px 8px; border-radius: 999px; background: var(--panel); color: var(--c); border: 1px solid var(--line); box-shadow: none; }
+  .ct-max:hover { border-color: var(--c); }
+  .ct-max[aria-pressed="true"] { background: var(--c); color: #fff; border-color: transparent; }
+  @media (min-width: 1101px) { .grid { grid-template-columns: 410px minmax(0, 1fr); } }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+  .ct-qty { flex: none; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--c-soft); color: var(--c); }
+  .ct-name { font-size: 11.5px; font-weight: 600; line-height: 1.25; margin-top: 3px; }
+  .ct-cost { font-size: 10.5px; color: var(--muted); margin-top: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ctile .stepper { justify-content: space-between; gap: 2px; }
+  .ctile .stepper button { width: 24px; height: 24px; font-size: 14px; border-radius: 7px; }
+  .ctile .stepper span { width: auto; flex: 1; font-size: 13px; }
+  .ctile.picked { background: var(--c-soft); border-color: var(--c); }
+  .ctile.picked .ct-qty { background: var(--c); color: #fff; }
+  @media (max-width: 420px) { .cart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .cart-total { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 4px; padding: 0 4px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cart-total span:last-child { color: var(--green-ink); }
+  #msGoal, #shopItem { margin-top: 2px; }
+  /* item icons (icons.js) */
+  .item-ic { width: 22px; height: 22px; object-fit: contain; vertical-align: middle; margin: -3px 8px -3px 0; }
+  .ci-name { display: flex; align-items: center; gap: 8px; }
+  .ci-name .item-ic { width: 26px; height: 26px; margin: 0; flex: none; }
+  .ct-name { display: flex; align-items: center; gap: 6px; }
+  .ct-ic { width: 26px; height: 26px; object-fit: contain; flex: none; }
+</style>
+<style>
+  /* left-column panels become an equal-width top row; results go full width below */
+  @media (min-width: 0px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .grid > div:first-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: stretch; }
+  .grid > div:first-child > .panel { margin-top: 0; }
+  /* cap content width so 4K screens don't stretch it */
+  .page-head, .sub-head { max-width: 1260px; box-sizing: border-box; }
+  .board > * { max-width: 1200px; }
+  /* What you get + Price comparison side by side */
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: stretch; margin-top: 22px; }
+  .pair > .panel { margin-top: 0; }
+  .pair .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 1250px) { .pair .kpis { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 900px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+  /* shop tiles size to content (rectangles) instead of forced squares */
+  .ctile { aspect-ratio: auto; min-height: 112px; }
+  .ct-cost { margin-top: auto; padding-top: 6px; }
+  @media (max-width: 900px) { .grid > div:first-child { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<style>
+  .cart-total span:last-child { color: var(--coral-ink); }
+  .assumed { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--amber-soft); color: var(--amber-ink); margin-left: 6px; vertical-align: 1px; }
+  .odds-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  @media (max-width: 900px) { .odds-grid { grid-template-columns: minmax(0, 1fr); } }
+  /* Your run + Wish milestones side by side on wide screens */
+  .run-pair { display: grid; gap: 22px; }
+  .run-pair > .panel { margin-top: 0; }
+  .run-pair + .panel { margin-top: 22px; }
+  @media (min-width: 1250px) { .run-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } .run-pair .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ct-daily { font-size: 10px; color: var(--muted); font-weight: 500; }
+</style>
+<style>
+  /* ---------- Mystic Divination ---------- */
+  :root { --violet: #9a7ad8; --violet-soft: #efe8fb; --violet-ink: #6a4bb0; }
+  .cart-total span:last-child { color: var(--violet-ink); }
+  .run-pair { display: grid; gap: 22px; margin-bottom: 22px; }
+  .run-pair > .panel, .pair > .panel { margin-top: 0; }
+  @media (min-width: 1250px) { .run-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } }
+  .grid > div:last-child > .panel { margin-top: 22px; }
+  .grid > div:last-child > .run-pair + .panel { margin-top: 0; }
+  #banked { width: 156px; }
+  .wish-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 4px; }
+  .wish {
+    display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 12px;
+    background: var(--pill); color: var(--ink); border: 1px solid var(--line); box-shadow: none; font-weight: 500;
+  }
+  .wish:hover { border-color: var(--accent); }
+  .wish .item-ic { width: 30px; height: 30px; margin: 0; flex: none; }
+  .wish b { display: block; font-size: 13.5px; font-weight: 600; }
+  .wish small { display: block; font-size: 11.5px; color: var(--muted); }
+  .wish.editing { cursor: default; }
+  .wish.editing:hover { border-color: var(--line); }
+  .wish.editing > span { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+  .wish.editing input { padding: 5px 10px; border-radius: 8px; width: 100%; }
+  button.link { background: none; border: 0; box-shadow: none; padding: 0; color: var(--accent); font-weight: 600; font-size: inherit; cursor: pointer; }
+  button.link:hover { text-decoration: underline; }
+  .tok-ic { width: 18px; height: 18px; object-fit: contain; vertical-align: -4px; margin-right: 4px; }
+  .kpi-ic { width: 26px; height: 26px; object-fit: contain; vertical-align: -3px; margin-right: 8px; }
+  .wish[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .advice { background: var(--violet-soft); color: var(--ink); border-radius: 12px; padding: 12px 16px; margin: 0 0 14px; font-size: 13.5px; }
+  .advice b { color: var(--violet-ink); }
+  .verdict { font-weight: 600; }
+  .verdict.good { color: var(--green-ink); }
+  .verdict.meh { color: var(--amber-ink); }
+  .verdict.bad { color: var(--coral-ink); }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .opt { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .opt.on { border-color: var(--green); box-shadow: 0 0 0 1px var(--green) inset; }
+  .opt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .opt-total { font-size: 22px; font-weight: 600; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .opt-sub { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+  .opt ul { list-style: none; margin: 0; padding: 0; }
+  .opt li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--panel-line); font-size: 12.5px; }
+  .opt li span { color: var(--muted); white-space: nowrap; }
+  .opt li b { font-weight: 500; text-align: right; }
+  td.l .note { display: block; margin: 2px 0 0; font-size: 11.5px; }
+  dialog#breakDlg { border: 0; border-radius: 18px; padding: 22px 24px; width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; box-shadow: 0 20px 60px rgba(40, 30, 60, .25); color: var(--ink); font: inherit; }
+  dialog#breakDlg::backdrop { background: rgba(43, 43, 46, .45); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .dlg-head h2 { margin: 0; }
+  .dlg-head button { padding: 6px 14px; font-size: 12px; }
+  #stratTbl tr.chosen td:first-child::after { content: " · how this planner plays"; }
+  .field[hidden], #ladderWrap[hidden], #planPanel[hidden], #planHint[hidden] { display: none; }
+  #planMode { margin: 2px 0 10px; }
+  .ms-field { display: block; }
+  .ms-field > span { display: block; margin-bottom: 8px; }
+  #msChoices { display: grid; gap: 8px; }
+  #budgetChoices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .bud-choice { padding: 8px 6px; border-radius: 10px; background: var(--pill); color: var(--ink); border: 1px solid var(--line); box-shadow: none; font-weight: 500; text-align: center; }
+  .bud-choice:hover { border-color: var(--accent); }
+  .bud-choice[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .bud-choice b { display: block; font-size: 13.5px; font-weight: 600; }
+  .bud-choice small { display: block; font-size: 11px; color: var(--muted); }
+  .ms-choice { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; padding: 10px 14px; border-radius: 12px; background: var(--pill); color: var(--ink); border: 1px solid var(--line); box-shadow: none; font-weight: 500; }
+  .ms-choice:hover:not([disabled]) { border-color: var(--accent); }
+  .ms-choice[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .ms-choice[disabled] { opacity: .55; cursor: default; }
+  .ms-choice b { display: block; font-size: 13.5px; font-weight: 600; }
+  .ms-choice small { display: block; font-size: 11.5px; color: var(--muted); }
+  .ms-choice .item-ic { width: 16px; height: 16px; margin: 0 3px 0 0; vertical-align: -3px; }
+  .ms-right { text-align: right; flex: none; }
+  #spentSeg { max-width: 360px; margin: 2px 0 10px; }
+  #packs[hidden] { display: none; }
+  .mult { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--violet-soft); color: var(--violet-ink); margin: 0 4px 2px 0; }
+</style>
+</head>
+<body>
+<main>
+  <svg class="contours" viewBox="0 0 600 260" aria-hidden="true"><g fill="none" stroke-width="1" transform="rotate(-14 470 30)"><ellipse cx="470" cy="30" rx="60" ry="34"/><ellipse cx="470" cy="30" rx="84" ry="49"/><ellipse cx="470" cy="30" rx="108" ry="64"/><ellipse cx="470" cy="30" rx="132" ry="79"/><ellipse cx="470" cy="30" rx="156" ry="94"/><ellipse cx="470" cy="30" rx="180" ry="109"/><ellipse cx="470" cy="30" rx="204" ry="124"/><ellipse cx="470" cy="30" rx="228" ry="139"/><ellipse cx="470" cy="30" rx="252" ry="154"/><ellipse cx="470" cy="30" rx="276" ry="169"/><ellipse cx="470" cy="30" rx="300" ry="184"/></g></svg>
+  <header class="page-head">
+    <div class="page-title">
+      <h1>Mystic Divination</h1>
+      <span class="count">made for <b>#1584</b></span>
+    </div>
+  </header>
+
+  <div class="sub-head">
+    <h2>Fortune Token planner</h2>
+    <span class="tag">2-day event</span>
+    <p class="lede">Your Wish Reward hides among 10 face-down cards, and each card costs more than the last.
+      See how many Wish Rewards your Fortune Tokens win, which way of playing gets the most, and whether a token pack is worth it. Built on the in-game card odds.</p>
+  </div>
+
+  <div class="board">
+  <div class="grid">
+    <div>
+      <section class="panel">
+        <span class="start-here">start here 😊</span>
+        <h2>Your Fortune Tokens</h2>
+        <div class="fixed-row"><div><img class="item-ic" src="images/items/fortunetoken.png" alt=""> Free tokens <small>1 a day from the free pack + 22 a day from Daily Missions, 2 days</small></div><b id="tFree"></b></div>
+        <label class="field"><span><img class="item-ic" src="images/items/fortunetoken.png" alt=""> Banked tokens</span> <small>Left from an earlier Mystic Divination · they carry over</small>
+          <input id="banked" type="number" min="0" step="1" value="0"></label>
+        <h3>Have you already bought token packs this event?</h3>
+        <div class="luck-seg" id="spentSeg" role="group" aria-label="Already bought token packs">
+          <button type="button" data-v="no">Not yet</button>
+          <button type="button" data-v="yes">Yes, I have</button>
+        </div>
+        <p class="note" id="packsNote" style="margin:0 0 8px">Pick the packs you bought · each once a day</p>
+        <div id="packs"></div>
+        <h3>Planning to buy more packs?</h3>
+        <div class="luck-seg" id="planMode" role="group" aria-label="Plan what to buy">
+          <button type="button" data-m="none">No</button>
+          <button type="button" data-m="budget">By budget</button>
+          <button type="button" data-m="milestone">Reach a milestone</button>
+        </div>
+        <div class="field ms-field" id="budgetField"><span>Budget to spend <small>On top of packs you've already bought · the best mix for each</small></span>
+          <div id="budgetChoices" role="group" aria-label="Budget to spend"></div></div>
+        <div class="field ms-field" id="msField"><span>Milestone to reach <small>Milestone Rewards · cheapest packs to get there</small></span>
+          <div id="msChoices" role="group" aria-label="Milestone to reach"></div></div>
+        <p class="note" id="planHint" style="margin:2px 0 0"></p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Your Wish Reward</h2><button type="button" class="ghost" id="editWish" style="padding:6px 14px;font-size:12px">Edit amounts</button></div>
+        <div class="wish-grid" id="wishes"></div>
+        <p class="note" id="wishNote" style="margin:4px 0 0"></p>
+        <h3>How you play</h3>
+        <p class="goal-line" style="margin:0">This planner assumes you <b>play every round until the Wish Reward shows</b>. Starting new rounds early, after a set number of cards, always wins fewer Wish Rewards and less value for the same tokens.</p>
+        <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="openBreak">Show me the breakdown</button></div>
+      </section>
+    </div>
+
+    <div>
+      <div class="run-pair">
+      <section class="panel">
+        <div class="panel-head"><h2>Your event</h2><span class="pill-tag" id="runTag"></span></div>
+        <div class="advice" id="advice"></div>
+        <div class="kpis" id="kpis"></div>
+        <p class="note" id="runNote"></p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Milestone Rewards</h2><span class="pill-tag" id="msTag"></span></div>
+        <div class="table-wrap"><table id="msTbl"></table></div>
+        <p class="note">Milestones count every token spent, on cards and new rounds alike. The tokens from the first two are played on.</p>
+      </section>
+      </div>
+
+
+      <section class="panel" id="planPanel">
+        <div class="panel-head"><h2>Your buying plan</h2><span class="pill-tag" id="planTag"></span></div>
+        <div class="goal-box" id="planBox" aria-live="polite"></div>
+        <div id="ladderWrap">
+          <h3>Best buy at each budget <span class="note" style="font-size:11px">· tap a row to use it</span></h3>
+          <div class="table-wrap"><table id="ladderTbl"></table></div>
+        </div>
+        <p class="note" id="planNote"></p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Is buying more worth it?</h2><span class="pill-tag" id="buyTag"></span></div>
+        <div class="opts" id="buyCards"></div>
+        <p class="note">What one more of each pack adds to your event, playing every round until the Wish. "Value" is the extra items' regular-pack worth divided by the price: 2× or more is a good deal, under 1× costs more than it gives. Tokens you don't spend carry over but aren't counted as value.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Card odds</h2><span class="pill-tag">from the game</span></div>
+        <div class="table-wrap"><table id="oddsTbl"></table></div>
+        <p class="note">"Chance" is the in-game chance for each card while all 10 are face down. Opened cards drop out and the rest scale up, so the Wish Reward gets likelier with every card. A multiplier raises the next reward card, the Wish Reward included; two in a row add up (×2 then ×3 makes ×5), and one still waiting is lost when you start a new round.</p>
+      </section>
+
+      <div class="pair">
+      <section class="panel">
+        <h2>What you get</h2>
+        <div class="table-wrap"><table id="totalTbl"></table></div>
+        <p class="note">Averages over your event, so some totals have decimals. Resources and Hero XP are left out.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Price comparison</h2><span class="pill-tag" id="valueTag"></span></div>
+        <p class="note" style="margin:-6px 0 14px">What everything you get would cost if you bought it through regular packs instead.</p>
+        <div class="kpis" id="valueKpis"></div>
+        <h3>By item</h3>
+        <div class="table-wrap"><table id="valueTbl"></table></div>
+        <p class="note" id="valueNote"></p>
+        <div class="row" style="margin-top:12px"><button class="ghost" id="reset">Reset all to defaults</button></div>
+      </section>
+      </div>
+    </div>
+  </div>
+
+  <footer class="credits">made with love by <a href="https://mirakingshot.github.io/" target="_blank" rel="noopener">Mira [238339221]</a></footer>
+  </div>
+  <dialog id="breakDlg" aria-labelledby="breakTitle">
+    <div class="dlg-head"><h2 id="breakTitle">Which way of playing is best?</h2><button type="button" class="ghost" id="closeBreak" aria-label="Close">Close</button></div>
+    <p class="note" style="margin:-4px 0 12px" id="breakLede"></p>
+    <div class="table-wrap"><table id="stratTbl"></table></div>
+    <p class="note" id="stratTblNote"></p>
+  </dialog>
+</main>
+
+<script src="nav.js"></script>
+<script src="icons.js"></script>
+<script src="mysticdivination.js"></script>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n, d) => (isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: d == null ? 0 : d }) : "—");
+  const fmt1 = (n) => fmt(n, n < 10 ? 2 : 1);
+  const usd = (n) => "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const usdItem = (n) => (n >= 1 ? usd(n) : "$" + n.toFixed(4));
+  const pct = (x) => (x * 100).toLocaleString(undefined, { maximumFractionDigits: x < 0.1 ? 1 : 0 }) + "%";
+  const STORE = "mysticdivination-calc-v1";
+  const RUNS = 3000, SEED = 20261207;
+
+  let state = { bought: {}, spent: false, wish: 0, wishQty: {}, buyMode: "", msTarget: "", budget: 20 };
+  let editing = false;
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || "null");
+    if (saved) {
+      Object.assign(state, saved.state || {});
+      if (saved.state && saved.state.spent === undefined) state.spent = Object.values(state.bought || {}).some((n) => n > 0);
+      if (saved.inputs) for (const [k, v] of Object.entries(saved.inputs)) { const el = $(k); if (el) { el.value = v; el.dataset.saved = v; } }
+    }
+  } catch (e) { /* storage unavailable */ }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify({ state, inputs: { banked: $("banked").value} })); } catch (e) { /* ignore */ }
+  }
+  // One reward set; players type their own Wish Reward amounts under Your Wish Reward.
+  const SET = MD.SETS.find((s) => s.group === MD.DEFAULT_GROUP);
+  const set = () => SET;
+  const freeTokens = MD.EVENT_DAYS * MD.FREE_PER_DAY;
+
+  // ---------- steppers ----------
+  function stepper(n, max, label, onSet) {
+    const st = document.createElement("div"); st.className = "stepper";
+    const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.disabled = n <= 0;
+    minus.setAttribute("aria-label", "One fewer " + label);
+    const val = document.createElement("span"); val.textContent = n;
+    const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.disabled = n >= max;
+    plus.setAttribute("aria-label", "One more " + label);
+    minus.onclick = () => onSet(Math.max(0, n - 1));
+    plus.onclick = () => onSet(Math.min(max, n + 1));
+    st.append(minus, val, plus);
+    return st;
+  }
+  // Packs only count once the player says they've bought some; their picks are kept if they switch back.
+  const boughtNow = () => (state.spent ? state.bought : {});
+  function renderPacks() {
+    $("spentSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "yes") === !!state.spent)));
+    const box = $("packs"); box.innerHTML = "";
+    box.hidden = $("packsNote").hidden = !state.spent;
+    MD.PACKS.forEach((p) => {
+      const n = boughtNow()[p.key] || 0;
+      const row = document.createElement("div"); row.className = "pack";
+      row.innerHTML = `<div>${p.name} <small>${usd(p.priceUSD)} · <img class="tok-ic" src="images/items/fortunetoken.png" alt="">${fmt(p.tokens)} tokens + ${fmt(p.items[0][1])} gems · up to ${p.limit}</small></div>`;
+      row.appendChild(stepper(n, p.limit, p.name, (v) => { state.bought[p.key] = v; renderPacks(); update(); }));
+      box.appendChild(row);
+    });
+  }
+
+  // ---------- data ----------
+  const data = { values: MD.VALUES_SNAPSHOT, live: false, error: null };
+  const wishVal = (w) => MD.unitValue(w[0], data.values) * w[1];
+  // Wish Rewards with the player's own amounts (they can differ from the saved game data).
+  const wishesOf = (s) => s.wishes.map((w, i) => {
+    const q = (state.wishQty[s.group] || [])[i];
+    return [w[0], q > 0 ? q : w[1], w[1]];
+  });
+  const curWish = () => wishesOf(set())[state.wish];
+  function renderWishes() {
+    const s = set(), list = wishesOf(s);
+    if (state.wish >= list.length) state.wish = 0;
+    const edited = list.some((w) => w[1] !== w[2]);
+    $("editWish").textContent = editing ? "Done" : "Edit amounts";
+    $("editWish").setAttribute("aria-pressed", String(editing));
+    $("wishes").innerHTML = list.map((w, i) => {
+      const v = wishVal(w), on = i === state.wish;
+      if (editing) {
+        return `<div class="wish editing" aria-pressed="${on}">${itemIcon(w[0])}<span><small>${w[0]}</small>` +
+          `<input type="number" min="1" step="1" value="${w[1]}" data-i="${i}" aria-label="${w[0]} amount"></span></div>`;
+      }
+      return `<button type="button" class="wish" data-i="${i}" aria-pressed="${on}">${itemIcon(w[0])}<span><b>${fmt(w[1])}× ${w[0]}</b>` +
+        `<small>${v ? `worth ${usd(v)}` : "not priced"}${w[1] !== w[2] ? " · edited" : ""}</small></span></button>`;
+    }).join("");
+    $("wishNote").innerHTML = editing
+      ? `Type the amounts your game shows. <button type="button" class="link" id="wishDefaults">Back to the saved amounts</button>`
+      : edited ? "Using your own amounts. Tap Edit amounts to change them." : "Amounts grow with server age: tap Edit amounts if yours are different.";
+    if (editing) {
+      $("wishes").querySelectorAll("input").forEach((inp) => {
+        inp.oninput = () => {
+          const i = +inp.dataset.i, q = Math.floor(+inp.value);
+          const arr = (state.wishQty[s.group] || []).slice();
+          arr[i] = q > 0 && q !== s.wishes[i][1] ? q : undefined;
+          state.wishQty[s.group] = arr;
+          update();
+        };
+      });
+      $("wishDefaults").onclick = () => { delete state.wishQty[s.group]; renderWishes(); update(); };
+    } else {
+      $("wishes").querySelectorAll(".wish").forEach((b) => { b.onclick = () => { state.wish = +b.dataset.i; renderWishes(); update(); }; });
+    }
+  }
+
+  // Strategies are cached per reward set + Wish Reward + prices.
+  let stratCache = { key: null, stats: null, list: null };
+  function strategies() {
+    const s = set(), w = curWish(), key = `${s.group}|${state.wish}|${w[1]}|${data.live}`;
+    if (stratCache.key !== key) {
+      const stats = MD.poolStats(s, data.values), wv = wishVal(w);
+      const list = MD.strategies(stats, wv).map((st) => ({ ...st, r: MD.evalPolicy(stats, st.decide, wv) }));
+      stratCache = { key, stats, list };
+    }
+    return stratCache;
+  }
+  const SHOWN = ["win", "rm9", "r9", "rm8", "r8", "rm7", "r7", "rm6", "r6", "rm5", "r5", "r4", "r3"];
+
+  async function loadData() {
+    try {
+      const r = await fetch(MD.VALUES_URL); if (!r.ok) throw new Error("HTTP " + r.status);
+      const vm = MD.parseValues(await r.text());
+      if (!Object.keys(vm).length) throw new Error("empty sheet");
+      data.values = vm; data.live = true;
+    } catch (e) { data.error = e.message || String(e); }
+    renderWishes(); update();
+  }
+
+  // ---------- main ----------
+  const simCache = new Map(); // played-out events by tokens, for the current Wish Reward and prices
+  let pending = 0;
+  function update() { cancelAnimationFrame(pending); pending = requestAnimationFrame(run); }
+  function run() {
+    const s = set(), w = curWish(), wv = wishVal(w);
+    const { stats, list } = strategies();
+    const strat = list.find((x) => x.key === "win"); // the planner assumes you play every round until the Wish
+    const banked = Math.max(0, Math.floor(+$("banked").value || 0));
+    const bought = boughtNow();
+    const tokens = freeTokens + banked + MD.packTokens(bought);
+    const spend = MD.spendUSD(bought);
+    const simAt = (T) => {
+      const k = `${stratCache.key}|${T}`;
+      if (!simCache.has(k)) { if (simCache.size > 400) simCache.clear(); simCache.set(k, MD.simulate(s, stats, strat.decide, T, RUNS, SEED)); }
+      return simCache.get(k);
+    };
+    // Packs already bought are the base the plan builds on.
+    const baseSim = simAt(tokens);
+    const baseEventVal = MD.valueItems(MD.eventItems(s, stats, w, baseSim), data.values).total;
+    // What a mix of extra packs adds, measured by playing the events out.
+    const measure = (c) => {
+      const sim2 = simAt(tokens + c.tokens);
+      const packs = new Map();
+      MD.PACKS.forEach((p) => { const n = c.add[p.key] || 0; if (n) p.items.forEach(([k, q]) => packs.set(k, (packs.get(k) || 0) + q * n)); });
+      const it2 = mergeMaps(MD.eventItems(s, stats, w, sim2), packs);
+      return { ...c, wish: sim2.wish, extraWish: sim2.wish - baseSim.wish, extra: MD.valueItems(it2, data.values).total - baseEventVal, sim: sim2 };
+    };
+    const plan = renderPlan(s, list, tokens, measure);
+    renderBuy(s, stats, simAt, tokens, baseSim, MD.eventItems(s, stats, w, baseSim), wv);
+
+    // Your event and the totals include the chosen buying plan.
+    const all = { ...bought };
+    if (plan) MD.PACKS.forEach((p) => { if (plan.add[p.key]) all[p.key] = (all[p.key] || 0) + plan.add[p.key]; });
+    const ownedTok = MD.packTokens(bought), planTok = plan ? plan.tokens : 0;
+    const ownedSpend = spend, planSpend = plan ? plan.price : 0;
+    const allTokens = tokens + planTok;
+    const sim = simAt(allTokens);
+    const items = MD.eventItems(s, stats, w, sim);
+    const pItems = MD.packItems(all);
+
+    $("tFree").textContent = `${fmt(freeTokens)} tokens`;
+    const win = list.find((x) => x.key === "win"), bestW = list.find((x) => x.key === "best-wish");
+    const r5 = list.find((x) => x.key === "r5");
+    $("advice").innerHTML = `<b>Play every round until the Wish Reward shows.</b> Cheap cards tend to come out first, so the Wish is usually one of the last cards. ` +
+      `Playing on costs about <b>${fmt(win.r.cost / win.r.wish)}</b> tokens per Wish Reward; starting a new round after 5 cards costs about ${fmt(r5.r.cost / r5.r.wish)}.`;
+
+    const kpi = (l, v, sub) => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${sub}</div></div>`;
+    const back = sim.milestones.reduce((a, m, i) => a + m * s.milestones[i].tokens, 0);
+    $("kpis").innerHTML =
+      kpi("Tokens to spend", `<img class="kpi-ic" src="images/items/fortunetoken.png" alt="">${fmt(allTokens)}`, `${fmt(freeTokens)} free${banked ? ` + ${fmt(banked)} banked` : ""}${ownedTok ? ` + ${fmt(ownedTok)} from packs` : ""}${planTok ? ` + ${fmt(planTok)} planned` : ""} · +${fmt(back, 1)} back from milestones`) +
+      kpi("Wish Rewards", fmt1(sim.wish), `${fmt(sim.p10)}–${fmt(sim.p90)} for most players · ${fmt(w[1])}× ${w[0]} each`) +
+      kpi("Chance of none", pct(sim.none), sim.none > 0.5 ? "more likely than not to miss it" : sim.none > 0.1 ? "some players miss out" : "almost everyone wins at least one") +
+      kpi("Spend", usd(ownedSpend + planSpend), planSpend ? (ownedSpend ? `${usd(ownedSpend)} bought + ${usd(planSpend)} planned` : "your buying plan") : ownedSpend ? "on token packs" : "free to play");
+    $("runTag").textContent = plan ? "With your buying plan" : "Playing until the Wish";
+    $("runNote").textContent = `Averages from ${fmt(RUNS)} played-out events (the same each visit). Wish Rewards count multipliers: a Wish opened after a ×2 card counts as 2. ` +
+      `About ${fmt(sim.left, 1)} tokens are left at the end on average, when the next card costs more than you have; they carry over.`;
+
+    renderMilestones(s, sim);
+    renderStrategies(list, allTokens, back, strat);
+    renderOdds(s, stats);
+    renderTotals(items, pItems);
+    renderValue(new Map([...mergeMaps(items, pItems)]), ownedSpend + planSpend);
+    save();
+  }
+  function mergeMaps(...ms) {
+    const out = new Map();
+    ms.forEach((m) => { for (const [k, v] of m) out.set(k, (out.get(k) || 0) + v); });
+    return out;
+  }
+  const itemList = (arr) => arr.map(([k, q]) => `${itemIcon(k)}${fmt(q)} ${k}`).join(" + ");
+
+  function renderMilestones(s, sim) {
+    let reached = 0;
+    $("msTbl").innerHTML = `<thead><tr><th>Tokens spent</th><th class="l">Reward</th><th>Chance you reach it</th></tr></thead><tbody>` +
+      s.milestones.map((m, i) => {
+        const ch = sim.milestones[i]; if (ch >= 0.5) reached++;
+        const rw = (m.tokens ? [[`Fortune Tokens`, m.tokens]] : []).concat(m.items);
+        return `<tr class="${ch >= 0.999 ? "reached" : ""}"><td>${fmt(m.spent)}</td><td class="l">${itemList(rw)}</td><td>${ch >= 0.999 ? '<span class="covered">Reached</span>' : pct(ch)}</td></tr>`;
+      }).join("") + "</tbody>";
+    $("msTag").textContent = `${reached} of ${s.milestones.length} likely`;
+  }
+
+  function renderStrategies(list, tokens, back, strat) {
+    const rows = SHOWN.map((k) => list.find((x) => x.key === k)).sort((a, b) => a.r.cost / a.r.wish - b.r.cost / b.r.wish);
+    const best = rows[0];
+    $("stratTbl").innerHTML = `<thead><tr><th>Way of playing</th><th>Tokens per Wish Reward</th><th>Wish Rewards with your tokens</th><th>Worth per 100 tokens</th></tr></thead><tbody>` +
+      rows.map((st) => {
+        const tpw = st.r.cost / st.r.wish;
+        return `<tr class="${st.key === strat.key ? "chosen" : ""}"><td class="l">${st.label}<span class="note">${st.note}</span></td>` +
+          `<td${st === best ? ' class="best"' : ""}>${fmt(tpw, 1)}</td><td>~${fmt1((tokens + back) / tpw)}</td><td>${usd((100 * st.r.value) / st.r.cost)}</td></tr>`;
+      }).join("") + "</tbody>";
+    $("breakLede").textContent = `Every way of playing, with your ${fmt(curWish()[1])}× ${curWish()[0]} Wish Reward. Best first.`;
+    $("stratTblNote").innerHTML = `Worked out exactly from the card odds, over many rounds. "Wish Rewards with your tokens" is the long-run rate, so it can differ a little from the total above, which plays your exact tokens. ` +
+      (() => {
+        const bw = list.find((x) => x.key === "best-wish").r, bv = list.find((x) => x.key === "best-value").r, win = list.find((x) => x.key === "win").r;
+        const tw = (r) => r.cost / r.wish, vt = (r) => r.value / r.cost;
+        return `<b>Could anything beat playing on?</b> Only by deciding card by card from exactly which cards are already open: the best possible play needs ${fmt(tw(bw), 1)} tokens per Wish Reward (${pct(1 - tw(bw) / tw(win))} better than playing on) and gets ${usd(100 * vt(bv))} of items per 100 tokens (${pct(vt(bv) / vt(win) - 1)} more). ` +
+          `No simple rule gets close to that, and it needs you to know which prize pool every opened card came from, so playing on is the practical best.`;
+      })();
+  }
+
+  // ---------- plan what to buy ----------
+  // Every mix of the packs still on sale. Playing until the Wish turns tokens into rewards at a
+  // steady rate, so a mix is judged by its tokens (plus the milestone tokens they unlock), the
+  // milestone items it reaches and the pack's own items.
+  const effTokens = (T, s) => {
+    let have = T;
+    for (const m of s.milestones) if (m.tokens && have >= m.spent) have += m.tokens;
+    return have;
+  };
+  function combos() {
+    let out = [{ add: {}, price: 0, tokens: 0 }];
+    MD.PACKS.forEach((p) => {
+      const left = p.limit - (boughtNow()[p.key] || 0), next = [];
+      out.forEach((c) => {
+        for (let n = 0; n <= left; n++) {
+          next.push(n ? { add: { ...c.add, [p.key]: n }, price: c.price + p.priceUSD * n, tokens: c.tokens + p.tokens * n } : c);
+        }
+      });
+      out = next;
+    });
+    return out;
+  }
+  function planModel(s, win, T0) {
+    const perToken = win.r.value / win.r.cost, tpw = win.r.cost / win.r.wish;
+    const msVal = s.milestones.map((m) => m.items.reduce((a, [k, q]) => a + MD.unitValue(k, data.values) * q, 0));
+    const at = (T) => {
+      const e = effTokens(T, s);
+      return { eff: e, wish: e / tpw, value: e * perToken + s.milestones.reduce((a, m, i) => a + (e >= m.spent ? msVal[i] : 0), 0) };
+    };
+    const base = at(T0);
+    const judge = (c) => {
+      const r = at(T0 + c.tokens);
+      const packVal = MD.PACKS.reduce((a, p) => a + (c.add[p.key] || 0) * p.items.reduce((b, [k, q]) => b + MD.unitValue(k, data.values) * q, 0), 0);
+      return { ...c, eff: r.eff, wish: r.wish, extraWish: r.wish - base.wish, extra: r.value - base.value + packVal };
+    };
+    return { base, judge, list: combos().map(judge) };
+  }
+  const bestFor = (list, budget) => list.filter((c) => c.price <= budget + 1e-9)
+    .reduce((b, c) => (!b || c.extra > b.extra + 1e-9 || (Math.abs(c.extra - b.extra) < 1e-9 && c.price < b.price) ? c : b), null);
+  const comboText = (c) => MD.PACKS.filter((p) => c.add[p.key]).map((p) => `${c.add[p.key]}× ${p.name.replace(" Fortune Token Pack", "")}`).join(" + ") || "Nothing";
+
+  function renderPlan(s, list, T0, measure) {
+    const win = list.find((x) => x.key === "win");
+    const M = planModel(s, win, T0);
+    const mode = ["budget", "milestone"].includes(state.buyMode) ? state.buyMode : "";
+    $("planMode").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === state.buyMode)));
+    // Nothing shows until the player picks how they'd like to plan.
+    $("planPanel").hidden = $("planHint").hidden = !mode;
+    $("planHint").textContent = "Your buying plan is below, under Your event.";
+    $("budgetField").hidden = mode !== "budget";
+    $("msField").hidden = mode !== "milestone";
+    $("ladderWrap").hidden = mode !== "budget";
+    if (!mode) return null;
+
+    // The milestones free tokens alone don't reach (100, 250, 750): one button each.
+    // "Reaching" a milestone means at least 95% of played-out events get there: tokens left
+    // over at the end (too few for the next card) don't count toward it.
+    const SURE = 0.95;
+    const baseChance = measure({ add: {}, price: 0, tokens: 0 }).sim.milestones;
+    const cheapest = (mi) => {
+      const target = s.milestones[mi].spent;
+      const cands = M.list.filter((c) => c.price && c.eff >= target)
+        .sort((a, b) => a.price - b.price || b.extra - a.extra);
+      for (const c of cands) { const r = measure(c); if (r.sim.milestones[mi] >= SURE) return r; }
+      return null;
+    };
+    const choices = s.milestones.map((m, mi) => ({ m, mi })).filter(({ m }) => effTokens(freeTokens, s) < m.spent).map(({ m, mi }) => {
+      const reached = baseChance[mi] >= SURE;
+      return { m, reached, c: reached ? null : cheapest(mi) };
+    });
+    const open = choices.filter((x) => !x.reached);
+    if (!open.some((x) => String(x.m.spent) === String(state.msTarget)) && open.length) state.msTarget = String(open[0].m.spent);
+    if (mode === "milestone") {
+      $("msChoices").innerHTML = choices.map(({ m, reached, c }) => {
+        const on = !reached && String(m.spent) === String(state.msTarget);
+        const right = reached ? `<b>Reached</b><small>with what you have</small>`
+          : !c ? `<b>Out of reach</b><small>not enough packs left</small>`
+          : `<b>≈ ${usd(c.price)}</b><small>${fmt(c.extra / c.price, 1)}× value</small>`;
+        return `<button type="button" class="ms-choice" data-s="${m.spent}" aria-pressed="${on}" ${reached || !c ? "disabled" : ""}>` +
+          `<span><b>${fmt(m.spent)} tokens spent</b><small>${itemList(m.tokens ? [["Fortune Tokens", m.tokens], ...m.items] : m.items)}</small></span><span class="ms-right">${right}</span></button>`;
+      }).join("");
+      $("msChoices").querySelectorAll(".ms-choice:not([disabled])").forEach((b) => { b.onclick = () => { state.msTarget = b.dataset.s; update(); }; });
+    }
+
+    // Budget steps: only the ones that change the best mix, plus everything still on sale.
+    let rows = [], max = 0;
+    if (mode === "budget") {
+      const steps = [5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 400];
+      max = M.list.reduce((a, c) => Math.max(a, c.price), 0);
+      let prev = null;
+      for (const b of [...steps.filter((x) => x < max - 1e-9), max]) {
+        const c = bestFor(M.list, b);
+        if (!c || !c.price || (prev && Math.abs(c.price - prev.price) < 1e-9)) continue;
+        rows.push({ b, c: measure(c) }); prev = c;
+      }
+      if (rows.length && !rows.some((r) => r.b === state.budget)) {
+        const under = rows.filter((r) => r.b <= state.budget);
+        state.budget = (under.length ? under[under.length - 1] : rows[0]).b;
+      }
+      const label = (b) => (b === max ? "All" : usd(b).replace(".00", ""));
+      $("budgetChoices").innerHTML = rows.length
+        ? rows.map(({ b, c }) => `<button type="button" class="bud-choice" data-b="${b}" aria-pressed="${b === state.budget}"><b>${label(b)}</b><small>${fmt(c.extra / c.price, 1)}× value</small></button>`).join("")
+        : `<p class="note">Every pack is already bought.</p>`;
+      $("budgetChoices").querySelectorAll(".bud-choice").forEach((btn) => { btn.onclick = () => { state.budget = +btn.dataset.b; update(); }; });
+    }
+
+    let pick = null, head = "", why = "";
+    if (mode === "budget") {
+      const r = rows.find((r) => r.b === state.budget);
+      pick = r && r.c;
+      head = state.budget === max ? "Everything still on sale" : `Best for ${usd(state.budget)}`;
+      if (!pick) why = "Every pack is already bought.";
+    } else if (open.length) {
+      const x = choices.find((x) => String(x.m.spent) === String(state.msTarget));
+      pick = x && x.c;
+      head = `Cheapest way to ${fmt(+state.msTarget)} tokens spent`;
+      if (!pick) why = `Out of reach: every pack still on sale gives ${fmt(M.list.reduce((a, c) => Math.max(a, c.eff), 0))} tokens to spend.`;
+    } else {
+      why = "You already have enough tokens for every milestone.";
+    }
+
+    if (pick && pick.price) pick = measure(pick);
+    if (!pick || !pick.price) {
+      $("planBox").innerHTML = `<div class="goal-line">${why || "Nothing to buy."}</div>`;
+      $("planTag").textContent = mode === "budget" ? "by budget" : "by milestone";
+    } else {
+      const ratio = pick.extra / pick.price;
+      const v = ratio >= 2 ? ["good", "Worth it"] : ratio >= 1 ? ["meh", "Break-even-ish"] : ["bad", "Not worth it"];
+      const reach = s.milestones.filter((m) => pick.eff >= m.spent && M.base.eff < m.spent).map((m) => fmt(m.spent));
+      $("planBox").innerHTML = `<div class="goal-head"><div><div class="goal-kicker">${head}</div><div class="goal-title">${usd(pick.price)} · ${fmt(ratio, 1)}× value <span class="verdict ${v[0]}" style="font-size:13px">${v[1]}</span></div></div></div>` +
+        `<ul class="buy-list">${MD.PACKS.filter((p) => pick.add[p.key]).map((p) => `<li><span>${pick.add[p.key]}× ${p.name}</span><span>${usd(p.priceUSD * pick.add[p.key])}</span></li>`).join("")}</ul>` +
+        `<div class="goal-sub"><span>Tokens</span><span>+${fmt(pick.tokens)} (${fmt(pick.eff)} to spend in all)</span></div>` +
+        `<div class="goal-sub"><span>Wish Rewards</span><span>+${fmt1(pick.extraWish)} (about ${fmt1(pick.wish)} in all)</span></div>` +
+        `<div class="goal-sub"><span>Worth of what it adds</span><span>${usd(pick.extra)}</span></div>` +
+        (reach.length ? `<div class="goal-sub"><span>Milestones it reaches</span><span>${reach.join(", ")} tokens spent</span></div>` : "") +
+        `<div class="row" style="margin-top:10px"><button type="button" class="ghost" id="applyPlan">I bought these</button></div>`;
+      $("applyPlan").onclick = () => { const b = { ...boughtNow() }; MD.PACKS.forEach((p) => { if (pick.add[p.key]) b[p.key] = (b[p.key] || 0) + pick.add[p.key]; }); state.bought = b; state.spent = true; state.buyMode = "none"; renderPacks(); update(); };
+      $("planTag").textContent = `${usd(pick.price)} → ${usd(pick.extra)}`;
+    }
+
+    if (mode === "budget") {
+      $("ladderTbl").innerHTML = `<thead><tr><th>Budget</th><th class="l">Buy</th><th>Cost</th><th>Wish Rewards</th><th>Worth added</th><th>Value</th></tr></thead><tbody>` +
+        (rows.length ? rows.map(({ b, c }) => `<tr class="pickable ${pick && Math.abs(pick.price - c.price) < 1e-9 ? "chosen-shop" : ""}" data-b="${b}" tabindex="0"><td>${b === max ? "Everything" : usd(b)}</td><td class="l">${comboText(c)}</td><td>${usd(c.price)}</td>` +
+          `<td>+${fmt1(c.extraWish)}</td><td>${usd(c.extra)}</td><td><b>${fmt(c.extra / c.price, 1)}×</b></td></tr>`).join("")
+          : `<tr><td colspan="6" class="note">Every pack is already bought.</td></tr>`) + "</tbody>";
+      $("ladderTbl").querySelectorAll("tr.pickable").forEach((tr) => {
+        const use = () => { state.budget = +tr.dataset.b; update(); };
+        tr.onclick = use; tr.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); use(); } };
+      });
+    }
+    $("planNote").textContent = `Packs are picked for the most value per dollar; Wish Rewards and worth are averages from played-out events, playing until the Wish, and include milestone items and the packs' gems. ` +
+      `Milestone targets count the ${s.milestones.filter((m) => m.tokens).map((m) => m.tokens).join(" + ")} tokens the first milestones give back. If a few tokens are left near a milestone, a new round's cheap first cards will spend them. ` +
+      `Your event, Milestone Rewards, What you get and Price comparison include this plan; Is buying more worth it? starts from the packs you already have.`;
+    return pick && pick.price ? pick : null;
+  }
+
+  function renderBuy(s, stats, simAt, tokens, sim, items, wv) {
+    const baseVal = MD.valueItems(items, data.values).total;
+    const cards = MD.PACKS.filter((p) => (boughtNow()[p.key] || 0) < p.limit).map((p) => {
+      const sim2 = simAt(tokens + p.tokens);
+      const it2 = mergeMaps(MD.eventItems(s, stats, curWish(), sim2), new Map(p.items));
+      const extra = MD.valueItems(it2, data.values).total - baseVal;
+      return { p, dWish: sim2.wish - sim.wish, extra, ratio: extra / p.priceUSD, gems: MD.unitValue("Gems", data.values) * p.items[0][1] };
+    });
+    $("buyTag").textContent = cards.length ? `${cards.length} still on sale` : "all bought";
+    if (!cards.length) { $("buyCards").innerHTML = `<p class="note">You've bought every pack the event offers.</p>`; return; }
+    const bestR = Math.max(...cards.map((c) => c.ratio));
+    $("buyCards").innerHTML = cards.map((c) => {
+      const v = c.ratio >= 2 ? ["good", "Worth it"] : c.ratio >= 1 ? ["meh", "Break-even-ish"] : ["bad", "Not worth it"];
+      return `<div class="opt${c.ratio === bestR && c.ratio >= 1 ? " on" : ""}"><div class="opt-head"><span>${c.p.name}</span><span>${usd(c.p.priceUSD)}</span></div>` +
+        `<div class="opt-total">${fmt(c.ratio, 1)}× <span class="verdict ${v[0]}" style="font-size:13px">${v[1]}</span></div>` +
+        `<div class="opt-sub">${usd(c.extra)} of items for ${usd(c.p.priceUSD)}</div><ul>` +
+        `<li><span>Tokens</span><b><img class="tok-ic" src="images/items/fortunetoken.png" alt="">+${fmt(c.p.tokens)}</b></li>` +
+        `<li><span>Wish Rewards</span><b>+${fmt1(c.dWish)}</b></li>` +
+        `<li><span>Gems in the pack</span><b>${usd(c.gems)}</b></li></ul></div>`;
+    }).join("");
+  }
+
+  function renderOdds(s, stats) {
+    const T = MD.SLOTS.reduce((a, k, i) => a + k * MD.PICK[i], 0) + MD.WISH_PICK;
+    const rows = [`<tr><td class="l"><b>Wish Reward</b><span class="note">${fmt(curWish()[1])}× ${curWish()[0]}</span></td><td>1</td><td>${MD.WISH_PICK.toFixed(2)}%</td><td class="l">—</td><td>${usd(wishVal(curWish()))}</td></tr>`];
+    stats.forEach((st, i) => {
+      const top = [...st.items.entries()].sort((a, b) => MD.unitValue(b[0], data.values) * b[1] - MD.unitValue(a[0], data.values) * a[1]).slice(0, 3).map(([k]) => k);
+      const mult = st.mults.map((m) => `<span class="mult">×${m.t} ${pct(m.p)}</span>`).join("");
+      rows.push(`<tr><td class="l">Prize Pool ${i + 1}</td><td>${MD.SLOTS[i]}</td><td>${MD.PICK[i].toFixed(2)}%</td>` +
+        `<td class="l">${mult}${st.item > 0 ? `<span class="note" style="display:inline">${top.join(", ")}…</span>` : ""}</td><td>${st.item > 0 ? usd(st.val) : "—"}</td></tr>`);
+    });
+    $("oddsTbl").innerHTML = `<thead><tr><th>Card</th><th>On the board</th><th>Chance each</th><th class="l">Multipliers · best items</th><th>Average item worth</th></tr></thead><tbody>${rows.join("")}</tbody>` +
+      `<tfoot><tr><td class="l note" colspan="5">All 10 cards together: ${(T).toFixed(2)}%.</td></tr></tfoot>`;
+  }
+
+  const SKIP = /Bread|Wood|Stone|Iron|Hero XP/;
+  function renderTotals(event, packs) {
+    const ids = [...new Set([...event.keys(), ...packs.keys()])].filter((k) => !SKIP.test(k));
+    const tot = (id) => (event.get(id) || 0) + (packs.get(id) || 0);
+    const worth = (id) => MD.unitValue(id, data.values) * tot(id);
+    ids.sort((a, b) => worth(b) - worth(a) || tot(b) - tot(a));
+    const c = (v) => `<td>${v ? fmt(v, v < 10 ? 1 : 0) : "—"}</td>`;
+    $("totalTbl").innerHTML = `<thead><tr><th>Item</th><th>Event</th><th>Packs</th><th>Total</th><th>Worth</th></tr></thead><tbody>` +
+      (ids.length ? ids.map((id) => `<tr><td>${itemIcon(id)}${id}</td>${c(event.get(id))}${c(packs.get(id))}<td><b>${fmt(tot(id), tot(id) < 10 ? 1 : 0)}</b></td><td>${worth(id) ? usd(worth(id)) : "—"}</td></tr>`).join("")
+        : `<tr><td colspan="5" class="note">Nothing yet.</td></tr>`) + "</tbody>";
+  }
+
+  function renderValue(items, spend) {
+    for (const k of [...items.keys()]) if (SKIP.test(k)) items.delete(k);
+    const v = MD.valueItems(items, data.values);
+    const ratio = spend > 0 ? v.total / spend : null;
+    const kpi = (l, val, sub) => `<div class="kpi"><div class="label">${l}</div><div class="value">${val}</div><div class="sub">${sub}</div></div>`;
+    $("valueKpis").innerHTML =
+      kpi("Worth in regular packs", usd(v.total), "what these items cost in normal packs") +
+      kpi("You spend", usd(spend), spend > 0 ? "on token packs" : "free to play") +
+      kpi("Value", ratio == null ? "Free" : `${fmt(ratio, 1)}×`, ratio == null ? "nothing spent" : ratio >= 1 ? `${usd(v.total - spend)} more than you pay` : `${usd(spend - v.total)} less than you pay`);
+    $("valueTag").textContent = data.live ? "Live prices" : "Saved prices";
+    $("valueTbl").innerHTML = `<thead><tr><th>Item</th><th>Qty</th><th>Regular price each</th><th>Worth</th></tr></thead><tbody>` +
+      (v.rows.length ? v.rows.map((r) => `<tr><td>${itemIcon(r.item)}${r.item}</td><td>${fmt(r.qty, r.qty < 10 ? 1 : 0)}</td><td>${usdItem(r.unit)}</td><td><b>${usd(r.value)}</b></td></tr>`).join("")
+        : `<tr><td colspan="4" class="note">Nothing yet.</td></tr>`) + "</tbody>";
+    $("valueNote").innerHTML = (v.unpriced.length ? `Not priced on the masterlist, so not counted: ${v.unpriced.map((x) => `${fmt(x.qty, 1)} ${x.item}`).join(", ")}. ` : "") +
+      `Fortune Tokens themselves aren't counted; their worth is what they win. ` +
+      (data.live ? `Prices load live from <a href="${MD.VALUES_PAGE}" target="_blank" rel="noopener">Mira's KS Value Guide masterlist</a>.`
+        : `Couldn't load the live <a href="${MD.VALUES_PAGE}" target="_blank" rel="noopener">masterlist</a>${data.error ? ` (${data.error})` : ""}, so these are the prices saved on 2026-12-07.`);
+  }
+
+  // ---------- wiring ----------
+  $("editWish").addEventListener("click", () => { editing = !editing; renderWishes(); update(); });
+  $("banked").addEventListener("input", update);
+  $("spentSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.spent = b.dataset.v === "yes"; renderPacks(); update(); }; });
+  $("planMode").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.buyMode = b.dataset.m; update(); }; });
+  $("openBreak").addEventListener("click", () => $("breakDlg").showModal());
+  $("closeBreak").addEventListener("click", () => $("breakDlg").close());
+  $("breakDlg").addEventListener("click", (e) => { if (e.target === $("breakDlg")) $("breakDlg").close(); });
+  $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
+
+  renderPacks();
+  renderWishes();
+  run();
+  loadData();
+})();
+</script>
+</body>
+</html>

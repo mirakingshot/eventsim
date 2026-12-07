@@ -24,6 +24,8 @@
     [/forgehammer/, "forgehammer"],
     [/finder xp/, "finderxp"],
     [/buttery bone/, "butterybone"],
+    [/adventure coin/, "advstallcoin"],
+    [/fortune token/, "fortunetoken"],
     [/mithril/, "mithril"],
     [/satin/, "satin"],
     [/thread/, "threads"],

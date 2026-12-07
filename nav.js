@@ -36,6 +36,16 @@
       blurb: "How far your Buttery Bones and Royal Cans go, and whether buying more cans gets you the next chapter's rewards.",
       tags: ["Chapter rewards", "Pack value"],
     },
+    {
+      href: "adventurestall.html", label: "Adventure Stall", icon: "stall",
+      blurb: "Pick the Adventure Stall items you want and see the cheapest coin packs to get there, milestones included.",
+      tags: ["Shop wishlist", "Milestones", "Pack planner"],
+    },
+    {
+      href: "mysticdivination.html", label: "Mystic Divination", icon: "cards",
+      blurb: "How many Wish Rewards your Fortune Tokens win, the best way to play the cards, and whether a token pack is worth it.",
+      tags: ["Card odds", "Best strategy", "Pack value"],
+    },
     // Hidden until its simulation is fixed (the page is still at fantasy-theater.html):
     // {
     //   href: "fantasy-theater.html", label: "Fantasy Theater", icon: "mask",
@@ -62,6 +72,8 @@
     mask: '<path d="M4 5c3 1.3 5.3 1.3 8 0 2.7 1.3 5 1.3 8 0v6a8 8 0 01-16 0z"/><path d="M8.5 10.5h1.5M14 10.5h1.5"/><path d="M9 14.5c1.8 1.3 4.2 1.3 6 0"/>',
     flask: '<path d="M9.5 3h5"/><path d="M10 3v6.2L5.2 17.4A2.4 2.4 0 007.3 21h9.4a2.4 2.4 0 002.1-3.6L14 9.2V3"/><path d="M7.4 14.5h9.2"/>',
     clover: '<path d="M12 12c-1.8-2.6-5.5-3-5.5-5.4A2.6 2.6 0 0112 5.2a2.6 2.6 0 015.5 1.4C17.5 9 13.8 9.4 12 12z"/><path d="M12 12c1.8 2.6 5.5 3 5.5 5.4a2.6 2.6 0 01-5.5 1.4 2.6 2.6 0 01-5.5-1.4C6.5 15 10.2 14.6 12 12z" transform="rotate(90 12 12)"/><path d="M12 12l2.5 8"/>',
+    stall: '<path d="M4 10h16"/><path d="M5 10l1.5-5h11L19 10"/><path d="M4 10c0 1.4 1.1 2.2 2.7 2.2S9.3 11.4 9.3 10c0 1.4 1.1 2.2 2.7 2.2s2.7-.8 2.7-2.2c0 1.4 1.1 2.2 2.6 2.2S20 11.4 20 10"/><path d="M6 12.2V20h12v-7.8"/><path d="M10 20v-4.5h4V20"/>',
+    cards: '<rect x="3.5" y="6" width="10" height="14" rx="1.8" transform="rotate(-10 8.5 13)"/><rect x="10.5" y="4" width="10" height="14" rx="1.8" transform="rotate(8 15.5 11)"/><path d="M15.6 8.6l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
     paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="10.5" cy="5.8" r="1.8"/><circle cx="14.5" cy="5.8" r="1.8"/><circle cx="18" cy="9" r="1.8"/><path d="M12.5 11c-2.6 0-5 3.2-5 5.6 0 1.6 1.2 2.4 2.6 2.4 1 0 1.6-.5 2.4-.5s1.4.5 2.4.5c1.4 0 2.6-.8 2.6-2.4 0-2.4-2.4-5.6-5-5.6z"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',

@@ -239,6 +239,12 @@
   .spent-chk input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
   .spent-chk small { display: inline !important; margin: 0 !important; }
   .spent-chk[hidden] { display: none; }
+  .luck-seg { display: flex; gap: 2px; padding: 3px; border-radius: 12px; border: 1px solid var(--line); background: var(--white); margin: 4px 0 6px; }
+  .luck-seg button { flex: 1; background: transparent; color: var(--muted); box-shadow: none; padding: 7px 4px; font-size: 12.5px; border-radius: 9px; }
+  .luck-seg button:hover { color: var(--ink); background: var(--pill); }
+  .luck-seg button[aria-pressed="true"] { background: var(--charcoal); color: #fff; font-weight: 600; }
+  #spentSeg { max-width: 360px; margin: 2px 0 10px; }
+  #packs[hidden], #packsNote[hidden] { display: none; }
   .kpi-ic { width: 26px; height: 26px; object-fit: contain; vertical-align: -3px; margin-right: 8px; }
   .rw .item-ic { width: 18px; height: 18px; margin: -2px 4px -2px 0; }
   .assumed { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--amber-soft); color: var(--amber-ink); margin-left: 6px; vertical-align: 1px; }
@@ -312,7 +318,12 @@
 
       <section class="panel">
         <h2>Packs with Royal Cans</h2>
-        <p class="note" style="margin:-6px 0 6px">Mark packs you've ALREADY bought this event: their Royal Cans are added for you. Once you've started playing you can tick if they're already collected. What's left is what the planner can suggest.</p>
+        <h3 style="margin-top:0">Have you already bought packs this event?</h3>
+        <div class="luck-seg" id="spentSeg" role="group" aria-label="Already bought packs">
+          <button type="button" data-v="no">Not yet</button>
+          <button type="button" data-v="yes">Yes, I have</button>
+        </div>
+        <p class="note" id="packsNote" style="margin:0 0 6px">Pick the packs you bought: their Royal Cans are added for you. Once you've started playing you can tick if they're already collected. What's left is what the planner can suggest.</p>
         <div id="packs"></div>
         <p class="note" id="packSrc">More packs coming soon.</p>
       </section>
@@ -386,13 +397,16 @@
   const EVENT_DAYS = 3;
   const valOf = (el) => (el.type === "checkbox" ? el.checked : el.value);
 
-  let state = { bought: {}, packSpent: {} };
+  let state = { bought: {}, packSpent: {}, spent: false };
+  // Packs only count once the player says they've bought some; their picks are kept if they switch back.
+  const boughtNow = () => (state.spent ? state.bought : {});
   CH.forEach((c, i) => { const o = document.createElement("option"); o.value = i; o.textContent = "Chapter " + c.n; $("chapter").appendChild(o); });
   { const o = document.createElement("option"); o.value = CH.length; o.textContent = "All cleared"; $("chapter").appendChild(o); }
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) {
       Object.assign(state, saved.state || {});
+      if (saved.state && saved.state.spent === undefined) state.spent = Object.values(state.bought || {}).some((n) => n > 0);
       if (saved.inputs) for (const [k, v] of Object.entries(saved.inputs)) { const el = $(k); if (!el) continue; if (el.type === "checkbox") el.checked = !!v; else el.value = v; }
     }
   } catch (e) { /* storage unavailable */ }
@@ -410,13 +424,13 @@
     const started = ci > 0 || s > 0;
     const guideSpent = started && $("guideSpent").checked;
     const popupSpent = started && $("popupSpent").checked;
-    const packCans = FF.PACKS.reduce((a, p) => a + (started && state.packSpent[p.key] ? 0 : p.cans * (state.bought[p.key] || 0)), 0);
+    const packCans = FF.PACKS.reduce((a, p) => a + (started && state.packSpent[p.key] ? 0 : p.cans * (boughtNow()[p.key] || 0)), 0);
     return { ci, s, bones: num("bones"), cans: num("cans"), loginDays, started, guideSpent, popupSpent, packCans };
   }
   function showStarted(started) {
     document.querySelectorAll(".if-started").forEach((el) => { el.hidden = !started; });
   }
-  const remaining = () => Object.fromEntries(FF.PACKS.map((p) => [p.key, Math.max(0, p.limit - (state.bought[p.key] || 0))]));
+  const remaining = () => Object.fromEntries(FF.PACKS.map((p) => [p.key, Math.max(0, p.limit - (boughtNow()[p.key] || 0))]));
 
   // ---------- packs ----------
   function stepper(n, max, label, onSet) {
@@ -432,12 +446,14 @@
     return st;
   }
   function renderPacks() {
+    $("spentSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "yes") === !!state.spent)));
+    $("packs").hidden = $("packsNote").hidden = !state.spent;
     const box = $("packs"); box.innerHTML = "";
     const group = (title, list) => {
       if (!list.length) return;
       const h = document.createElement("h3"); h.textContent = title; box.appendChild(h);
       list.forEach((p) => {
-        const n = state.bought[p.key] || 0;
+        const n = boughtNow()[p.key] || 0;
         const row = document.createElement("div"); row.className = "pack";
         row.innerHTML = `<div>${p.name} <small>${usd(p.priceUSD)} · ${p.cans} Royal Cans (${fmt(p.cans * FF.BONES_PER_CAN)} bones)${p.pass ? " over all Finder levels" : ""} · ${p.limit} per event${p.note ? " · " + p.note : ""}</small>` +
           (n ? `<label class="spent-chk if-started"><input type="checkbox" data-spent="${p.key}"${state.packSpent[p.key] ? " checked" : ""}> Its Royal Cans are already collected <small>in your inventory count above, or opened</small></label>` : "") + `</div>`;
@@ -494,7 +510,7 @@
     const nowItems = FF.rewardItems(allCleared);
     const nowVal = worth(nowItems).total;
     // What you've spent on packs this event, and everything it and the chapters are worth.
-    const boughtAdd = FF.PACKS.filter((p) => state.bought[p.key]).map((p) => ({ key: p.key, n: state.bought[p.key] }));
+    const boughtAdd = FF.PACKS.filter((p) => boughtNow()[p.key]).map((p) => ({ key: p.key, n: boughtNow()[p.key] }));
     const packIt = FF.packItems(boughtAdd);
     const sv = { spend: boughtAdd.reduce((a, x) => a + FF.PACKS.find((p) => p.key === x.key).priceUSD * x.n, 0), chapters: nowVal, packs: worth(packIt).total };
     sv.total = sv.chapters + sv.packs; sv.nCh = allCleared.length;
@@ -737,6 +753,7 @@
   $("chapter").addEventListener("change", () => { $("stage").value = 0; update(); });
   $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
 
+  $("spentSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.spent = b.dataset.v === "yes"; renderPacks(); update(); }; });
   renderPacks();
   update();
   loadData();
