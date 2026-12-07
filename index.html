@@ -127,6 +127,7 @@
   .tier-row[data-t="A"] .tier-badge { background: #f2a93b; }
   .tier-row[data-t="B"] .tier-badge { background: #e9c94a; }
   .tier-row[data-t="C"] .tier-badge { background: #74bd4f; }
+  .tier-row[data-t="D"] .tier-badge { background: #5aa6c8; }
   .tier-row[data-t="F"] .tier-badge { background: #b9b8b4; }
   .tier-items { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px; border-radius: 10px; background: var(--stone); min-height: 40px; }
   .tier-ev { display: flex; flex-direction: column; text-decoration: none; padding: 5px 11px; border-radius: 8px; background: var(--panel); box-shadow: 0 1px 2px rgba(60, 50, 30, .06); line-height: 1.3; }
@@ -134,7 +135,19 @@
   .tier-ev span { font-size: 11px; color: var(--muted); }
   .tier-ev:hover b { color: var(--coral-ink); }
   .tier-empty { font-size: 11.5px; color: var(--muted); padding: 0 8px; }
-  .tier-note { margin: 12px 0 0; font-size: 11.5px; color: var(--muted); max-width: none !important; }
+  .tier-budgets { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: -2px 0 12px; }
+  .tier-budgets span { font-size: 11.5px; color: var(--muted); margin-right: 4px; }
+  .tier-budgets button { font: inherit; font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 999px; border: 0; background: var(--stone); color: var(--ink); cursor: pointer; }
+  .tier-budgets button:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+  .tier-budgets button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .tiers.busy { opacity: .45; transition: opacity .15s; }
+  .tier-info { position: relative; display: inline-block; vertical-align: 2px; margin-left: 4px; }
+  .tier-info-btn { width: 17px; height: 17px; padding: 0; border-radius: 50%; border: 0; background: var(--stone); color: var(--muted); font: italic 700 11px/17px Georgia, serif; cursor: help; }
+  .tier-info-btn:hover, .tier-info-btn:focus-visible { background: var(--ink); color: #fff; }
+  .tier-note { position: absolute; z-index: 20; left: -12px; top: calc(100% + 8px); width: min(340px, 80vw); padding: 12px 14px; border-radius: 12px; background: var(--ink); color: #f4f1ea; font-size: 12px; font-weight: 400; line-height: 1.5; box-shadow: 0 10px 30px rgba(40, 30, 10, .25); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .15s, transform .15s, visibility .15s; }
+  .tier-note p { margin: 0 0 6px; max-width: none !important; color: inherit; font-size: inherit; }
+  .tier-note p:last-child { margin: 0; }
+  .tier-info:hover .tier-note, .tier-info:focus-within .tier-note { opacity: 1; visibility: visible; transform: none; }
   @media (max-width: 900px) { .duo-top { grid-template-columns: minmax(0, 1fr); } }
   .credits a { color: var(--coral); font-weight: 600; text-decoration: none; }
   .credits a:hover { text-decoration: underline; }
@@ -215,9 +228,9 @@
           <div id="evSoon"></div>
         </section>
         <section class="card" aria-labelledby="tierTitle">
-          <div class="card-head"><h3 id="tierTitle">Recurring event tiers</h3><span class="chip tag">value of $100 spent</span></div>
+          <div class="card-head"><h3 id="tierTitle">Recurring event tiers <span class="tier-info"><button type="button" class="tier-info-btn" aria-label="How tiers are worked out" aria-describedby="tierNote">i</button><span class="tier-note" id="tierNote" role="tooltip"></span></span></h3><span class="chip tag" id="tierChip">value of $100 spent</span></div>
+          <div class="tier-budgets" id="tierBudgets" role="group" aria-label="Based on spending"><span>Based on</span></div>
           <div class="tiers" id="tierList"></div>
-          <p class="tier-note" id="tierNote"></p>
         </section>
       </div>
 
@@ -325,28 +338,69 @@
 
   // ---------- Recurring event tiers (tiers.js) ----------
   const T = window.KSTiers;
-  function drawTiers(csv, shopCsv, live) {
+  const BUDGET_KEY = "ksn-tier-budget";
+  let tierBudget = Number(localStorage.getItem(BUDGET_KEY));
+  if (!T || !T.BUDGETS.includes(tierBudget)) tierBudget = T ? T.BUDGET : 100;
+  const tierData = { csv: null, shopCsv: null, live: false };
+  const tierCache = {};
+  let tierJob = 0;
+  if (T) {
+    const box = document.getElementById("tierBudgets");
+    T.BUDGETS.forEach((b) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "$" + b;
+      btn.dataset.b = b;
+      btn.addEventListener("click", () => {
+        tierBudget = b;
+        try { localStorage.setItem(BUDGET_KEY, String(b)); } catch (e) {}
+        queueTiers();
+      });
+      box.appendChild(btn);
+    });
+  } else document.getElementById("tierBudgets").hidden = true;
+  // The ranking plays thousands of events, so let the page draw first and dim the old list meanwhile.
+  function queueTiers() {
     if (!T) return;
-    const list = T.rank(csv, shopCsv);
-    const x = (n) => (Math.round(n * 10) / 10).toLocaleString() + "×";
+    const b = tierBudget, key = `${b}|${tierData.live}`;
+    document.querySelectorAll("#tierBudgets button").forEach((btn) => btn.setAttribute("aria-pressed", String(Number(btn.dataset.b) === b)));
+    document.getElementById("tierChip").textContent = `value of $${b} spent`;
+    const list = document.getElementById("tierList");
+    if (tierCache[key]) return drawTiers(tierCache[key], b, tierData.live);
+    list.classList.add("busy");
+    if (!list.children.length) list.innerHTML = `<span class="tier-empty">Calculating…</span>`;
+    const job = ++tierJob;
+    setTimeout(() => {
+      if (job !== tierJob) return;
+      tierCache[key] = T.rank(tierData.csv, tierData.shopCsv, b);
+      drawTiers(tierCache[key], b, tierData.live);
+    }, 30);
+  }
+  function drawTiers(list, budget, live) {
+    document.getElementById("tierList").classList.remove("busy");
+    const x = (n) => (Math.floor(n * 100 + 1e-9) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "×";
     const usd = (n) => "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     document.getElementById("tierList").innerHTML = T.TIERS.map((t) => {
       const evs = list.filter((e) => e.tier === t.tier);
       return `<div class="tier-row" data-t="${t.tier}"><div class="tier-badge" aria-label="${t.tier} tier">${t.tier}</div><div class="tier-items">` +
-        (evs.length ? evs.map((e) => `<a class="tier-ev" href="${esc(e.href)}" title="${esc(e.mix)}"><b>${esc(e.label)}</b><span>${x(e.ratio)} · ${usd(e.spent)} → ${usd(e.value)}${e.capped ? " (all packs)" : ""}</span></a>`).join("")
+        (evs.length ? evs.map((e) => `<a class="tier-ev" href="${esc(e.href)}" title="${esc(e.mix)}"><b>${esc(e.label)}</b><span>${x(e.ratio)} · ${usd(e.spent)} → ${usd(e.value)}${e.capped ? " (all packs)" : e.stopped ? " (more adds nothing)" : ""}</span></a>`).join("")
           : `<span class="tier-empty">—</span>`) + `</div></div>`;
     }).join("");
     const cut = T.TIERS.filter((t) => t.min > 0).map((t) => `${t.tier} ${x(t.min)}`).join(", ");
-    document.getElementById("tierNote").textContent =
-      `What $${T.BUDGET} spent on each event gets a fresh player (the simulator's default settings), with the best mix of packs for that money: everything the packs add on top of the free rewards, at Value Guide prices, divided by what's spent. ` +
-      `In events with a shop, each coin or voucher counts at the average value of the shop's top 3 items. Events with less than $${T.BUDGET} of packs on sale count all of them. ` +
-      `${cut} or more; F below. Hover an event for its pack mix. Rewards nobody has priced, like Finder's Island Decorations, aren't counted. ${live ? "Live prices." : "Saved prices."}`;
+    document.getElementById("tierNote").innerHTML =
+      `<p><b>Score</b> = value the best $${budget} of packs adds over free rewards ÷ $ spent. Fresh player, default settings, Value Guide prices${live ? "" : " (saved)"}.</p>` +
+      `<p><b>Shops:</b> coins/vouchers count at the top 3 items' average value.</p>` +
+      `<p><b>All packs</b> = the event sells less than $${budget}. <b>More adds nothing</b> = extra packs gain nothing.</p>` +
+      `<p><b>Cut-offs:</b> ${cut}; F below. Unpriced rewards (e.g. Island Decorations) aren't counted. Hover an event for its pack mix.</p>`;
   }
-  // The ranking plays thousands of events, so let the page draw first.
-  setTimeout(() => drawTiers(null, null, false), 0);
-  if (window.AS) {
+  queueTiers();
+  if (T && window.AS) {
     Promise.all([window.AS.VALUES_URL, window.AJ ? window.AJ.SHOPS_URL : null].map((u) => (u ? fetch(u).then((r) => (r.ok ? r.text() : null)).catch(() => null) : null)))
-      .then(([csv, shopCsv]) => { if (csv && Object.keys(window.AS.parseValues(csv)).length) drawTiers(csv, shopCsv, true); });
+      .then(([csv, shopCsv]) => {
+        if (!csv || !Object.keys(window.AS.parseValues(csv)).length) return;
+        Object.assign(tierData, { csv, shopCsv, live: true });
+        queueTiers();
+      });
   }
 })();
 </script>

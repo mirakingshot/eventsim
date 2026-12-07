@@ -10,12 +10,16 @@
 (function () {
   "use strict";
 
-  const BUDGET = 100;
+  const BUDGET = 100; // default budget; rank() takes another
+  const BUDGETS = [20, 50, 100, 200, 500];
+  let budget = BUDGET; // the budget rank() is working with
+  let mysticCache = { key: null, m: new Map() };
   const TIERS = [
     { tier: "S", min: 3 },
     { tier: "A", min: 2.5 },
     { tier: "B", min: 2 },
     { tier: "C", min: 1.5 },
+    { tier: "D", min: 1.3 },
     { tier: "F", min: 0 },
   ];
   const tierOf = (x) => TIERS.find((t) => x >= t.min).tier;
@@ -37,7 +41,7 @@
     const walk = (i, add, price) => {
       if (i === packs.length) { if (!ok || ok(add)) out.push({ add: { ...add }, price }); return; }
       const p = packs[i];
-      for (let n = 0; n <= p.limit && price + n * p.price <= BUDGET + 1e-9; n++) {
+      for (let n = 0; n <= p.limit && price + n * p.price <= budget + 1e-9; n++) {
         if (n) add[p.key] = n; else delete add[p.key];
         walk(i + 1, add, price + n * p.price);
       }
@@ -48,11 +52,19 @@
   }
   // The mix that adds the most value (ties: the cheaper one).
   function bestMix(packs, ok, valueOf) {
-    let best = null;
+    const all = packs.reduce((a, p) => a + p.price * p.limit, 0);
+    let best = null, most = 0;
     for (const m of mixes(packs, ok)) {
       if (!m.price) continue;
+      most = Math.max(most, m.price);
       const v = valueOf(m.add);
       if (!best || v > best.value + 1e-9 || (Math.abs(v - best.value) < 1e-9 && m.price < best.price)) best = { ...m, value: v };
+    }
+    if (best) {
+      // `capped`: the event sells less than the budget, so every pack is in the mix.
+      best.capped = all < budget - 1e-9 && best.price >= all - 0.01;
+      // `stopped`: more packs were affordable but added nothing (e.g. every milestone already reached).
+      best.stopped = !best.capped && most - best.price >= Math.min(...packs.map((p) => p.price)) - 1e-9;
     }
     return best;
   }
@@ -121,10 +133,19 @@
     const stats = MD.poolStats(set, V), wv = MD.unitValue(wish[0], V) * wish[1];
     const win = MD.strategies(stats, wv).find((x) => x.key === "win");
     const free = MD.EVENT_DAYS * MD.FREE_PER_DAY;
-    const cache = new Map(); // played-out events depend only on the tokens
+    // Played-out events depend only on the tokens. To keep big budgets quick, events are played at
+    // every 25 tokens (1,000 each) and the totals in between are read off the line between them;
+    // results are kept for the next budget.
+    const STEP = 25, key = csv ? "live" + csv.length : "saved";
+    if (mysticCache.key !== key) mysticCache = { key, m: new Map() };
+    const at = (T) => {
+      if (!mysticCache.m.has(T)) mysticCache.m.set(T, itemsWorth(MD.eventItems(set, stats, wish, MD.simulate(set, stats, win.decide, T, 1000, 20261207)), MD.valueItems, V));
+      return mysticCache.m.get(T);
+    };
     const play = (tokens) => {
-      if (!cache.has(tokens)) cache.set(tokens, itemsWorth(MD.eventItems(set, stats, wish, MD.simulate(set, stats, win.decide, tokens, 3000, 20261207)), MD.valueItems, V));
-      return cache.get(tokens);
+      if (tokens === free || tokens % STEP === 0) return at(tokens);
+      const lo = Math.floor(tokens / STEP) * STEP, f = (tokens - lo) / STEP;
+      return at(lo) * (1 - f) + at(lo + STEP) * f;
     };
     const packVal = Object.fromEntries(MD.PACKS.map((p) => [p.key, itemsWorth(MD.packItems({ [p.key]: 1 }), MD.valueItems, V)]));
     const base = play(free);
@@ -157,8 +178,9 @@
   const shortName = (n) => n.replace(/ (Fortune Token|Adventure Coin|Sails Aloft) Pack$/, "").replace(/ Pack$/, "");
   const mixText = (r) => r.names.filter((p) => r.add[p.key]).map((p) => `${r.add[p.key] > 1 ? r.add[p.key] + "× " : ""}${shortName(p.name || p.key)}`).join(" + ");
 
-  // Every recurring event, with its simulator link. Returns them best first.
-  function rank(csv, shopCsv) {
+  // Every recurring event, with its simulator link, for a budget (default $100). Returns them best first.
+  function rank(csv, shopCsv, spend) {
+    budget = spend || BUDGET;
     const list = [
       { label: "Finder's Fortune", href: "findersfortune.html", run: () => finders(csv) },
       { label: "Mystic Divination", href: "mysticdivination.html", run: () => mystic(csv) },
@@ -173,9 +195,9 @@
       try { r = e.run(); } catch (err) { /* leave it out if its logic isn't loaded */ }
       if (!r || !r.price) return null;
       const ratio = r.value / r.price;
-      return { label: e.label, href: e.href, spent: r.price, value: r.value, ratio, tier: tierOf(ratio), mix: mixText(r), capped: r.price < BUDGET - 5 };
+      return { label: e.label, href: e.href, spent: r.price, value: r.value, ratio, tier: tierOf(ratio), mix: mixText(r), capped: !!r.capped, stopped: !!r.stopped };
     }).filter(Boolean).sort((a, b) => b.ratio - a.ratio);
   }
 
-  window.KSTiers = { BUDGET, TIERS, rank };
+  window.KSTiers = { BUDGET, BUDGETS, TIERS, rank };
 })();
