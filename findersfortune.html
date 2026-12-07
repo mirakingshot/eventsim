@@ -235,6 +235,10 @@
   .item-ic { width: 22px; height: 22px; object-fit: contain; vertical-align: middle; margin: -3px 8px -3px 0; }
   .rw { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: flex-end; }
   .rw span { white-space: nowrap; font-size: 12.5px; }
+  .spent-chk { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; font-weight: 500; color: var(--ink); cursor: pointer; flex-wrap: wrap; }
+  .spent-chk input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+  .spent-chk small { display: inline !important; margin: 0 !important; }
+  .spent-chk[hidden] { display: none; }
   .kpi-ic { width: 26px; height: 26px; object-fit: contain; vertical-align: -3px; margin-right: 8px; }
   .rw .item-ic { width: 18px; height: 18px; margin: -2px 4px -2px 0; }
   .assumed { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--amber-soft); color: var(--amber-ink); margin-left: 6px; vertical-align: 1px; }
@@ -292,25 +296,25 @@
           <select id="chapter"></select></label>
         <label class="field">Stages cleared in it <small id="stageHint"></small>
           <input id="stage" type="number" min="0" step="1" value="0"></label>
-        <label class="field"><span><img class="item-ic" src="images/items/butterybone.png" alt=""> Buttery Bones on hand</span> <small>Gone when the event ends · leave out the Finder's Guide free path and free popup, they're added below</small>
+        <label class="field"><span><img class="item-ic" src="images/items/butterybone.png" alt=""> Buttery Bones on hand</span> <small>Gone when the event ends · the Finder's Guide free path and free popup are added below unless you tick them as collected</small>
           <input id="bones" type="number" min="0" step="1" value="60"></label>
-        <label class="field">Royal Cans in inventory <small>10 bones each · they carry over to the next event</small>
+        <label class="field">Royal Cans in inventory <small>10 bones each · they carry over · leave out cans from packs marked bought this event unless you tick them as collected</small>
           <input id="cans" type="number" min="0" step="1" value="0"></label>
         <label class="field">Event day <small>It's a 3-day event</small>
           <select id="day"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option></select></label>
         <label class="field">Today's login bones collected <small>Tick once they're in your Buttery Bones above</small>
           <input id="claimed" type="checkbox"></label>
         <div class="fixed-row"><div><img class="item-ic" src="images/items/butterybone.png" alt=""> Login bones still to come <small>60 a day from the login mission</small></div><b id="loginLeft"></b></div>
-        <div class="fixed-row"><div><img class="item-ic" src="images/items/butterybone.png" alt=""> Finder's Guide free path <small>Assumed fully collected</small></div><b>60</b></div>
-        <div class="fixed-row"><div><img class="item-ic" src="images/items/butterybone.png" alt=""> Free popup pack <small>Before Finder Power Pack 2</small></div><b>10</b></div>
+        <div class="fixed-row"><div><img class="item-ic" src="images/items/butterybone.png" alt=""> Finder's Guide free path <small>Assumed fully collected this event</small><label class="spent-chk if-started"><input type="checkbox" id="guideSpent"> Already collected <small>in your bones on hand, or spent</small></label></div><b id="guideAmt">60</b></div>
+        <div class="fixed-row"><div><img class="item-ic" src="images/items/butterybone.png" alt=""> Free popup pack <small>Before Finder Power Pack 2</small><label class="spent-chk if-started"><input type="checkbox" id="popupSpent"> Already collected <small>in your bones on hand, or spent</small></label></div><b id="popupAmt">10</b></div>
         <p class="note">Free over the whole event: 60 at the start + 60 a day × 3 days + 60 from the Finder's Guide free path + 10 from the free popup = 310 Buttery Bones.</p>
       </section>
 
       <section class="panel">
         <h2>Packs with Royal Cans</h2>
-        <p class="note" style="margin:-6px 0 6px">Mark packs you've ALREADY bought (their cans should already be in your Royal Cans count). What's left is what the planner can suggest.</p>
+        <p class="note" style="margin:-6px 0 6px">Mark packs you've ALREADY bought this event: their Royal Cans are added for you. Once you've started playing you can tick if they're already collected. What's left is what the planner can suggest.</p>
         <div id="packs"></div>
-        <p class="note">More packs coming soon.</p>
+        <p class="note" id="packSrc">More packs coming soon.</p>
       </section>
     </div>
 
@@ -378,11 +382,11 @@
   const usdItem = (n) => (n >= 1 ? usd(n) : "$" + n.toFixed(4));
   const STORE = "findersfortune-calc-v1";
   const CH = FF.CHAPTERS;
-  const INPUTS = ["chapter", "stage", "bones", "cans", "day", "claimed", "runs", "perRun"];
+  const INPUTS = ["chapter", "stage", "bones", "cans", "day", "claimed", "guideSpent", "popupSpent", "runs", "perRun"];
   const EVENT_DAYS = 3;
   const valOf = (el) => (el.type === "checkbox" ? el.checked : el.value);
 
-  let state = { bought: {} };
+  let state = { bought: {}, packSpent: {} };
   CH.forEach((c, i) => { const o = document.createElement("option"); o.value = i; o.textContent = "Chapter " + c.n; $("chapter").appendChild(o); });
   { const o = document.createElement("option"); o.value = CH.length; o.textContent = "All cleared"; $("chapter").appendChild(o); }
   try {
@@ -402,7 +406,15 @@
     const s = ci < CH.length ? Math.min(CH[ci].stages - 1, num("stage")) : 0;
     const day = Math.min(EVENT_DAYS, Math.max(1, num("day")));
     const loginDays = EVENT_DAYS - day + ($("claimed").checked ? 0 : 1);
-    return { ci, s, bones: num("bones"), cans: num("cans"), loginDays };
+    // Once you've started, one-time sources may already be collected (in "on hand" or spent).
+    const started = ci > 0 || s > 0;
+    const guideSpent = started && $("guideSpent").checked;
+    const popupSpent = started && $("popupSpent").checked;
+    const packCans = FF.PACKS.reduce((a, p) => a + (started && state.packSpent[p.key] ? 0 : p.cans * (state.bought[p.key] || 0)), 0);
+    return { ci, s, bones: num("bones"), cans: num("cans"), loginDays, started, guideSpent, popupSpent, packCans };
+  }
+  function showStarted(started) {
+    document.querySelectorAll(".if-started").forEach((el) => { el.hidden = !started; });
   }
   const remaining = () => Object.fromEntries(FF.PACKS.map((p) => [p.key, Math.max(0, p.limit - (state.bought[p.key] || 0))]));
 
@@ -427,13 +439,18 @@
       list.forEach((p) => {
         const n = state.bought[p.key] || 0;
         const row = document.createElement("div"); row.className = "pack";
-        row.innerHTML = `<div>${p.name} <small>${usd(p.priceUSD)} · ${p.cans} Royal Cans (${fmt(p.cans * FF.BONES_PER_CAN)} bones)${p.pass ? " over all Finder levels" : ""} · ${p.limit} per event${p.note ? " · " + p.note : ""}</small></div>`;
+        row.innerHTML = `<div>${p.name} <small>${usd(p.priceUSD)} · ${p.cans} Royal Cans (${fmt(p.cans * FF.BONES_PER_CAN)} bones)${p.pass ? " over all Finder levels" : ""} · ${p.limit} per event${p.note ? " · " + p.note : ""}</small>` +
+          (n ? `<label class="spent-chk if-started"><input type="checkbox" data-spent="${p.key}"${state.packSpent[p.key] ? " checked" : ""}> Its Royal Cans are already collected <small>in your inventory count above, or opened</small></label>` : "") + `</div>`;
         row.appendChild(stepper(n, p.limit, p.name, (v) => { state.bought[p.key] = v; renderPacks(); update(); }));
+        const chk = row.querySelector("input[data-spent]");
+        if (chk) chk.addEventListener("change", () => { state.packSpent[p.key] = chk.checked; update(); });
         box.appendChild(row);
       });
     };
     group("Finder's Guide paid paths · they level up alongside the free path; assumes you finish every level this event", FF.PACKS.filter((p) => p.pass));
     group("Power packs", FF.PACKS.filter((p) => !p.pass));
+    showStarted(user().started);
+    $("packSrc").innerHTML = data.packsLive ? `Pack contents load live from the <a href="https://mirakingshot.github.io/ks-value-guide/recurring.html?e=Finders%20Fortune" target="_blank" rel="noopener">Value Guide</a>.` : "Saved pack contents (couldn't load the Value Guide).";
   }
 
   // ---------- values ----------
@@ -446,6 +463,11 @@
       if (!Object.keys(vm).length) throw new Error("empty sheet");
       data.values = vm; data.live = true;
     } catch (e) { data.error = e.message || String(e); }
+    try {
+      const r = await fetch(FF.POPUPS_URL); if (!r.ok) throw new Error("HTTP " + r.status);
+      data.packsLive = FF.applyPacks(await r.text()) > 0;
+    } catch (e) { data.packsLive = false; }
+    renderPacks();
     update();
   }
   const isGuess = (item) => Object.values(FF.ITEMS).some((x) => x.guess && x.name === item);
@@ -454,6 +476,9 @@
   // ---------- main ----------
   function update() {
     const u = user();
+    showStarted(u.started);
+    $("guideAmt").textContent = u.guideSpent ? "collected" : fmt(FF.GUIDE_FREE_BONES);
+    $("popupAmt").textContent = u.popupSpent ? "collected" : fmt(FF.POPUP_BONES);
     $("stage").max = u.ci < CH.length ? CH[u.ci].stages - 1 : 0;
     $("stageHint").textContent = u.ci < CH.length ? `0 to ${CH[u.ci].stages - 1} · chapter ${CH[u.ci].n} has ${CH[u.ci].stages} stages` : "Every chapter is done";
     const costs = FF.COSTS;

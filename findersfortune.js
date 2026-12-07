@@ -49,12 +49,12 @@
       note: "Finder's Guide paid path · +10% Finder XP",
       items: [
         ["Gems", 2000], ["Truegold", 90], ["Lucky Hero Gear Chest", 8], ["Focusbell", 200],
-        ["Finder Portrait", 1], ["Mythic General Hero Shard", 7], ["Mythic Expedition Skill Manual", 2], ["1hr General Speed", 6],
+        ["Emote", 1], ["Mythic General Hero Shard", 7], ["Mythic Expedition Skill Manual", 2], ["1hr General Speed", 6],
       ],
     },
     {
       key: "trove", name: "Trove Map", priceUSD: 9.99, cans: 12, limit: 1, pass: true,
-      note: "Finder's Guide paid path · +20% Finder XP · a few rewards cut off in the screenshot aren't listed",
+      note: "Finder's Guide paid path · +20% Finder XP",
       items: [
         ["Gems", 5000], ["Truegold", 135], ["Lucky Hero Gear Chest", 20], ["Focusbell", 400],
         ["Forgehammer", 30], ["Mythic Conquest Skill Manual", 8], ["Mythic Expedition Skill Manual", 4], ["3hr General Speed", 3], ["10K EXP Potion", 1],
@@ -64,7 +64,14 @@
       key: "power2", name: "Finder Power Pack 2", priceUSD: 4.99, cans: 5, limit: 1,
       items: [
         ["Focusbell", 100], ["Gems", 2500], ["Mythic General Hero Shard", 5], ["Truegold", 50],
-        [SPEED, 25], ["Yellow Badge", 25], ["Purple Chest", 2000], ["Wooden Crate", 1],
+        ["1hr General Speed", 25], ["Yellow Badge", 25], ["Purple Chest", 2000], ["Wooden Crate", 1],
+      ],
+    },
+    {
+      key: "power3", name: "Finder Power Pack 3", priceUSD: 9.99, cans: 8, limit: 1,
+      items: [
+        ["Focusbell", 200], ["Gems", 5000], ["Mythic General Hero Shard", 10], ["Truegold", 100],
+        ["1hr General Speed", 50],
       ],
     },
   ];
@@ -88,9 +95,10 @@
 
   // Bones you have this event: loose Buttery Bones (gone when the event ends) and Royal Cans.
   function budget(u, extraCans) {
-    // Finder's Guide free path and the free popup are always added (not part of "on hand").
-    const loose = u.bones + u.loginDays * DAILY_BONES + GUIDE_FREE_BONES + POPUP_BONES;
-    const cans = u.cans + (extraCans || 0);
+    // Finder's Guide free path and the free popup are added unless already collected (then
+    // they're in "on hand" or spent). Same for Royal Cans from packs bought this event.
+    const loose = u.bones + u.loginDays * DAILY_BONES + (u.guideSpent ? 0 : GUIDE_FREE_BONES) + (u.popupSpent ? 0 : POPUP_BONES);
+    const cans = u.cans + (u.packCans || 0) + (extraCans || 0);
     return { loose, cans, total: loose + cans * BONES_PER_CAN };
   }
   // Spend smart: loose bones first, and open a Royal Can only when it helps finish a chapter.
@@ -237,6 +245,30 @@
     }
     return withDerived(m);
   }
+  // Pack contents from the Value Guide's "popups" tab (rows whose recurring event is Finder's
+  // Fortune). Updates PACKS in place so the page always matches the guide; Royal Cans become `cans`.
+  const POPUPS_URL = SHEET + "1633366585";
+  function applyPacks(csv) {
+    const byName = new Map();
+    for (const r of parseCSV(csv)) {
+      if (!r.pack || !/finder/i.test(r.recurring || r.event || "")) continue;
+      const p = byName.get(r.pack) || { name: r.pack, priceUSD: money(r.price), limit: parseInt(r.limit, 10) || 1, cans: 0, items: [] };
+      const qty = money(r.qty);
+      if (/royal can/i.test(r.item)) p.cans += qty;
+      else if (r.item && qty > 0) p.items.push([r.item, qty]);
+      byName.set(r.pack, p);
+    }
+    let changed = 0;
+    for (const s of byName.values()) {
+      if (!s.cans) continue; // only packs that give Royal Cans matter here
+      const have = PACKS.find((p) => p.name.toLowerCase() === s.name.toLowerCase());
+      if (have) Object.assign(have, { priceUSD: s.priceUSD || have.priceUSD, limit: s.limit, cans: s.cans, items: s.items, live: true });
+      else PACKS.push({ key: s.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), ...s, pass: /guide|map/i.test(s.name), live: true });
+      changed++;
+    }
+    return changed;
+  }
+
   function valueItems(items, values) {
     const rows = [], unpriced = [];
     let total = 0;
@@ -254,6 +286,6 @@
   window.FF = {
     BONES_PER_CAN, START_BONES, DAILY_BONES, GUIDE_FREE_BONES, POPUP_BONES, ITEMS, CHAPTERS, COSTS, PACKS,
     FRESH_BONES, progress, budget, play, canLadder, canSchedule, rewardItems, packItems, combos,
-    VALUES_URL, VALUES_PAGE, VALUES_SNAPSHOT, parseValues, valueItems,
+    VALUES_URL, VALUES_PAGE, VALUES_SNAPSHOT, parseValues, valueItems, POPUPS_URL, applyPacks,
   };
 })();
