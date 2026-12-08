@@ -76,6 +76,45 @@
     { id: "taming", item: "Advanced Taming Mark", qty: 7, coins: 100, limit: 50 },
   ];
   SHOP.forEach((s) => { if (s.daily) s.limit = s.daily * DAYS; });
+  const plain = (list) => list.map(({ id, item, qty, coins, daily, limit }) => (daily ? { id, item, qty, coins, daily } : { id, item, qty, coins, limit }));
+  const DEFAULT_SHOP = plain(SHOP);
+
+  // Shops differ by server age. Presets players can load in the page's "Edit shop" popup.
+  const SHOP_PRESETS = [
+    { key: "default", name: "Default", shop: DEFAULT_SHOP },
+    { key: "tan", name: "Server 1428-1558 (I'm Tan)", shop: [
+      { id: "d-shard", item: "Mythic General Hero Shard", qty: 12, coins: 50, daily: 2 },
+      { id: "d-forge", item: "Forgehammer", qty: 75, coins: 100, daily: 2 },
+      { id: "d-tg", item: "Truegold", qty: 58, coins: 30, daily: 2 },
+      { id: "mithril", item: "Mithril", qty: 1, coins: 40, limit: 25 },
+      { id: "cmhg", item: "Custom Mythic Hero Gear Chest", qty: 1, coins: 120, limit: 9 },
+      { id: "deco", item: "Mythic General Decoration Component", qty: 1, coins: 10, limit: 300 },
+      { id: "lucky", item: "Lucky Hero Gear Chest", qty: 30, coins: 50, limit: 30 },
+      { id: "forge", item: "Forgehammer", qty: 30, coins: 50, limit: 30 },
+      { id: "tg", item: "Truegold", qty: 15, coins: 10, limit: 50 },
+      { id: "vision", item: "Artisans Vision", qty: 28, coins: 20, limit: 100 },
+      { id: "thread", item: "Gilded Threads", qty: 140, coins: 20, limit: 100 },
+      { id: "satin", item: "Satin", qty: 14000, coins: 20, limit: 100 },
+      { id: "design", item: "Charm Design", qty: 24, coins: 20, limit: 100 },
+      { id: "guide", item: "Charm Guide", qty: 24, coins: 20, limit: 100 },
+      { id: "petfood", item: "Pet Food", qty: 4800, coins: 20, limit: 50 },
+      { id: "petadv", item: "Pet Adv. Mats Chest", qty: 7, coins: 25, limit: 50 },
+      { id: "taming", item: "Advanced Taming Mark", qty: 10, coins: 100, limit: 50 },
+      { id: "sp-gen", item: "1hr General Speed", qty: 9, coins: 10, limit: 200 },
+      { id: "sp-research", item: "1h Research Speed", qty: 9, coins: 10, limit: 200 },
+      { id: "sp-train", item: "1h Training Speed", qty: 9, coins: 10, limit: 200 },
+      { id: "sp-5m", item: "5m General Speed", qty: 9, coins: 1, limit: 9999 },
+    ] },
+  ];
+  // Replace the shop in place (everything reads SHOP). Daily items: `daily` a day for the event.
+  function setShop(list) {
+    SHOP.length = 0;
+    list.forEach((s) => {
+      const row = { id: s.id, item: s.item, qty: +s.qty, coins: +s.coins };
+      if (s.daily) { row.daily = +s.daily; row.limit = row.daily * DAYS; } else row.limit = +s.limit;
+      SHOP.push(row);
+    });
+  }
 
   // ---------- coins and points, day by day ----------
   const milestoneCoins = (pts) => MILESTONES.reduce((a, m) => a + (pts >= m.points ? m.coins : 0), 0);
@@ -247,6 +286,10 @@
     "Pet Adv. Mats Chest": { unit: 0.2619 },
     "Advanced Taming Mark": { unit: 0.7858 },
     "100 XP Enhancement": { unit: 0.1124 },
+    "1hr General Speed": { unit: 0.1049 },
+    "1h Research Speed": { unit: 0.1049 },
+    "1h Training Speed": { unit: 0.1049 },
+    "5m General Speed": { unit: 0.0087 },
   };
   function parseCSV(t) {
     const rows = []; let r = [], c = "", q = false;
@@ -288,7 +331,7 @@
   }
 
   window.AS = {
-    DAYS, DAILY, FREE_PATH, FREE_PACK, SPEND_MISSIONS, MILESTONES, PACKS, SHOP, milestoneCoins, packCoins, spendUSD, run, cheapest, withPlan,
+    DAYS, DAILY, FREE_PATH, FREE_PACK, SPEND_MISSIONS, MILESTONES, DEFAULT_SHOP, SHOP_PRESETS, setShop, plainShop: plain, PACKS, SHOP, milestoneCoins, packCoins, spendUSD, run, cheapest, withPlan,
     cartCoins, shopSpend, packItems, VALUES_URL, VALUES_PAGE, VALUES_SNAPSHOT, parseValues, valueItems,
   };
 })();

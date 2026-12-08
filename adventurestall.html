@@ -311,6 +311,35 @@
   @media (min-width: 1101px) { .grid { grid-template-columns: 410px minmax(0, 1fr); } }
   .kpis { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
   .ct-qty { flex: none; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--c-soft); color: var(--c); }
+  .cart-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  button.qty-btn { font-size: 12px; padding: 5px 12px; }
+  .link-btn { font: inherit; font-size: 12.5px; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; box-shadow: none; }
+  .qty-dlg { width: min(520px, 92vw); max-height: 86vh; padding: 0; border: 0; border-radius: 18px; background: var(--panel, #fff); color: var(--ink); box-shadow: 0 24px 60px rgba(40, 30, 10, .3); }
+  .qty-dlg[open] { display: flex; flex-direction: column; }
+  .qty-dlg::backdrop { background: rgba(30, 25, 15, .45); }
+  .qty-dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px 0; }
+  .qty-dlg-head h2 { margin: 0; font-size: 18px; }
+  .qty-dlg > .note { margin: 6px 20px 10px; }
+  .qty-x { font-size: 22px; line-height: 1; width: 32px; height: 32px; padding: 0; border-radius: 50%; background: transparent; color: var(--muted); border: 0; box-shadow: none; }
+  .qty-x:hover { background: var(--stone); color: var(--ink); }
+  .qty-rows { overflow-y: auto; padding: 0 20px; display: grid; gap: 4px; }
+  .qty-row, .qty-cols { display: grid; grid-template-columns: 26px minmax(0, 1fr) 76px 64px 76px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .qty-cols { margin: 0 20px; padding: 0 0 4px; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .qty-cols span:nth-child(n+3) { text-align: right; }
+  .qty-lim { display: flex; align-items: center; gap: 3px; }
+  .qty-lim small { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px 0; }
+  .preset-bar button { font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--stone); color: var(--ink); box-shadow: none; cursor: pointer; }
+  .preset-bar button:hover { border-color: var(--ink); }
+  .preset-bar button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .cart-tools { display: flex; align-items: center; gap: 8px; }
+  .cart-tools .note { margin: 0; font-size: 11.5px; }
+  .qty-ic { width: 26px; height: 26px; display: grid; place-items: center; }
+  .qty-name { font-size: 13px; font-weight: 600; display: flex; flex-direction: column; }
+  .qty-name small { font-size: 11px; font-weight: 400; color: var(--muted); }
+  .qty-row input { width: 100%; font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); text-align: right; }
+  .qty-dlg-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 20px 18px; }
+  .ct-qty.edited::after { content: " ✎"; }
   .ct-name { font-size: 11.5px; font-weight: 600; line-height: 1.25; margin-top: 3px; }
   .ct-cost { font-size: 10.5px; color: var(--muted); margin-top: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ctile .stepper { justify-content: space-between; gap: 2px; }
@@ -434,7 +463,21 @@
             </div>
           </div>
         </div>
-        <h3 style="margin-top:0">Shop items you want</h3>
+        <div class="cart-head">
+          <h3 style="margin:0">Shop items you want</h3>
+          <span class="cart-tools"><small class="note" id="shopName"></small><button type="button" class="ghost qty-btn" id="editQty" aria-haspopup="dialog">Edit shop</button></span>
+        </div>
+        <dialog id="qtyDlg" class="qty-dlg" aria-labelledby="qtyTitle">
+          <div class="qty-dlg-head"><h2 id="qtyTitle">Edit shop</h2><button type="button" class="qty-x" id="qtyClose" aria-label="Close">×</button></div>
+          <div class="preset-bar" id="presetBar" role="group" aria-label="Load a preset"></div>
+          <p class="note">Shops differ by server. Load a preset or change any amount, cost or limit; it's saved on this device.</p>
+          <div class="qty-cols" aria-hidden="true"><span></span><span>Item</span><span>Per buy</span><span>Coins</span><span>Limit</span></div>
+          <div class="qty-rows" id="qtyRows"></div>
+          <div class="qty-dlg-foot">
+            <span></span>
+            <span><button type="button" class="ghost" id="qtyCancel">Cancel</button> <button type="button" id="qtySave">Save</button></span>
+          </div>
+        </dialog>
         <div id="cart" class="cart-grid"></div>
         <div class="cart-total" id="cartTotal"></div>
         <h3>Leftover coins go on</h3>
@@ -564,7 +607,8 @@
     shopSorted().forEach((s) => {
       const n = state.cart[s.id] || 0;
       const row = document.createElement("div"); row.className = "ctile c-" + tileColor(s.item) + (n ? " picked" : "");
-      row.innerHTML = `<span class="ct-top"><span class="ct-qty">${fmt(s.qty)}×</span><button type="button" class="ct-max" aria-pressed="${n >= s.limit}" aria-label="Max ${s.item} (${fmt(s.limit)})" title="Buy the limit: ${fmt(s.limit)}">Max ${fmt(s.limit)}</button></span>` +
+      const qtyHTML = `<span class="ct-qty">${fmt(s.qty)}×</span>`;
+      row.innerHTML = `<span class="ct-top">${qtyHTML}<button type="button" class="ct-max" aria-pressed="${n >= s.limit}" aria-label="Max ${s.item} (${fmt(s.limit)})" title="Buy the limit: ${fmt(s.limit)}">Max ${fmt(s.limit)}</button></span>` +
         `<span class="ct-name">${itemIcon(s.item, "ct-ic")}<span>${s.item}</span></span>` +
         `<span class="ct-cost">${COIN}${fmt(s.coins)} coins${s.daily ? ` <span class="ct-daily">· ${s.daily} a day</span>` : ""}</span>`;
       row.appendChild(stepper(n, s.limit, s.item, (v) => { state.cart[s.id] = v; renderCart(); update(); }));
@@ -572,6 +616,63 @@
       box.appendChild(row);
     });
   }
+  // The shop (items, amounts, costs, limits) differs by server. The player's version is kept in
+  // state.shop with the preset it came from in state.preset ("custom" once edited). Edited in a
+  // popup; nothing changes until Save.
+  const presetOf = (list) => {
+    const j = JSON.stringify(AS.plainShop(list));
+    const p = AS.SHOP_PRESETS.find((x) => JSON.stringify(AS.plainShop(x.shop)) === j);
+    return p ? p.key : "custom";
+  };
+  function shopLabel() {
+    const p = AS.SHOP_PRESETS.find((x) => x.key === state.preset);
+    $("shopName").textContent = p ? (p.key === "default" ? "" : p.name) : "Custom shop";
+  }
+  let draftPreset = "default";
+  function drawShopRows(list) {
+    const num = (v, k, label, min) => `<input type="number" min="${min}" step="1" value="${v}" data-k="${k}" aria-label="${label}">`;
+    $("qtyRows").innerHTML = list.map((s, i) =>
+      `<div class="qty-row" data-i="${i}" data-id="${s.id}" data-item="${s.item.replace(/"/g, "&quot;")}"><span class="qty-ic">${itemIcon(s.item, "ct-ic")}</span>` +
+      `<span class="qty-name">${s.item}${s.daily ? "<small>daily</small>" : ""}</span>` +
+      num(s.qty, "qty", s.item + " per purchase", 1) + num(s.coins, "coins", s.item + " cost in coins", 1) +
+      (s.daily ? `<span class="qty-lim">${num(s.daily, "daily", s.item + " a day", 1)}<small>/day</small></span>` : num(s.limit, "limit", s.item + " limit", 1)) +
+      `</div>`).join("");
+    $("presetBar").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === draftPreset)));
+  }
+  function readShopRows() {
+    return [...$("qtyRows").querySelectorAll(".qty-row")].map((r) => {
+      const v = (k) => { const el = r.querySelector(`[data-k="${k}"]`); return el ? Math.max(1, Math.floor(+el.value) || 1) : 0; };
+      const row = { id: r.dataset.id, item: r.dataset.item, qty: v("qty"), coins: v("coins") };
+      if (r.querySelector('[data-k="daily"]')) row.daily = v("daily"); else row.limit = v("limit");
+      return row;
+    });
+  }
+  function openQty() {
+    draftPreset = state.preset || "default";
+    $("presetBar").innerHTML = AS.SHOP_PRESETS.map((p) => `<button type="button" data-k="${p.key}">${p.name}</button>`).join("");
+    $("presetBar").querySelectorAll("button").forEach((b) => (b.onclick = () => {
+      draftPreset = b.dataset.k;
+      drawShopRows(AS.SHOP_PRESETS.find((p) => p.key === b.dataset.k).shop);
+    }));
+    drawShopRows(AS.plainShop(AS.SHOP));
+    $("qtyRows").oninput = () => { draftPreset = presetOf(readShopRows()); $("presetBar").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === draftPreset))); };
+    $("qtyDlg").showModal();
+    $("qtyRows").scrollTop = 0;
+  }
+  function saveQty() {
+    const list = readShopRows();
+    AS.setShop(list);
+    state.preset = presetOf(list);
+    state.shop = state.preset === "default" ? null : AS.plainShop(AS.SHOP);
+    Object.keys(state.cart).forEach((id) => { const s = AS.SHOP.find((x) => x.id === id); if (!s) delete state.cart[id]; else state.cart[id] = Math.min(state.cart[id], s.limit); });
+    $("qtyDlg").close();
+    shopLabel(); renderCart(); fillShop(); update();
+  }
+  // Load the saved shop. Older saves kept only changed amounts in state.qty.
+  if (!state.shop && state.qty && Object.keys(state.qty).length) state.shop = AS.DEFAULT_SHOP.map((s) => (state.qty[s.id] > 0 ? { ...s, qty: state.qty[s.id] } : s));
+  delete state.qty;
+  if (Array.isArray(state.shop) && state.shop.length) AS.setShop(state.shop);
+  state.preset = presetOf(AS.SHOP);
 
   // ---------- data from the value guide ----------
   const data = { values: AS.VALUES_SNAPSHOT, live: false, error: null };
@@ -730,6 +831,12 @@
   $("banked").addEventListener("input", update);
   $("shopItem").addEventListener("change", update);
   $("clearGoal2").addEventListener("click", clearGoal);
+  $("editQty").addEventListener("click", openQty);
+  $("qtySave").addEventListener("click", saveQty);
+  $("qtyCancel").addEventListener("click", () => $("qtyDlg").close());
+  $("qtyClose").addEventListener("click", () => $("qtyDlg").close());
+  shopLabel();
+  $("qtyDlg").addEventListener("click", (e) => { if (e.target === $("qtyDlg")) $("qtyDlg").close(); });
   $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
 
   $("spentSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.spent = b.dataset.v === "yes"; renderPacks(); update(); }; });
