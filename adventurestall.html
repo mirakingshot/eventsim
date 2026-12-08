@@ -390,7 +390,7 @@
     <h2>Adventure Coin planner</h2>
     <span class="tag">5-day event</span>
     <p class="lede">Pick the shop items you want and see the cheapest coin packs to get there.
-      Daily missions give 20 Adventure Coins and 20 Adventure Points a day, every coin pack gives as many points as coins, and point milestones pay extra coins.</p>
+      Daily missions give 20 Adventure Coins and 20 Adventure Points a day, spend missions pay coins for spending coins, every coin pack gives as many points as coins, and point milestones pay extra coins.</p>
   </div>
 
   <div class="board">
@@ -399,10 +399,19 @@
       <section class="panel">
         <span class="start-here">start here 😊</span>
         <h2>Your Adventure Coins</h2>
-        <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Daily missions <small>20 coins + 20 points a day for 5 days, assumed done</small></div><b id="cDaily"></b></div>
+        <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Daily missions <small>20 coins + 20 points a day · doubled by Minstrel</small></div><b id="cDaily"></b></div>
+        <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Spend missions <small>+15 / +20 / +30 coins at 350 / 600 / 1,000 spent in a day · doubled by Minstrel · only days you'll have the coins</small></div><b id="cSpend"></b></div>
+        <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Minstrel Legends free path <small>Assumed fully collected</small></div><b id="cFree"></b></div>
+        <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Free Adventure Coin pack <small>One-time</small></div><b id="cFreePack"></b></div>
         <label class="field"><span><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Banked coins</span> <small>Left over from an earlier Adventure Stall</small>
           <input id="banked" type="number" min="0" step="10" value="0"></label>
-        <h3>Have you already bought packs this event?</h3>
+        <h3>Will you buy the Minstrel Legends path? <small class="note">$4.99</small></h3>
+        <div class="luck-seg" id="passSeg" role="group" aria-label="Minstrel Legends path">
+          <button type="button" data-v="no">No</button>
+          <button type="button" data-v="yes">Yes, bought or buying</button>
+        </div>
+        <p class="note" id="passNote" style="margin:0 0 8px"></p>
+        <h3>Have you already bought coin packs this event?</h3>
         <div class="luck-seg" id="spentSeg" role="group" aria-label="Already bought packs">
           <button type="button" data-v="no">Not yet</button>
           <button type="button" data-v="yes">Yes, I have</button>
@@ -447,7 +456,7 @@
       <section class="panel">
         <div class="panel-head"><h2>Point milestones</h2><span class="pill-tag" id="msTag"></span></div>
         <div class="table-wrap"><table id="msTbl"></table></div>
-        <p class="note">Adventure Points come from daily missions, Minstrel Legends and coin packs. Milestone coins don't add points.</p>
+        <p class="note">Adventure Points come from daily missions, the Minstrel Legends path and coin packs. Milestone and spend-mission coins don't add points.</p>
       </section>
       </div>
 
@@ -494,14 +503,21 @@
   const usdItem = (n) => (n >= 1 ? usd(n) : "$" + n.toFixed(4));
   const STORE = "adventurestall-calc-v1";
 
-  let state = { bought: {}, cart: {}, spent: false };
-  // Packs only count once the player says they've bought some; their picks are kept if they switch back.
-  const boughtNow = () => (state.spent ? state.bought : {});
+  let state = { bought: {}, cart: {}, spent: false, minstrel: false };
+  // Coin packs only count once the player says they've bought some; their picks are kept if they
+  // switch back. Minstrel Legends is its own choice and only counts when they say they'll buy it.
+  const boughtNow = () => {
+    const b = state.spent ? { ...state.bought } : {};
+    delete b.minstrel;
+    if (state.minstrel) b.minstrel = 1;
+    return b;
+  };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) {
       Object.assign(state, saved.state || {});
       if (saved.state && saved.state.spent === undefined) state.spent = Object.values(state.bought || {}).some((n) => n > 0);
+      if (saved.state && saved.state.minstrel === undefined) state.minstrel = !!(state.spent && state.bought && state.bought.minstrel > 0);
       if (saved.inputs) for (const [k, v] of Object.entries(saved.inputs)) { const el = $(k); if (el) { el.value = v; el.dataset.saved = v; } }
     }
   } catch (e) { /* storage unavailable */ }
@@ -528,13 +544,15 @@
   function renderPacks() {
     $("spentSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "yes") === !!state.spent)));
     $("packs").hidden = $("packsNote").hidden = !state.spent;
+    $("passSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "yes") === !!state.minstrel)));
+    $("passNote").textContent = state.minstrel
+      ? "Doubles your daily and spend mission coins (and daily mission points). Counted in your spend."
+      : "Doubles your daily and spend mission coins (and daily mission points). Not counted unless you pick Yes.";
     const box = $("packs"); box.innerHTML = "";
-    AS.PACKS.forEach((p) => {
+    AS.PACKS.filter((p) => !p.pass).forEach((p) => {
       const n = boughtNow()[p.key] || 0;
       const row = document.createElement("div"); row.className = "pack";
-      row.innerHTML = p.pass
-        ? `<div>${p.name}<span class="pass">pass</span> <small>${usd(p.priceUSD)} · doubles daily missions: +${fmt(p.coins)} coins and points</small></div>`
-        : `<div>${p.name} <small>${usd(p.priceUSD)} · ${fmt(p.coins)} coins + ${fmt(p.coins)} points · up to ${p.limit} (${p.perDay} a day)</small></div>`;
+      row.innerHTML = `<div>${p.name} <small>${usd(p.priceUSD)} · ${fmt(p.coins)} coins + ${fmt(p.coins)} points · up to ${p.limit} (${p.perDay} a day)</small></div>`;
       row.appendChild(stepper(n, p.limit, p.name, (v) => { state.bought[p.key] = v; renderPacks(); update(); }));
       box.appendChild(row);
     });
@@ -599,9 +617,13 @@
       kpi("Adventure Coins", `<img class="kpi-ic" src="images/items/advstallcoin.png" alt="">${fmt(r.coins)}`, buying ? `${fmt(now.coins)} + ${fmt(r.coins - now.coins)} from goal packs` : "to spend in the shop") +
       kpi("Adventure Points", fmt(r.points), next ? `${fmt(next.points - r.points)} to the ${fmt(next.points)} milestone` : "every milestone reached") +
       kpi("Milestone coins", fmt(r.ms), `${AS.MILESTONES.filter((m) => r.points >= m.points).length} of ${AS.MILESTONES.length} milestones`) +
-      kpi("Spend", usd(spend), spend ? [baseSpend ? `${usd(baseSpend)} bought` : "", buying ? `${usd(plan.buy.price)} for the goal` : ""].filter(Boolean).join(" + ") : "free to play");
+      kpi("Spend", usd(spend), spend ? [state.minstrel ? `${usd(AS.PACKS.find((p) => p.pass).priceUSD)} Minstrel` : "", baseSpend - (state.minstrel ? AS.PACKS.find((p) => p.pass).priceUSD : 0) > 0.001 ? `${usd(baseSpend - (state.minstrel ? AS.PACKS.find((p) => p.pass).priceUSD : 0))} bought` : "", buying ? `${usd(plan.buy.price)} for the goal` : ""].filter(Boolean).join(" + ") : "free to play");
     $("runTag").textContent = `${fmt(r.coins)} coins`;
-    $("coinBreak").textContent = `Adventure Coins: ${fmt(r.daily)} from daily missions + ${fmt(r.packs)} from packs + ${fmt(r.ms)} from milestones` + (r.banked ? ` + ${fmt(r.banked)} banked.` : ".");
+    $("coinBreak").textContent = `Adventure Coins: ${fmt(r.daily)} from daily missions + ${fmt(r.spend)} from spend missions + ${fmt(r.free + r.freePack)} free (path and pack) + ${fmt(r.packs)} from coin packs + ${fmt(r.ms)} from milestones` + (r.banked ? ` + ${fmt(r.banked)} banked.` : ".") +
+      (r.spend ? ` Spend missions: ${r.spendLevels.map((j, d) => (j ? `day ${d + 1} spend ${fmt(AS.SPEND_MISSIONS[j - 1].spend)}` : "")).filter(Boolean).join(", ")}.` : "");
+    $("cSpend").textContent = r.spend ? `+${fmt(r.spend)}` : "0";
+    $("cSpend").title = r.spend ? r.spendLevels.map((j, d) => `Day ${d + 1}: ${j ? "spend " + fmt(AS.SPEND_MISSIONS[j - 1].spend) : "—"}`).join("\n") : "You won't hold 350 coins on any day";
+    $("cDaily").textContent = `${fmt(r.daily)} + ${fmt(r.daily)} points`;
 
     renderGoal(plan, baseSpend, spend);
     renderMilestones(r.points);
@@ -703,12 +725,15 @@
 
   // ---------- wiring ----------
   $("cDaily").textContent = `${fmt(AS.DAILY * AS.DAYS)} + ${fmt(AS.DAILY * AS.DAYS)} points`;
+  $("cFree").textContent = `${fmt(AS.FREE_PATH)} + ${fmt(AS.FREE_PATH)} points`;
+  $("cFreePack").textContent = `${fmt(AS.FREE_PACK)} + ${fmt(AS.FREE_PACK)} points`;
   $("banked").addEventListener("input", update);
   $("shopItem").addEventListener("change", update);
   $("clearGoal2").addEventListener("click", clearGoal);
   $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
 
   $("spentSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.spent = b.dataset.v === "yes"; renderPacks(); update(); }; });
+  $("passSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.minstrel = b.dataset.v === "yes"; renderPacks(); update(); }; });
   renderPacks();
   fillShop();
   update();

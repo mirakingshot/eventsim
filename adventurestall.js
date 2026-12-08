@@ -2,7 +2,13 @@
 //
 // Model (from kingshotpacks.com/adventure-stall, checked 2026-12-07):
 // - The event runs 5 days. Daily missions give 20 Adventure Coins and 20 Adventure Points a day.
-// - The Minstrel Legends pass ($4.99) doubles that: another 20 coins and 20 points a day.
+// - Spend missions: each day, spending 350 / 600 / 1,000 coins that day pays 15 / 20 / 30 more coins
+//   (they stack, so up to 65 a day). No points. Counted only on days you hold enough coins: the
+//   planner saves coins and spends them on the best days, with packs bought as early as allowed.
+// - A one-time free Adventure Coin pack: 5 coins and 5 points.
+// - Minstrel Legends free path: 25 coins and 25 points.
+// - The Minstrel Legends pass ($4.99) doubles every mission's coins and points (daily and spend
+//   missions), and adds items. It doesn't double the free path.
 // - Every Adventure Coin pack gives as many Adventure Points as coins.
 // - Adventure Point milestones pay extra coins (milestone coins don't add points).
 // - Coins buy items in the Adventure Stall shop: daily items (2 a day) and limited items.
@@ -12,7 +18,15 @@
 
   const DAYS = 5;
   const DAILY = 20; // coins and points a day from daily missions
-  const STEP = 20; // every coin amount here is a multiple of 20
+  const STEP = 20; // every pack's coins are a multiple of 20
+  const FREE_PATH = 25; // Minstrel Legends free path: coins and points
+  const FREE_PACK = 5; // one-time free Adventure Coin pack: coins and points
+  // Daily spend missions (they stack). Doubled by Minstrel Legends; no points.
+  const SPEND_MISSIONS = [
+    { spend: 350, coins: 15 },
+    { spend: 600, coins: 20 },
+    { spend: 1000, coins: 30 },
+  ];
 
   // Adventure Point milestones → coins.
   const MILESTONES = [
@@ -25,12 +39,11 @@
     { points: 5000, coins: 600 },
   ];
 
-  // Packs. `coins` also counts as Adventure Points. Minstrel Legends is the pass: its coins are the
-  // extra 20 a day for 5 days. Item names match the Value Guide masterlist where it has them.
+  // Packs. `coins` also counts as Adventure Points. Minstrel Legends is the pass: no coins of its own,
+  // it doubles the missions (see run). Item names match the Value Guide masterlist where it has them.
   const PACKS = [
-    { key: "minstrel", name: "Minstrel Legends", priceUSD: 4.99, coins: DAILY * DAYS, limit: 1, pass: true,
-      items: [["Gems", 2500], ["Lucky Hero Gear Chest", 8], ["Mythic General Hero Shard", 8], ["Mythic Expedition Skill Manual", 5],
-        ["Mythic Conquest Skill Manual", 5], ["Enhancement XP Part", 2], ["Gold Key", 4], ["10K EXP Potion", 3], ["10 Stamina", 10]] },
+    { key: "minstrel", name: "Minstrel Legends", priceUSD: 4.99, coins: 0, limit: 1, pass: true,
+      items: [["Gems", 2500], ["Lucky Hero Gear Chest", 8], ["Mythic General Hero Shard", 8], ["100 XP Enhancement", 2]] },
     { key: "o1", name: "Ordinary Adventure Coin Pack 1", priceUSD: 0.99, coins: 20, perDay: 1, items: [["Gems", 500], ["10 VIP XP", 5], ["Lv.2 Custom Resource Chest", 40]] },
     { key: "o2", name: "Ordinary Adventure Coin Pack 2", priceUSD: 1.99, coins: 40, perDay: 1, items: [["Gems", 1000], ["10 VIP XP", 10], ["Lv.2 Custom Resource Chest", 80]] },
     { key: "o3", name: "Ordinary Adventure Coin Pack 3", priceUSD: 4.99, coins: 80, perDay: 1, items: [["Gems", 2500], ["10 VIP XP", 25], ["Lv.2 Custom Resource Chest", 200]] },
@@ -45,7 +58,7 @@
   // Daily items reset every day (2 a day for 5 days).
   const SHOP = [
     { id: "d-tg", item: "Truegold", qty: 50, coins: 30, daily: 2 },
-    { id: "d-shard", item: "Mythic General Hero Shard", qty: 10, coins: 50, daily: 2 },
+    { id: "d-shard", item: "Mythic General Hero Shard", qty: 12, coins: 50, daily: 2 },
     { id: "d-forge", item: "Forgehammer", qty: 60, coins: 100, daily: 2 },
     { id: "mithril", item: "Mithril", qty: 1, coins: 40, limit: 25 },
     { id: "cmhg", item: "Custom Mythic Hero Gear Chest", qty: 1, coins: 140, limit: 8 },
@@ -64,27 +77,89 @@
   ];
   SHOP.forEach((s) => { if (s.daily) s.limit = s.daily * DAYS; });
 
-  // ---------- coins and points ----------
+  // ---------- coins and points, day by day ----------
   const milestoneCoins = (pts) => MILESTONES.reduce((a, m) => a + (pts >= m.points ? m.coins : 0), 0);
   const packCoins = (bought) => PACKS.reduce((a, p) => a + p.coins * (bought[p.key] || 0), 0);
   const spendUSD = (bought) => PACKS.reduce((a, p) => a + p.priceUSD * (bought[p.key] || 0), 0);
-  // u: { banked, bought }. Everything you end the event with.
+  const passMult = (bought) => ((bought.minstrel || 0) > 0 ? 2 : 1);
+  // Reaching spend step j in a day pays every step up to j.
+  const SPEND_STEPS = SPEND_MISSIONS.map((m, i) => ({ spend: m.spend, coins: SPEND_MISSIONS.slice(0, i + 1).reduce((a, x) => a + x.coins, 0) }));
+
+  // Pack coins by day: each pack is bought as early as its daily limit allows (coins keep, so
+  // earlier is never worse).
+  function packDays(bought) {
+    const days = new Array(DAYS).fill(0);
+    PACKS.forEach((p) => {
+      let n = bought[p.key] || 0;
+      if (!p.coins || !n) return;
+      const per = p.perDay || n;
+      for (let d = 0; d < DAYS && n > 0; d++) { const k = Math.min(per, n); days[d] += k * p.coins; n -= k; }
+      if (n > 0) days[DAYS - 1] += n * p.coins;
+    });
+    return days;
+  }
+
+  // Most spend-mission coins from the coins arriving each day (`income`). Each day you may spend up
+  // to what you hold; a step's coins can be spent toward the next step that same day. Unspent coins
+  // carry over. Returns the coins and the step reached each day (0 = none, 1 = 350, 2 = 600, 3 = 1,000).
+  const spendMemo = new Map();
+  function bestSpend(income, mult) {
+    const key = mult + "|" + income.join(",");
+    if (spendMemo.has(key)) return spendMemo.get(key);
+    let best = { coins: 0, levels: new Array(DAYS).fill(0) };
+    const levels = new Array(DAYS).fill(0);
+    const top = SPEND_STEPS[SPEND_STEPS.length - 1].coins * mult;
+    const walk = (d, bal, got) => {
+      if (d === DAYS) { if (got > best.coins) best = { coins: got, levels: levels.slice() }; return; }
+      if (got + (DAYS - d) * top <= best.coins) return; // can't beat the best plan found
+      if (best.coins === DAYS * top) return;
+      bal += income[d];
+      for (let j = SPEND_STEPS.length; j >= 1; j--) {
+        const s = SPEND_STEPS[j - 1], before = j > 1 ? SPEND_STEPS[j - 2].coins * mult : 0;
+        if (bal + before < s.spend) continue;
+        levels[d] = j;
+        walk(d + 1, bal - s.spend + s.coins * mult, got + s.coins * mult);
+      }
+      levels[d] = 0;
+      walk(d + 1, bal, got);
+    };
+    walk(0, 0, 0);
+    spendMemo.set(key, best);
+    return best;
+  }
+
+  // u: { banked, bought }. Everything you end the event with. Minstrel Legends counts only when
+  // `bought.minstrel` is set. Free pack on day 1; the free path is counted on the last day.
   function run(u) {
-    const daily = DAILY * DAYS, packs = packCoins(u.bought);
-    const points = daily + packs;
-    const ms = milestoneCoins(points);
-    return { daily, packs, points, ms, banked: u.banked, coins: u.banked + daily + packs + ms };
+    const mult = passMult(u.bought), packs = packDays(u.bought);
+    const income = [];
+    let pts = 0, ms = 0;
+    for (let d = 0; d < DAYS; d++) {
+      let c = DAILY * mult + packs[d], p = DAILY * mult + packs[d];
+      if (d === 0) { c += u.banked + FREE_PACK; p += FREE_PACK; }
+      if (d === DAYS - 1) { c += FREE_PATH; p += FREE_PATH; }
+      pts += p;
+      const m = milestoneCoins(pts) - ms; ms += m;
+      income.push(c + m);
+    }
+    const sp = bestSpend(income, mult);
+    const daily = DAILY * DAYS * mult, packTotal = packCoins(u.bought);
+    return {
+      mult, daily, free: FREE_PATH, freePack: FREE_PACK, packs: packTotal, points: pts, ms,
+      spend: sp.coins, spendLevels: sp.levels, banked: u.banked,
+      coins: u.banked + daily + FREE_PATH + FREE_PACK + packTotal + ms + sp.coins,
+    };
   }
 
   // ---------- cheapest packs for a coin target ----------
-  // Pack coins are also points, so total coins depend only on pack coins P:
-  //   coins(P) = banked + daily + P + milestones(daily + P).
-  // Bounded knapsack over what's still on sale, in steps of 20 coins, minimising cents.
+  // Bounded knapsack over the coin packs still on sale (in steps of 20 coins), cheapest price for each
+  // amount; then the cheapest amount whose day-by-day run reaches the target. Minstrel Legends is the
+  // player's own choice and isn't added here.
   function cheapest(u, need) {
-    const base = run(u);
-    if (base.coins >= need) return { price: 0, coins: 0, add: [] };
+    if (run(u).coins >= need) return { price: 0, coins: 0, add: [] };
     const copies = [];
     PACKS.forEach((p) => {
+      if (!p.coins) return;
       const left = p.limit - (u.bought[p.key] || 0);
       for (let i = 0; i < left; i++) copies.push({ key: p.key, w: p.coins / STEP, c: Math.round(p.priceUSD * 100) });
     });
@@ -98,17 +173,22 @@
         if (v < dp[k]) { dp[k] = v; take[i][k] = 1; }
       }
     });
-    const coinsAt = (k) => base.coins + k * STEP + milestoneCoins(base.points + k * STEP) - base.ms;
-    let best = -1;
-    for (let k = 0; k <= maxU; k++) {
-      if (dp[k] >= INF || coinsAt(k) < need) continue;
-      if (best < 0 || dp[k] < dp[best] || (dp[k] === dp[best] && k > best)) best = k;
+    const mixAt = (k) => {
+      const n = {};
+      for (let i = copies.length - 1; i >= 0 && k > 0; i--) if (take[i][k]) { n[copies[i].key] = (n[copies[i].key] || 0) + 1; k -= copies[i].w; }
+      return n;
+    };
+    const ks = [];
+    for (let k = 1; k <= maxU; k++) if (dp[k] < INF) ks.push(k);
+    ks.sort((a, b) => dp[a] - dp[b] || b - a);
+    for (const k of ks) {
+      const n = mixAt(k), b = { ...u.bought };
+      Object.entries(n).forEach(([key, c]) => (b[key] = (b[key] || 0) + c));
+      if (run({ ...u, bought: b }).coins < need) continue;
+      const add = PACKS.filter((p) => n[p.key]).map((p) => ({ key: p.key, name: p.name, n: n[p.key], price: p.priceUSD, coins: p.coins }));
+      return { price: dp[k] / 100, coins: k * STEP, add };
     }
-    if (best < 0) return null;
-    const n = {};
-    for (let i = copies.length - 1, k = best; i >= 0 && k > 0; i--) if (take[i][k]) { n[copies[i].key] = (n[copies[i].key] || 0) + 1; k -= copies[i].w; }
-    const add = PACKS.filter((p) => n[p.key]).map((p) => ({ key: p.key, name: p.name, n: n[p.key], price: p.priceUSD, coins: p.coins }));
-    return { price: dp[best] / 100, coins: best * STEP, add };
+    return null;
   }
   function withPlan(u, plan) {
     const b = { ...u.bought };
@@ -166,6 +246,7 @@
     "Pet Food": { unit: 0.0003 },
     "Pet Adv. Mats Chest": { unit: 0.2619 },
     "Advanced Taming Mark": { unit: 0.7858 },
+    "100 XP Enhancement": { unit: 0.1124 },
   };
   function parseCSV(t) {
     const rows = []; let r = [], c = "", q = false;
@@ -207,7 +288,7 @@
   }
 
   window.AS = {
-    DAYS, DAILY, MILESTONES, PACKS, SHOP, milestoneCoins, packCoins, spendUSD, run, cheapest, withPlan,
+    DAYS, DAILY, FREE_PATH, FREE_PACK, SPEND_MISSIONS, MILESTONES, PACKS, SHOP, milestoneCoins, packCoins, spendUSD, run, cheapest, withPlan,
     cartCoins, shopSpend, packItems, VALUES_URL, VALUES_PAGE, VALUES_SNAPSHOT, parseValues, valueItems,
   };
 })();
