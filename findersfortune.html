@@ -264,6 +264,12 @@
   .luck-seg button:hover { color: var(--ink); background: var(--pill); }
   .luck-seg button[aria-pressed="true"] { background: var(--charcoal); color: #fff; font-weight: 600; }
   #spentSeg { max-width: 360px; margin: 2px 0 10px; }
+  .next-q { padding: 14px 16px; border-radius: 14px; background: var(--pill); margin-bottom: 16px; }
+  .next-q-text { margin: 0 0 6px; font-size: 14px; }
+  #nextSeg { max-width: 520px; }
+  #perRunWrap { display: flex; align-items: center; gap: 10px; max-width: 360px; margin: 8px 0 0; white-space: nowrap; }
+  #perRunWrap input { max-width: 110px; }
+  #perRunWrap[hidden] { display: none; }
   #packs[hidden], #packsNote[hidden] { display: none; }
   .kpi-ic { width: 26px; height: 26px; object-fit: contain; vertical-align: -3px; margin-right: 8px; }
   .rw .item-ic { width: 18px; height: 18px; margin: -2px 4px -2px 0; }
@@ -382,15 +388,22 @@
       <p class="note" style="margin:-6px 0 12px">Chapters 5 to 10 each give an Island Decoration, and duplicates level up the piece, so every one counts. Royal Cans carry over between events; stage progress doesn't, so cans only count when they finish a chapter.</p>
       <div class="callout" id="saveCallout"></div>
       <div class="can-ladder" id="canLadder"></div>
-      <div class="save-inputs">
-        <label class="field">Royal Cans you expect next event <small>From packs you usually buy · 0 if none</small>
-          <input id="perRun" type="number" min="0" step="1" value="0"></label>
-      </div>
       <p class="note" id="saveNote"></p>
     </section>
 
     <section class="panel">
       <div class="panel-head"><h2>Is buying more worth it?</h2><span class="pill-tag" id="buyTag"></span></div>
+      <div class="next-q">
+        <p class="next-q-text" id="nextQ"></p>
+        <div class="luck-seg" id="nextSeg" role="group" aria-label="Royal Cans next event">
+          <button type="button" data-v="same" id="nextSame">Yes, the same</button>
+          <button type="button" data-v="none">No, none</button>
+          <button type="button" data-v="custom">A different amount</button>
+        </div>
+        <label class="field" id="perRunWrap" hidden>Royal Cans you expect next event
+          <input id="perRun" type="number" min="0" step="1" value="0"></label>
+        <p class="note" style="margin:4px 0 0">Cans coming next event decide whether to open cans now or save them for a full run to chapter 7.</p>
+      </div>
       <div class="callout" id="buyCallout"></div>
       <div class="opts" id="buyCards" style="margin-bottom:18px"></div>
       <h3>Every combination</h3>
@@ -459,6 +472,21 @@
     try { localStorage.setItem(STORE, JSON.stringify({ state, inputs: Object.fromEntries(INPUTS.map((k) => [k, valOf($(k))])) })); } catch (e) { /* ignore */ }
   }
   const num = (id) => Math.max(0, Math.floor(+$(id).value || 0));
+  // Royal Cans expected next event: the same as this event's packs, none, or an amount they type.
+  if (!state.nextMode) state.nextMode = num("perRun") > 0 ? "custom" : "none";
+  const cansThisRound = () => FF.PACKS.reduce((a, p) => a + p.cans * (boughtNow()[p.key] || 0), 0);
+  const nextCans = () => (state.nextMode === "same" ? cansThisRound() : state.nextMode === "custom" ? num("perRun") : 0);
+  function renderNext() {
+    const n = cansThisRound();
+    $("nextQ").innerHTML = n
+      ? `You plan to buy <b>${fmt(n)} Royal Can${n === 1 ? "" : "s"}</b> this round. Will you budget (${usd(FF.PACKS.reduce((a, p) => a + p.priceUSD * (boughtNow()[p.key] || 0), 0))}) the same next round?`
+      : `You're not buying Royal Cans this round. Will you buy any next round?`;
+    $("nextSame").textContent = n ? `Yes, the same (${fmt(n)})` : "Yes, the same (0)";
+    $("nextSame").hidden = !n;
+    if (!n && state.nextMode === "same") state.nextMode = "none";
+    $("nextSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === state.nextMode)));
+    $("perRunWrap").hidden = state.nextMode !== "custom";
+  }
 
   function user() {
     const ci = Math.min(CH.length, num("chapter"));
@@ -565,6 +593,7 @@
   function update() {
     const u = user();
     showStarted(u.started);
+    renderNext();
     $("guideAmt").textContent = u.guideSpent ? "collected" : fmt(FF.GUIDE_FREE_BONES);
     $("popupAmt").textContent = u.popupSpent ? "collected" : fmt(FF.POPUP_BONES);
     $("stage").max = u.ci < CH.length ? CH[u.ci].stages - 1 : 0;
@@ -573,7 +602,7 @@
 
     const b = FF.budget(u, 0);
     $("loginLeft").textContent = `${u.loginDays} × 60 = ${fmt(u.loginDays * FF.DAILY_BONES)}`;
-    const plan = canPlan(costs, u, b.loose, b.cans, num("perRun"));
+    const plan = canPlan(costs, u, b.loose, b.cans, nextCans());
     const pl = FF.play(costs, u.ci, u.s, b, plan.open); // opens only the cans the Island Decoration plan uses
     const now = pl.end, full = pl.full;
     // Every chapter you'll have this event: the ones already claimed before your current
@@ -623,7 +652,7 @@
   const islandsIn = (list) => list.filter((i) => ISLAND[i]).length;
 
   function renderSave(u, costs, b, plan) {
-    const perRun = num("perRun");
+    const perRun = nextCans();
     const chVal = CH.map((_, i) => worth(FF.rewardItems([i])).total);
     const claimed = CH.map((_, i) => i).filter((i) => i < u.ci);
     const freeOnly = FF.progress(costs, u.ci, u.s, b.loose).cleared;
@@ -692,7 +721,7 @@
   // (plus the ones expected) on a fresh run next event. Only the worth the cans add is counted.
   function planner(u, costs, b) {
     const future = 1; // cans are valued over this event and the next
-    const perRun = num("perRun");
+    const perRun = nextCans();
     const chVal = CH.map((_, i) => worth(FF.rewardItems([i])).total);
     const fresh = { ci: 0, s: 0 };
     const freeNow = FF.progress(costs, u.ci, u.s, b.loose).cleared;
@@ -714,7 +743,7 @@
   // Each way to buy from what's left: what its cans add (this event and later runs) and its items.
   function evalBuys(u, costs, b, P) {
     const base = P.plan(b.cans);
-    const perRun = num("perRun"), islNow = islandsIn(canPlan(costs, u, b.loose, b.cans, perRun).cleared);
+    const perRun = nextCans(), islNow = islandsIn(canPlan(costs, u, b.loose, b.cans, perRun).cleared);
     // A paid path can only be bought once every path before it is bought (or bought with it).
     const have = boughtNow(), paths = FF.PACKS.filter((p) => p.pass);
     const pathOK = (o) => paths.every((p, i) => !o.add.some((a) => a.key === p.key) || paths.slice(0, i).every((q) => have[q.key] || o.add.some((a) => a.key === q.key)));
@@ -817,6 +846,7 @@
   $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
 
   $("spentSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.spent = b.dataset.v === "yes"; renderPacks(); update(); }; });
+  $("nextSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.nextMode = b.dataset.v; if (state.nextMode === "custom" && !num("perRun")) $("perRun").value = cansThisRound() || 6; update(); if (state.nextMode === "custom") $("perRun").focus(); }; });
   renderPacks();
   update();
   loadData();
