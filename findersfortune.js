@@ -82,7 +82,7 @@
       ],
     },
     {
-      key: "power5", name: "Finder Power Pack 5", priceUSD: 49.99, cans: 24, limit: 1,
+      key: "power5", name: "Finder Power Pack 5", priceUSD: 49.99, cans: 24, limit: 2,
       items: [
         ["Focusbell", 1000], ["Gems", 25000], ["Mythic General Hero Shard", 40], ["Truegold", 400],
         ["1hr General Speed", 200],
