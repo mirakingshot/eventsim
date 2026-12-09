@@ -270,6 +270,9 @@
   #perRunWrap { display: flex; align-items: center; gap: 10px; max-width: 360px; margin: 8px 0 0; white-space: nowrap; }
   #perRunWrap input { max-width: 110px; }
   #perRunWrap[hidden] { display: none; }
+  .all-combos { margin: 0 0 10px; }
+  .all-combos summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 8px 0; color: var(--ink); }
+  .all-combos summary:hover { color: var(--accent, var(--ink)); }
   #packs[hidden], #packsNote[hidden] { display: none; }
   .kpi-ic { width: 26px; height: 26px; object-fit: contain; vertical-align: -3px; margin-right: 8px; }
   .rw .item-ic { width: 18px; height: 18px; margin: -2px 4px -2px 0; }
@@ -406,8 +409,10 @@
       </div>
       <div class="callout" id="buyCallout"></div>
       <div class="opts" id="buyCards" style="margin-bottom:18px"></div>
-      <h3>Every combination</h3>
-      <div class="table-wrap"><table id="buyTbl"></table></div>
+      <details class="all-combos">
+        <summary id="buyAll">Every combination</summary>
+        <div class="table-wrap"><table id="buyTbl"></table></div>
+      </details>
       <p class="note">"Value" is everything a buy adds on top of what you already have, divided by its price: 2× or more is a good deal, under 1× costs more than it gives. "Bones alone" leaves out the pack's items. Cans that can't finish a chapter now still count if they finish one in a later run.</p>
     </section>
 
@@ -454,7 +459,7 @@
     const b = state.spent ? { ...state.bought } : {};
     let ok = true; // paths unlock in order: a path only counts if every path before it is bought
     FF.PACKS.filter((p) => p.pass).forEach((p) => { ok = ok && !!(state.paths && state.paths[p.key]); b[p.key] = ok ? 1 : 0; });
-    return b;
+    return FF.ordered(b); // power packs unlock in order too
   };
   CH.forEach((c, i) => { const o = document.createElement("option"); o.value = i; o.textContent = "Chapter " + c.n; $("chapter").appendChild(o); });
   { const o = document.createElement("option"); o.value = CH.length; o.textContent = "All cleared"; $("chapter").appendChild(o); }
@@ -553,12 +558,13 @@
     const group = (title, list) => {
       if (!list.length) return;
       if (title) { const h = document.createElement("h3"); h.textContent = title; box.appendChild(h); }
-      list.forEach((p) => {
+      list.forEach((p, i) => {
         const n = boughtNow()[p.key] || 0;
+        const locked = list.slice(0, i).find((q) => (boughtNow()[q.key] || 0) < q.limit);
         const row = document.createElement("div"); row.className = "pack";
-        row.innerHTML = `<div>${p.name} <small>${usd(p.priceUSD)} · ${p.cans} Royal Cans (${fmt(p.cans * FF.BONES_PER_CAN)} bones)${p.pass ? " over all Finder levels" : ""} · ${p.limit} per event${p.note ? " · " + p.note : ""}</small>` +
+        row.innerHTML = `<div>${p.name} <small>${usd(p.priceUSD)} · ${p.cans} Royal Cans (${fmt(p.cans * FF.BONES_PER_CAN)} bones)${p.pass ? " over all Finder levels" : ""} · ${p.limit} per event${p.note ? " · " + p.note : ""}${locked ? ` · <b>unlocks after ${locked.name}${locked.limit > 1 ? ` ×${locked.limit}` : ""}</b>` : ""}</small>` +
           (n ? `<label class="spent-chk if-started"><input type="checkbox" data-spent="${p.key}"${state.packSpent[p.key] ? " checked" : ""}> Its Royal Cans are already collected <small>in your inventory count above, or opened</small></label>` : "") + `</div>`;
-        row.appendChild(stepper(n, p.limit, p.name, (v) => { state.bought[p.key] = v; renderPacks(); update(); }));
+        row.appendChild(stepper(n, locked ? 0 : p.limit, p.name, (v) => { state.bought[p.key] = v; state.bought = FF.ordered(state.bought); renderPacks(); update(); }));
         const chk = row.querySelector("input[data-spent]");
         if (chk) chk.addEventListener("change", () => { state.packSpent[p.key] = chk.checked; update(); });
         box.appendChild(row);
@@ -744,10 +750,11 @@
   function evalBuys(u, costs, b, P) {
     const base = P.plan(b.cans);
     const perRun = nextCans(), islNow = islandsIn(canPlan(costs, u, b.loose, b.cans, perRun).cleared);
-    // A paid path can only be bought once every path before it is bought (or bought with it).
-    const have = boughtNow(), paths = FF.PACKS.filter((p) => p.pass);
-    const pathOK = (o) => paths.every((p, i) => !o.add.some((a) => a.key === p.key) || paths.slice(0, i).every((q) => have[q.key] || o.add.some((a) => a.key === q.key)));
-    return FF.combos(remaining()).filter((o) => o.price > 0 && pathOK(o)).map((o) => {
+    // Paths and power packs unlock in order: a buy only counts if, with what you have, every pack
+    // before it in its line is bought up to its limit.
+    const have = boughtNow();
+    const okOrder = (o) => { const t = { ...have }; o.add.forEach((a) => (t[a.key] = (t[a.key] || 0) + a.n)); return FF.inOrder(t); };
+    return FF.combos(remaining()).filter((o) => o.price > 0 && okOrder(o)).map((o) => {
       const w = P.plan(b.cans + o.cans);
       const bonesVal = w.total - base.total, nowPart = w.now - base.now;
       const reach = FF.progress(costs, u.ci, u.s, b.loose + w.openNow * FF.BONES_PER_CAN);
@@ -765,6 +772,7 @@
     const cls = (x) => (x >= 2 ? "good" : x >= 1 ? "meh" : "bad");
     const word = (x) => (x >= 2 ? "Worth it" : x >= 1 ? "Break-even-ish" : "Not worth it");
     $("buyTag").textContent = rows.length ? `${rows.length} option${rows.length > 1 ? "s" : ""}` : "nothing left to buy";
+    $("buyAll").textContent = `Show every combination (${rows.length})`;
 
     // One card per pack you can still buy.
     const singles = rows.filter((r) => r.single);

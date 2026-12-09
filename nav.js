@@ -45,6 +45,11 @@
       tags: ["Shop wishlist", "Milestones", "Pack planner"],
     },
     {
+      href: "buccaneer.html", label: "Buccaneer Bounty", icon: "chest",
+      blurb: "Pick the Emporium items you want and see the Pearls, Corsair Keys and cheapest key packs to get there, day by day.",
+      tags: ["Shop wishlist", "Chest strategy", "Pack planner"],
+    },
+    {
       href: "mysticdivination.html", label: "Mystic Divination", icon: "cards",
       blurb: "How many Wish Rewards your Fortune Tokens win, the best way to play the cards, and whether a token pack is worth it.",
       tags: ["Card odds", "Best strategy", "Pack value"],
@@ -78,6 +83,7 @@
     stall: '<path d="M4 10h16"/><path d="M5 10l1.5-5h11L19 10"/><path d="M4 10c0 1.4 1.1 2.2 2.7 2.2S9.3 11.4 9.3 10c0 1.4 1.1 2.2 2.7 2.2s2.7-.8 2.7-2.2c0 1.4 1.1 2.2 2.6 2.2S20 11.4 20 10"/><path d="M6 12.2V20h12v-7.8"/><path d="M10 20v-4.5h4V20"/>',
     cards: '<rect x="3.5" y="6" width="10" height="14" rx="1.8" transform="rotate(-10 8.5 13)"/><rect x="10.5" y="4" width="10" height="14" rx="1.8" transform="rotate(8 15.5 11)"/><path d="M15.6 8.6l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
     paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="10.5" cy="5.8" r="1.8"/><circle cx="14.5" cy="5.8" r="1.8"/><circle cx="18" cy="9" r="1.8"/><path d="M12.5 11c-2.6 0-5 3.2-5 5.6 0 1.6 1.2 2.4 2.6 2.4 1 0 1.6-.5 2.4-.5s1.4.5 2.4.5c1.4 0 2.6-.8 2.6-2.4 0-2.4-2.4-5.6-5-5.6z"/>',
+    chest: '<path d="M4 10a4 4 0 014-4h8a4 4 0 014 4v9a1 1 0 01-1 1H5a1 1 0 01-1-1z"/><path d="M4 11h16"/><rect x="10.5" y="9.5" width="3" height="4" rx=".8"/><path d="M8 6v14M16 6v14"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',

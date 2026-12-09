@@ -1,5 +1,5 @@
 // Event tiers for the home page: each recurring event ranked by what $100 spent on it gets you.
-// Needs the simulators' logic files (adventurestall.js, alchemy.js, findersfortune.js,
+// Needs the simulators' logic files (adventurestall.js, alchemy.js, buccaneer.js, findersfortune.js,
 // mysticdivination.js, voyage.js) loaded first.
 //
 // One rule for every event: a fresh player with the simulator's default settings spends up to $100
@@ -117,8 +117,7 @@
       return gain(now.cleared) + gain(next.cleared);
     };
     const packVal = Object.fromEntries(FF.PACKS.map((p) => [p.key, itemsWorth(FF.packItems([{ key: p.key, n: 1 }]), FF.valueItems, V)]));
-    const passes = FF.PACKS.filter((p) => p.pass);
-    const ok = (add) => passes.every((x, i) => !add[x.key] || passes.slice(0, i).every((y) => add[y.key]));
+    const ok = (add) => FF.inOrder(add); // paths and power packs unlock in order
     const r = bestMix(FF.PACKS.map((p) => ({ key: p.key, price: p.priceUSD, limit: p.limit })), ok, (add) => {
       const cans = Object.entries(add).reduce((a, [k, n]) => a + n * FF.PACKS.find((p) => p.key === k).cans, 0);
       return canWorth(cans) + Object.entries(add).reduce((a, [k, n]) => a + n * packVal[k], 0);
@@ -175,6 +174,64 @@
     return r && { ...r, names: cfg.packs };
   }
 
+  // ---------- Buccaneer Bounty: keys → chests (best way to open, typical luck) → Pearls, chest drops, milestones ----------
+  // Corsair Key Packs only give keys, so a mix's value is what its keys turn into. Value only grows
+  // with keys, so the best mix is the most keys the budget buys (a knapsack over price), with and
+  // without the Harbor Tome.
+  function buccaneer(csv, shopCsv) {
+    const BB = window.BB, AS = window.AS, V = csv ? AS.parseValues(csv) : AS.VALUES_SNAPSHOT;
+    if (shopCsv) BB.applyShopCsv(shopCsv);
+    const widget = Object.keys(V).find((k) => /custom hero widget/i.test(k));
+    const priced = (m) => { const out = new Map(); for (const [k, v] of m) { const n = !V[k] && /custom hero widget/i.test(k) && widget ? widget : k; out.set(n, (out.get(n) || 0) + v); } return out; };
+    const worthOf = (m) => itemsWorth(priced(m), AS.valueItems, V);
+    const rate = top3(BB.DEFAULT_SHOP.filter((s) => !s.filler).map((s) => { const v = V[s.item] || (/custom hero widget/i.test(s.item) && widget ? V[widget] : null); return v ? (v.unit * s.qty) / s.price : 0; }));
+    const value = (packKeys, tome) => {
+      const c = BB.ctx({ tome, banked: 0, bankedPearls: 0, luck: "typical" });
+      const free = BB.freeKeys(c);
+      return Math.max(...BB.RULES.map((r) => {
+        const o = BB.outcome(c, free.total + packKeys, r);
+        const items = sumMaps(BB.chestItems(c, o.eff, r), BB.msItems(c, o.points), BB.thcItems(free.thcChests + o.msThc), new Map(tome ? BB.TOME.items : []));
+        return o.pearls * rate + worthOf(items);
+      }));
+    };
+    const base = value(0, false);
+    // Most keys for each spend in cents: bounded knapsack, one pack at a time.
+    const B = Math.round(budget * 100);
+    const most = (cap) => {
+      let dp = new Float64Array(cap + 1).fill(-1); dp[0] = 0;
+      const pick = [];
+      BB.PACKS.forEach((p) => {
+        const c = Math.round(p.priceUSD * 100), nd = new Float64Array(cap + 1).fill(-1), ch = new Uint8Array(cap + 1);
+        for (let x = 0; x <= cap; x++) {
+          for (let n = 0; n <= p.limit && n * c <= x; n++) {
+            const prev = dp[x - n * c];
+            if (prev < 0) continue;
+            const k = prev + n * p.keys;
+            if (k > nd[x]) { nd[x] = k; ch[x] = n; }
+          }
+        }
+        dp = nd; pick.push(ch);
+      });
+      let bx = 0;
+      for (let x = 0; x <= cap; x++) if (dp[x] > dp[bx]) bx = x;
+      const add = {};
+      for (let i = BB.PACKS.length - 1, x = bx; i >= 0; i--) { const n = pick[i][x]; if (n) add[BB.PACKS[i].key] = n; x -= n * Math.round(BB.PACKS[i].priceUSD * 100); }
+      return { keys: dp[bx], price: bx / 100, add };
+    };
+    let best = null;
+    [false, true].forEach((tome) => {
+      const cap = B - (tome ? Math.round(BB.TOME.priceUSD * 100) : 0);
+      if (cap < 0) return;
+      const m = most(cap);
+      const price = m.price + (tome ? BB.TOME.priceUSD : 0);
+      if (!price) return;
+      const v = value(m.keys, tome) - base;
+      if (!best || v > best.value + 1e-9) best = { add: tome ? { ...m.add, tome: 1 } : m.add, price, value: v };
+    });
+    if (!best) return null;
+    return { ...best, capped: false, stopped: false, names: [{ key: "tome", name: "Harbor Tome" }, ...BB.PACKS.map((p) => ({ key: p.key, name: "Key Pack " + p.tier }))] };
+  }
+
   const shortName = (n) => n.replace(/ (Fortune Token|Adventure Coin|Sails Aloft) Pack$/, "").replace(/ Pack$/, "");
   const mixText = (r) => r.names.filter((p) => r.add[p.key]).map((p) => `${r.add[p.key] > 1 ? r.add[p.key] + "× " : ""}${shortName(p.name || p.key)}`).join(" + ");
 
@@ -185,6 +242,7 @@
       { label: "Finder's Fortune", href: "findersfortune.html", run: () => finders(csv) },
       { label: "Mystic Divination", href: "mysticdivination.html", run: () => mystic(csv) },
       { label: "Adventure Stall", href: "adventurestall.html", run: () => adventure(csv) },
+      { label: "Buccaneer Bounty", href: "buccaneer.html", run: () => buccaneer(csv, shopCsv) },
       { label: "Alchemy Junction", href: "alchemy.html", run: () => alchemy(csv, shopCsv) },
       { label: "Voyage of Light", href: "voyage.html?event=light", run: () => voyage(csv, "light") },
       { label: "Windward Voyage", href: "voyage.html?event=windward", run: () => voyage(csv, "windward") },

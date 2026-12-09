@@ -217,6 +217,19 @@
   }
 
   // Every way to buy from what's left of each pack (limits are small).
+  // Packs are bought in order: the paid paths (Treasure Guide → Trove Map) and the power packs
+  // (2 → 3 → 4 → 5) each unlock one after another, so a pack only counts once every pack before it
+  // in its line is bought up to its limit. `counts` is how many of each you'd have in total.
+  const chains = () => [PACKS.filter((p) => p.pass), PACKS.filter((p) => !p.pass)];
+  function inOrder(counts) {
+    return chains().every((line) => line.every((p, i) => !(counts[p.key] > 0) || line.slice(0, i).every((q) => (counts[q.key] || 0) >= q.limit)));
+  }
+  // Drop anything bought out of order (keeps what's valid from the start of each line).
+  function ordered(counts) {
+    const out = { ...counts };
+    chains().forEach((line) => { let ok = true; line.forEach((p) => { if (!ok) out[p.key] = 0; ok = ok && (out[p.key] || 0) >= p.limit; }); });
+    return out;
+  }
   function combos(remaining) {
     let out = [{ add: [], price: 0, cans: 0 }];
     PACKS.forEach((p) => {
@@ -319,7 +332,7 @@
   window.FF = {
     LAST_CHEAP, canPlan,
     BONES_PER_CAN, START_BONES, DAILY_BONES, GUIDE_FREE_BONES, POPUP_BONES, ITEMS, CHAPTERS, COSTS, PACKS,
-    FRESH_BONES, progress, budget, play, canLadder, canSchedule, rewardItems, packItems, combos,
+    FRESH_BONES, progress, budget, play, canLadder, canSchedule, rewardItems, packItems, combos, inOrder, ordered,
     VALUES_URL, VALUES_PAGE, VALUES_SNAPSHOT, parseValues, valueItems, POPUPS_URL, applyPacks,
   };
 })();

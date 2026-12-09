@@ -81,7 +81,7 @@
 
   // Shops differ by server age. Presets players can load in the page's "Edit shop" popup.
   const SHOP_PRESETS = [
-    { key: "default", name: "Default", shop: DEFAULT_SHOP },
+    { key: "default", name: "Default (Server 1584)", shop: DEFAULT_SHOP },
     { key: "tan", name: "Server 1428-1558 (I'm Tan)", shop: [
       { id: "d-shard", item: "Mythic General Hero Shard", qty: 12, coins: 50, daily: 2 },
       { id: "d-forge", item: "Forgehammer", qty: 75, coins: 100, daily: 2 },
