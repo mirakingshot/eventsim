@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-event="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -102,35 +102,6 @@
   label.field small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; grid-column: 1; grid-row: 2; margin-top: -8px; }
   label.field > input, label.field > select { grid-column: 2; grid-row: 1 / span 2; }
   #waysTbl td:nth-child(3) { white-space: nowrap; }
-  /* item icons (icons.js) */
-  .item-ic { width: 22px; height: 22px; object-fit: contain; vertical-align: middle; margin: -3px 8px -3px 0; }
-  .ci-name { display: flex; align-items: center; gap: 8px; }
-  .ci-name .item-ic { width: 26px; height: 26px; margin: 0; flex: none; }
-  /* chest contents editor */
-  .chest-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin: 10px 0; font-size: 13.5px; font-weight: 500; }
-  .chest-row small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
-  .chest-row button { padding: 7px 18px; }
-  dialog.chest-dlg { border: 0; border-radius: 18px; padding: 0; width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); background: var(--panel); color: var(--ink); box-shadow: 0 24px 60px rgba(40, 30, 10, .25); }
-  dialog.chest-dlg::backdrop { background: rgba(30, 28, 24, .35); }
-  .dlg-inner { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
-  .dlg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-  .dlg-head h2 { margin: 0 0 4px; }
-  .dlg-head p { margin: 0; color: var(--muted); font-size: 12.5px; }
-  .dlg-x { background: transparent; color: var(--muted); box-shadow: none; padding: 4px 10px; font-size: 20px; line-height: 1; }
-  .dlg-x:hover { color: var(--ink); }
-  .dlg-x:focus:not(:focus-visible) { outline: none; }
-  .dlg-preset { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; font-size: 13px; font-weight: 500; }
-  .chest-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  @media (max-width: 620px) { .chest-grid { grid-template-columns: minmax(0, 1fr); } }
-  .chest-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--white); }
-  .chest-card h3 { margin: 0 0 8px; color: var(--ink); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-  .chest-card h3 img { width: 28px; height: 28px; object-fit: contain; flex: none; }
-  .chest-item { display: grid; grid-template-columns: 1fr 92px; gap: 8px; align-items: center; margin: 6px 0; font-size: 12.5px; }
-  .chest-item input { padding: 6px 10px; text-align: right; }
-  .chest-item input.changed { border-color: var(--accent); background: var(--accent-soft); }
-  .chest-item small { display: block; color: var(--muted); font-size: 11px; }
-  .dlg-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-  .dlg-foot .right { display: flex; gap: 10px; }
   input, select {
     font: inherit; font-size: 13.5px; color: var(--ink); background: var(--input);
     border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; width: 100%; min-width: 0;
@@ -247,46 +218,145 @@
   .credits a { color: var(--accent); font-weight: 600; text-decoration: none; }
   .credits a:hover { text-decoration: underline; text-underline-offset: 2px; }
 
-  /* own-merge sliders */
-  .prio { background: var(--pill); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 6px 0 4px; }
-  .prio-head { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
-  .prio-head button { padding: 4px 12px; font-size: 11.5px; }
-  .prio-row { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 8px 0 2px; font-size: 13px; font-weight: 500; }
-  .prio-row input[type="range"] { grid-column: 1 / -1; padding: 0; border: 0; background: transparent; accent-color: var(--purple); height: 22px; }
-  .prio-pct { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .prio-out { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
-  .prio-sug { margin-bottom: 10px; line-height: 1.6; }
-  .prio-sug b { font-size: 15px; color: var(--rose); }
-  .prio-sug button { padding: 3px 12px; font-size: 11.5px; margin-left: 4px; }
-  .mix-legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-  .mix-legend i { display: inline-block; width: 14px; height: 6px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
-  .mix-row { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; font-size: 12.5px; margin: 8px 0; }
-  .mix-bar { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 3px; }
-  .mix-bar i { display: block; height: 6px; border-radius: 3px; min-width: 3px; }
-  i.want { background: transparent; box-shadow: inset 0 0 0 1px var(--muted); opacity: .55; }
-  i.got { background: var(--purple); }
-  .mix-pct { font-variant-numeric: tabular-nums; color: var(--muted); }
-  .mix-pct b { color: var(--ink); font-weight: 600; }
+  /* ---------- shared shop-planner styles ---------- */
+  :root[data-event="bounty"] { --ev: var(--green); --ev-soft: var(--green-soft); --ev-ink: var(--green-ink); }
+  .contours g { stroke: #cfe6c0; }
+  .fixed-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; padding: 10px 14px; border-radius: 12px; background: var(--pill); border: 1px solid var(--line); font-size: 13.5px; font-weight: 500; }
+  .fixed-row small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+  .fixed-row b { font-variant-numeric: tabular-nums; }
 
-  /* team rows */
-  .team-tiles { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-  .team-tile {
+  /* pop-up path tiles: each one toggles on its own */
+  .path-tiles { display: flex; flex-direction: column; gap: 8px; }
+  .path-tile {
     display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px;
     width: 100%; padding: 9px 12px 9px 9px; text-align: left; box-shadow: none;
-    border-radius: 12px; background: var(--pill); color: var(--ink); border: 1px solid var(--line);
-    font-weight: 500; transition: background .15s, color .15s, transform .1s;
+    border-radius: 12px; background: var(--pill); color: var(--ink); border: 1px solid var(--line); font-weight: 500;
   }
-  .team-tile:hover { border-color: var(--accent); }
-  .team-tile:active { transform: scale(.99); }
-  .team-tile .tt-n { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--p-blue); color: var(--p-blue-ink); font-size: 15px; font-weight: 600; }
-  .team-tile .tt-text { display: flex; flex-direction: column; min-width: 0; }
-  .team-tile .tt-label { font-size: 13.5px; font-weight: 600; }
-  .team-tile .tt-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; }
-  .team-tile .tt-cost { font-size: 12px; font-weight: 500; white-space: nowrap; padding: 3px 10px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
-  .team-tile.on { background: var(--grad); color: #fff; border-color: transparent; box-shadow: var(--shadow-blue); }
-  .team-tile.on .tt-n { background: rgba(255, 255, 255, .2); color: inherit; }
-  .team-tile.on .tt-sub { color: inherit; opacity: .75; }
-  .team-tile.on .tt-cost { background: rgba(255, 255, 255, .16); border-color: transparent; color: inherit; }
+  .path-tile:hover { border-color: var(--accent); }
+  .path-tile.locked { cursor: default; opacity: 1; }
+  .path-tile.locked:hover { border-color: transparent; }
+  .path-tile .pt-n { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--stone); color: var(--stone-ink); font-size: 14px; font-weight: 600; }
+  .path-tile .pt-text { display: flex; flex-direction: column; min-width: 0; }
+  .path-tile .pt-label { font-size: 13.5px; font-weight: 600; }
+  .path-tile .pt-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+  .path-tile .pt-cost { font-size: 12px; font-weight: 500; white-space: nowrap; padding: 3px 10px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
+  .path-tile.on { background: var(--grad); color: #fff; border-color: transparent; box-shadow: var(--shadow-blue); }
+  .path-tile.on .pt-n { background: rgba(255, 255, 255, .22); color: inherit; }
+  .path-tile.on .pt-sub { color: inherit; opacity: .8; }
+  .path-tile.on .pt-cost { background: rgba(255, 255, 255, .18); border-color: transparent; color: inherit; }
+
+  /* jar dots in the levels table */
+  .jars { display: inline-flex; gap: 3px; vertical-align: middle; }
+  .jars i { width: 8px; height: 12px; border-radius: 3px 3px 4px 4px; background: var(--c, var(--stone-ink)); opacity: .85; }
+  .jars i:nth-child(6n+1) { --c: #74bd4f; } .jars i:nth-child(6n+2) { --c: #f2a93b; } .jars i:nth-child(6n+3) { --c: #f06a6a; }
+  .jars i:nth-child(6n+4) { --c: #b07ad8; } .jars i:nth-child(6n+5) { --c: #5b9bf0; } .jars i:nth-child(6n+6) { --c: #e0602f; }
+  .jars.same i { --c: #74bd4f !important; }
+  tr.goal .jars i { opacity: 1; }
+  .chance { display: inline-block; min-width: 48px; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; background: var(--stone); color: var(--stone-ink); text-align: center; }
+  .chance.hi { background: var(--green-soft); color: var(--green-ink); }
+  .chance.mid { background: var(--amber-soft); color: var(--amber-ink); }
+  .chance.lo { background: var(--coral-soft); color: var(--coral-ink); }
+  tr.goal .chance { background: rgba(255, 255, 255, .16); color: #fff; }
+  .more { margin-top: 10px; }
+  .luck-seg { display: flex; gap: 2px; padding: 3px; border-radius: 12px; border: 1px solid var(--line); background: var(--white); margin: 4px 0 6px; }
+  .luck-seg button { flex: 1; background: transparent; color: var(--muted); box-shadow: none; padding: 7px 4px; font-size: 12.5px; border-radius: 9px; }
+  .luck-seg button:hover { color: var(--ink); background: var(--pill); }
+  .luck-seg button[aria-pressed="true"] { background: var(--charcoal); color: #fff; font-weight: 600; }
+  #spentSeg { max-width: 360px; margin: 2px 0 10px; }
+  #packs[hidden], #packsNote[hidden] { display: none; }
+  tr.chosen-shop td { background: var(--accent-soft); }
+  tr.chosen-shop td:first-child { font-weight: 600; border-radius: 10px 0 0 10px; }
+  tr.chosen-shop td:last-child { border-radius: 0 10px 10px 0; }
+  /* shop wishlist tiles */
+  /* Best value rankings: pill that opens a small ranked list on hover (or tap/focus) */
+  .rank-wrap { position: relative; }
+  button.rank-pill {
+    font-size: 11.5px; font-weight: 500; padding: 6px 14px; border-radius: 999px; white-space: nowrap;
+    background: var(--amber-soft); color: var(--amber-ink); border: 0; box-shadow: none; cursor: default;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .rank-i { width: 13px; height: 13px; flex: none; }
+  .rank-pop {
+    position: absolute; right: 0; top: 100%; z-index: 30; padding-top: 8px; width: 320px; max-width: calc(100vw - 32px);
+    visibility: hidden; opacity: 0; transform: translateY(-4px); transition: opacity .15s, transform .15s, visibility .15s;
+  }
+  .rank-wrap:hover .rank-pop, .rank-wrap:focus-within .rank-pop { visibility: visible; opacity: 1; transform: none; }
+  .rank-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-blue); padding: 12px 14px; }
+  .rank-title { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .rank-list { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; counter-reset: rank; }
+  .rank-list li { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12.5px; border-top: 1px solid var(--panel-line); counter-increment: rank; }
+  .rank-list li:first-child { border-top: 0; }
+  .rank-list li::before { content: counter(rank); width: 18px; flex: none; color: var(--muted); font-size: 11px; text-align: right; }
+  .rank-list li.unpriced::before { content: "–"; }
+  .rank-list .item-ic { width: 20px; height: 20px; margin: 0; flex: none; }
+  .rank-list .rk-name { flex: 1; min-width: 0; }
+  .rank-list .rk-val { font-weight: 600; white-space: nowrap; }
+  .rank-list li.unpriced { color: var(--muted); }
+  .rank-list li.unpriced .rk-val { font-weight: 400; }
+  .rank-more { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--amber-ink); text-decoration: none; }
+  .rank-more:hover { text-decoration: underline; }
+  .cart-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ctile {
+    --c: var(--stone-ink); --c-soft: var(--stone);
+    aspect-ratio: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+    padding: 8px 7px 7px; border-radius: 14px; background: var(--pill); border: 1px solid var(--line);
+  }
+  .ctile.c-amber { --c: var(--amber-ink); --c-soft: var(--amber-soft); }
+  .ctile.c-green { --c: var(--green-ink); --c-soft: var(--green-soft); }
+  .ctile.c-coral { --c: var(--coral-ink); --c-soft: var(--coral-soft); }
+  .ct-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .ct-max { font: inherit; font-size: 10.5px; font-weight: 600; white-space: nowrap; padding: 2px 8px; border-radius: 999px; background: var(--panel); color: var(--c); border: 1px solid var(--line); box-shadow: none; }
+  .ct-max:hover { border-color: var(--c); }
+  .ct-max[aria-pressed="true"] { background: var(--c); color: #fff; border-color: transparent; }
+  @media (min-width: 1101px) { .grid { grid-template-columns: 410px minmax(0, 1fr); } }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+  .ct-qty { flex: none; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--c-soft); color: var(--c); }
+  .cart-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  button.qty-btn { font-size: 12px; padding: 5px 12px; }
+  .link-btn { font: inherit; font-size: 12.5px; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; box-shadow: none; }
+  .qty-dlg { width: min(520px, 92vw); max-height: 86vh; padding: 0; border: 0; border-radius: 18px; background: var(--panel, #fff); color: var(--ink); box-shadow: 0 24px 60px rgba(40, 30, 10, .3); }
+  .qty-dlg[open] { display: flex; flex-direction: column; }
+  .qty-dlg::backdrop { background: rgba(30, 25, 15, .45); }
+  .qty-dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px 0; }
+  .qty-dlg-head h2 { margin: 0; font-size: 18px; }
+  .qty-dlg > .note { margin: 6px 20px 10px; }
+  .qty-x { font-size: 22px; line-height: 1; width: 32px; height: 32px; padding: 0; border-radius: 50%; background: transparent; color: var(--muted); border: 0; box-shadow: none; }
+  .qty-x:hover { background: var(--stone); color: var(--ink); }
+  .qty-rows { overflow-y: auto; padding: 0 20px; display: grid; gap: 4px; }
+  .qty-row, .qty-cols { display: grid; grid-template-columns: 26px minmax(0, 1fr) 76px 64px 76px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .qty-cols { margin: 0 20px; padding: 0 0 4px; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .qty-cols span:nth-child(n+3) { text-align: right; }
+  .qty-lim { display: flex; align-items: center; gap: 3px; }
+  .qty-lim small { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px 0; }
+  .preset-bar button { font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--stone); color: var(--ink); box-shadow: none; cursor: pointer; }
+  .preset-bar button:hover { border-color: var(--ink); }
+  .preset-bar button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .cart-tools { display: flex; align-items: center; gap: 8px; }
+  .cart-tools .note { margin: 0; font-size: 11.5px; }
+  .qty-ic { width: 26px; height: 26px; display: grid; place-items: center; }
+  .qty-name { font-size: 13px; font-weight: 600; display: flex; flex-direction: column; }
+  .qty-name small { font-size: 11px; font-weight: 400; color: var(--muted); }
+  .qty-row input { width: 100%; font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); text-align: right; }
+  .qty-dlg-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 20px 18px; }
+  .ct-qty.edited::after { content: " ✎"; }
+  .ct-name { font-size: 11.5px; font-weight: 600; line-height: 1.25; margin-top: 3px; }
+  .ct-cost { font-size: 10.5px; color: var(--muted); margin-top: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ctile .stepper { justify-content: space-between; gap: 2px; }
+  .ctile .stepper button { width: 24px; height: 24px; font-size: 14px; border-radius: 7px; }
+  .ctile .stepper span { width: auto; flex: 1; font-size: 13px; }
+  .ctile.picked { background: var(--c-soft); border-color: var(--c); }
+  .ctile.picked .ct-qty { background: var(--c); color: #fff; }
+  @media (max-width: 420px) { .cart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .cart-total { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 4px; padding: 0 4px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cart-total span:last-child { color: var(--green-ink); }
+  #msGoal, #shopItem { margin-top: 2px; }
+  /* item icons (icons.js) */
+  .item-ic { width: 22px; height: 22px; object-fit: contain; vertical-align: middle; margin: -3px 8px -3px 0; }
+  .ci-name { display: flex; align-items: center; gap: 8px; }
+  .ci-name .item-ic { width: 26px; height: 26px; margin: 0; flex: none; }
+  .ct-name { display: flex; align-items: center; gap: 6px; }
+  .ct-ic { width: 26px; height: 26px; object-fit: contain; flex: none; }
 </style>
 <style>
   /* left-column panels become an equal-width top row; results go full width below */
@@ -300,14 +370,350 @@
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: stretch; margin-top: 22px; }
   .pair > .panel { margin-top: 0; }
   .pair .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .run-pair .kpis .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
   @media (max-width: 1250px) { .pair .kpis { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 900px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+  /* shop tiles size to content (rectangles) instead of forced squares */
+  .ctile { aspect-ratio: auto; min-height: 112px; }
+  .ct-cost { margin-top: auto; padding-top: 6px; }
   @media (max-width: 900px) { .grid > div:first-child { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<style>
+  .cart-total span:last-child { color: var(--coral-ink); }
+  .assumed { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--amber-soft); color: var(--amber-ink); margin-left: 6px; vertical-align: 1px; }
+  .odds-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  @media (max-width: 900px) { .odds-grid { grid-template-columns: minmax(0, 1fr); } }
+  /* Your run + Wish milestones side by side on wide screens */
+  .run-pair { display: grid; gap: 22px; }
+  .run-pair > .panel { margin-top: 0; }
+  .run-pair + .panel { margin-top: 22px; }
+  @media (min-width: 1250px) { .run-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } .run-pair .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ct-daily { font-size: 10px; color: var(--muted); font-weight: 500; }
+</style>
+<style>
+  /* ---------- Adventure Stall ---------- */
+  .cart-total span:last-child { color: var(--green-ink); }
+  .run-pair { display: grid; gap: 22px; margin-bottom: 22px; }
+  .run-pair > .panel { margin-top: 0; }
+  @media (min-width: 1250px) { .run-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } .run-pair .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .grid > div:last-child > .panel { margin-top: 22px; }
+  .grid > div:last-child > .run-pair + .panel { margin-top: 0; }
+  .ct-daily { font-size: 10px; color: var(--muted); font-weight: 500; }
+  .pack .pass { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--green-soft); color: var(--green-ink); margin-left: 6px; vertical-align: 1px; }
+  #banked { width: 156px; }
+  .kpi-ic { width: 26px; height: 26px; object-fit: contain; vertical-align: -3px; margin-right: 8px; }
+  .coin-ic { width: 16px; height: 16px; object-fit: contain; vertical-align: -3px; margin: 0 3px 0 0; }
+  .ct-cost .coin-ic { width: 13px; height: 13px; vertical-align: -2px; }
+</style>
+<style>
+  /* ---------- Buccaneer Bounty ---------- */
+  :root[data-event="bounty"] { --ev: var(--coral); --ev-soft: var(--coral-soft); --ev-ink: var(--coral-ink); }
+  .contours g { stroke: #f4cdc8; }
+  .cart-total span:last-child { color: var(--coral-ink); }
+  .rule-seg button { font-size: 12px; }
+  .rule-sub { margin: 0 0 6px; }
+  #banked, #bankedPearls { width: 156px; }
+  .pk-note { font-size: 10.5px; color: var(--muted); font-weight: 500; }
+  .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 10px 0 4px; }
+  .day { border-radius: 10px; background: var(--panel); border: 1px solid var(--line); padding: 7px 6px; text-align: center; min-width: 0; }
+  .day b { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .day .tiers { display: block; font-size: 12.5px; font-weight: 600; margin: 2px 0; white-space: nowrap; }
+  .day small { display: block; font-size: 10.5px; color: var(--muted); }
+  .day.none .tiers { color: var(--muted); font-weight: 500; }
+  @media (max-width: 640px) { .days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .skin { display: block; font-size: 10px; color: var(--muted); font-weight: 500; }
+  .key-ic { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; }
+  .info-btn { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; margin-left: 6px; border-radius: 50%; background: var(--ev-soft); color: var(--ev-ink); box-shadow: none; font: italic 700 13px Georgia, serif; vertical-align: 3px; }
+  .info-btn:hover { background: var(--ev); color: #fff; }
+  .how-dlg { max-width: 460px; }
+  .how-chart { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 4px; padding: 0 20px; overflow-y: auto; }
+  .how-dlg > .note:last-child { margin-bottom: 20px; }
+  .hc-row { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); }
+  .hc-row.on { border-color: var(--ev); background: var(--ev-soft); }
+  .hc-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; }
+  .hc-head span { font-weight: 700; white-space: nowrap; }
+  .hc-bar { height: 10px; border-radius: 5px; background: var(--stone); margin: 6px 0 4px; overflow: hidden; }
+  .hc-bar i { display: block; height: 100%; border-radius: 5px; background: var(--muted); }
+  .hc-row.on .hc-bar i { background: var(--ev); }
+  .hc-row small { font-size: 11.5px; color: var(--muted); }
+  .how-steps { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.5; }
+  .how-steps li { margin: 0 0 8px; padding-left: 4px; }
+  .how-steps li::marker { color: var(--ev-ink); font-weight: 700; }
+  .rule-tbl td:first-child small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
+</style>
+<style>
+  /* ---------- Goal-first redesign ---------- */
+  .sub-head { padding-bottom: 14px; }
+  .tier-chip { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 3px 12px 3px 3px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); font-size: 12px; font-weight: 500; color: var(--muted); }
+  .tier-chip b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12.5px; font-weight: 700; background: #b9b8b4; }
+  .tier-chip[data-t="S"] b { background: #f06a6a; } .tier-chip[data-t="A"] b { background: #f2a93b; } .tier-chip[data-t="B"] b { background: #e9c94a; }
+  .tier-chip[data-t="C"] b { background: #74bd4f; } .tier-chip[data-t="D"] b { background: #5aa6c8; }
+  .tier-chip:hover { border-color: var(--ink); color: var(--ink); }
+  details.how { flex-basis: 100%; font-size: 12.5px; color: var(--muted); }
+  details.how summary { cursor: pointer; font-weight: 500; color: var(--accent); width: fit-content; }
+  details.how p { margin: 6px 0 0; max-width: 80ch; }
+
+  .layout { display: grid; gap: 18px; max-width: 1200px; grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-areas: "goal plan" "have plan" "details plan"; align-items: start; }
+  .layout > .panel { margin-top: 0; }
+  .goal-hero { grid-area: goal; }
+  .plan-col { grid-area: plan; position: sticky; top: 18px; }
+  .have { grid-area: have; }
+  .details-group { grid-area: details; display: flex; flex-direction: column; gap: 14px; }
+  .details-group > .panel { margin-top: 0; }
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "goal" "plan" "have" "details"; }
+    .plan-col { position: static; }
+  }
+
+  /* goal hero */
+  .goal-hero { border: 1.5px solid var(--ev); padding: 22px; }
+  .hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .hero-head h2 { font-size: 22px; font-weight: 600; margin: 0 0 4px; letter-spacing: -.02em; line-height: 1.2; }
+  .hero-head .note { margin: 0 0 16px; }
+  .goal-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--board); margin-bottom: 12px; }
+  .goal-tabs button { flex: 1; background: transparent; color: var(--muted); box-shadow: none; padding: 10px; font-size: 14px; font-weight: 600; border-radius: 10px; }
+  .goal-tabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 2px 8px rgba(60, 50, 30, .10); }
+  .goal-tabs b { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--ev); color: #fff; font-size: 11.5px; }
+  .goal-tabs b:empty { display: none; }
+  .pane-hint { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+  .show-all { width: 100%; margin-top: 8px; font-size: 12.5px; }
+  .cart-grid .ctile.extra { display: none; }
+  .cart-grid.all .ctile.extra { display: flex; }
+  details.more-opts { margin-top: 12px; font-size: 13px; }
+  details.more-opts summary { cursor: pointer; color: var(--accent); font-weight: 500; width: fit-content; margin-bottom: 8px; }
+  .ms-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .ms-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--pill); color: var(--ink); border: 1px solid var(--line); box-shadow: none; font-weight: 500; }
+  .ms-chip .mc-top { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+  .ms-chip .mc-top .item-ic { margin: 0; width: 22px; height: 22px; }
+  .ms-chip small { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+  .ms-chip .mc-cost { font-size: 11.5px; font-weight: 600; color: var(--ev-ink); }
+  .ms-chip.reached { opacity: .55; }
+  .ms-chip.reached .mc-cost { color: var(--muted); }
+  .ms-chip:hover { border-color: var(--ev); }
+  .ms-chip[aria-pressed="true"] { background: var(--charcoal); color: #fff; border-color: transparent; }
+  .ms-chip[aria-pressed="true"] small, .ms-chip[aria-pressed="true"] .mc-cost { color: rgba(255, 255, 255, .8); }
+  .goal-foot { justify-content: space-between; margin-top: 16px; }
+  .next-btn { display: none; }
+
+  /* plan */
+  .answer { box-shadow: 0 10px 30px rgba(60, 50, 30, .10); }
+  .answer .goal-box { margin-top: 0; background: var(--ev-soft); border-color: transparent; }
+  .answer .goal-empty { background: transparent; margin: -6px -8px; padding: 6px 8px; }
+  .luck-wrap { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .luck-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .luck-wrap .luck-seg { margin: 0; flex: 1; }
+  .luck-wrap .luck-seg button { padding: 6px 2px; }
+  #luckNote { margin: 6px 0 0; }
+  .kpis.mini { margin-top: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+  .kpis.mini .kpi { padding: 10px 12px; background: var(--pill) !important; border: 1px solid var(--line); }
+  .kpis.mini .kpi .label { color: var(--muted) !important; font-weight: 500; }
+  .kpis.mini .kpi .value { font-size: 18px; margin: 4px 0; }
+  .kpis.mini .kpi .sub { border-top: 0; padding-top: 0; }
+  @media (min-width: 700px) and (max-width: 1100px) { .kpis.mini { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+
+  /* have */
+  .have-grid { display: grid; gap: 4px 22px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .have-grid h3.first { margin-top: 0; }
+  @media (max-width: 760px) { .have-grid { grid-template-columns: minmax(0, 1fr); } .have-grid h3.first { margin-top: 18px; } }
+
+  /* folded details */
+  details.fold { padding: 0; }
+  details.fold > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 16px 20px; cursor: pointer; border-radius: 18px; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::after { content: ""; width: 9px; height: 9px; flex: none; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 0; transition: transform .15s; }
+  details.fold[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  details.fold > summary:hover { background: var(--pill); }
+  .fold-title { font-size: 16px; font-weight: 500; margin-right: auto; }
+  details.fold .pill-tag { white-space: normal; text-align: right; }
+  .fold-body { padding: 0 20px 20px; }
+  .details-kicker { margin: 8px 0 -4px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+
+  /* mobile plan bar */
+  .planbar { display: none; }
+  @media (max-width: 900px) {
+    .planbar:not([hidden]) {
+      position: fixed; left: 12px; right: 80px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 39;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 8px 8px 8px 16px;
+      border-radius: 16px; background: var(--panel); color: var(--ink); border: 1.5px solid var(--ev); box-shadow: 0 10px 28px rgba(40, 30, 10, .2); text-align: left;
+    }
+    .pb-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+    .pb-text small { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .pb-text b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pb-go { flex: none; padding: 8px 12px; border-radius: 10px; background: var(--ev); color: #fff; font-size: 12.5px; font-weight: 600; }
+    .board { padding-bottom: 96px; }
+    .goal-hero { padding: 18px 16px; }
+    .hero-head h2 { font-size: 19px; }
+    .hero-head { flex-direction: column; }
+    .hero-head .rank-wrap { display: none; }
+    details.fold > summary { padding: 14px 16px; }
+    .fold-body { padding: 0 16px 16px; }
+    .fold-title { font-size: 15px; }
+  }
+
+  /* budget-led shop goal */
+  .sub-step { display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .sub-step span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ev-soft); color: var(--ev-ink); font-size: 12px; font-weight: 700; }
+  #paneShop .sub-step:first-child { margin-top: 4px; }
+  button.ptile { display: flex; flex-direction: column; align-items: stretch; gap: 3px; text-align: left; font-weight: 500; color: var(--ink); box-shadow: none; cursor: pointer; min-height: 0; padding: 9px 10px 9px; }
+  button.ptile:hover { border-color: var(--c); }
+  .ptile .pt-check { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--panel); display: grid; place-items: center; font-size: 12px; color: #fff; flex: none; }
+  .ptile.picked .pt-check { background: var(--c); border-color: var(--c); }
+  .ptile .pt-get { font-size: 11.5px; font-weight: 600; color: var(--c); }
+  .ptile .pt-get.none { color: var(--muted); font-weight: 400; }
+  .ptile .pt-rank { font-size: 10.5px; color: var(--muted); font-weight: 500; }
+  .budget-list { display: flex; flex-direction: column; gap: 6px; }
+  .brow { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--pill); color: var(--ink); border: 1px solid var(--line); box-shadow: none; font-weight: 500; }
+  .brow:hover { border-color: var(--ev); }
+  .brow .b-amt { font-size: 17px; font-weight: 700; line-height: 1.1; }
+  .brow .b-amt small { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+  .brow .b-get { font-size: 12.5px; line-height: 1.35; min-width: 0; }
+  .brow .b-get small { display: block; color: var(--muted); font-size: 11px; }
+  .brow .b-val { text-align: right; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .brow .b-val small { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+  .brow .b-bar { display: block; height: 4px; border-radius: 2px; background: var(--ev); margin-top: 4px; margin-left: auto; }
+  .brow .b-best { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--amber-soft); color: var(--amber-ink); font-size: 10.5px; font-weight: 600; vertical-align: 2px; }
+  .brow[aria-pressed="true"] { background: var(--charcoal); color: #fff; border-color: transparent; }
+  .brow[aria-pressed="true"] small { color: rgba(255, 255, 255, .7); }
+  .brow[aria-pressed="true"] .b-bar { background: #fff; }
+  .budget-other { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .bo-in { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 600; }
+  .bo-in input { width: 96px; font-size: 16px; }
+  @media (max-width: 600px) { .brow { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 8px; padding: 9px 10px; } .brow .b-amt { font-size: 15px; } }
+
+  /* what your plan is worth */
+  .plan-value { margin-top: 12px; padding: 16px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+  .pv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .pv-kicker { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .pv-big { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  .pv-ratio { flex: none; text-align: center; padding: 6px 12px; border-radius: 12px; background: var(--green-soft); color: var(--green-ink); font-size: 20px; font-weight: 700; line-height: 1.1; }
+  .pv-ratio small { display: block; font-size: 10.5px; font-weight: 600; }
+  .pv-ratio.low { background: var(--coral-soft); color: var(--coral-ink); }
+  .pv-bars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; margin: 14px 0 4px; font-size: 12.5px; }
+  .pv-bars i { display: block; height: 10px; border-radius: 5px; background: var(--stone); min-width: 3px; }
+  .pv-bars i.worth { background: var(--ev); }
+  .pv-bars b { font-variant-numeric: tabular-nums; text-align: right; }
+  .pv-note { font-size: 12.5px; margin: 8px 0 0; color: var(--ink); }
+  .pv-items { list-style: none; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); }
+  .pv-items li { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
+  .pv-items li .item-ic { margin: 0; }
+  .pv-items li span { flex: 1; min-width: 0; }
+  .pv-items li b { font-variant-numeric: tabular-nums; }
+  .pv-items li.pv-none { color: var(--muted); font-size: 12px; }
+  .pv-items li.pv-none span { flex: none; }
+
+  /* the value of buying more */
+  .more-panel { margin-top: 18px; }
+  .more-sum { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--pill); border: 1px solid var(--line); font-size: 13.5px; }
+  .more-sum b { font-weight: 700; }
+  .more-list { display: flex; flex-direction: column; gap: 6px; }
+  .mrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); }
+  .mrow .m-name { font-size: 13px; font-weight: 600; min-width: 0; }
+  .mrow .m-name small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+  .mrow .m-val { text-align: right; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .mrow .m-val small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .mrow .m-bar { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--stone); overflow: hidden; }
+  .mrow .m-bar i { display: block; height: 100%; border-radius: 3px; background: var(--c, var(--muted)); }
+  .verdict { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; vertical-align: 1px; background: var(--vs, var(--stone)); color: var(--c, var(--muted)); }
+  .v-great { --c: var(--green-ink); --vs: var(--green-soft); }
+  .v-good { --c: var(--amber-ink); --vs: var(--amber-soft); }
+  .v-even { --c: var(--stone-ink); --vs: var(--stone); }
+  .v-poor { --c: var(--coral-ink); --vs: var(--coral-soft); }
+
+  /* ---------- Design B: step by step (?layout=steps) ---------- */
+  .stepper-bar { display: flex; gap: 6px; max-width: 1200px; margin-bottom: 16px; }
+  .stepper-bar[hidden] { display: none; }
+  .stepper-bar button { flex: 1; display: flex; align-items: center; gap: 8px; justify-content: center; background: var(--panel); color: var(--muted); border: 1px solid var(--line); box-shadow: none; padding: 10px 8px; font-size: 13px; }
+  .stepper-bar button span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--board); font-size: 12px; font-weight: 700; }
+  .stepper-bar button.done span { background: var(--ev-soft); color: var(--ev-ink); }
+  .stepper-bar button[aria-current="step"] { color: var(--ink); border-color: var(--ev); font-weight: 600; }
+  .stepper-bar button[aria-current="step"] span { background: var(--ev); color: #fff; }
+  body.steps .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "goal" "plan" "have" "details"; max-width: 860px; }
+  body.steps .plan-col { position: static; }
+  body.steps .stepper-bar { max-width: 860px; }
+  body.steps [data-step]:not(.cur) { display: none; }
+  body.steps .next-btn { display: inline-block; }
+  body.steps .planbar { display: none !important; }
+  @media (max-width: 600px) { .stepper-bar button { flex-direction: column; gap: 2px; font-size: 11.5px; padding: 8px 4px; } }
+</style>
+<style>
+  .cart-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .cart-head .sub-step { margin-top: 4px; }
+</style>
+<style>
+  /* ---------- Voyage ---------- */
+  .chest-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin: 10px 0; font-size: 13.5px; font-weight: 500; }
+  .chest-row small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+  .chest-row button { padding: 7px 18px; }
+  dialog.chest-dlg { border: 0; border-radius: 18px; padding: 0; width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); background: var(--panel); color: var(--ink); box-shadow: 0 24px 60px rgba(40, 30, 10, .25); }
+  dialog.chest-dlg::backdrop { background: rgba(30, 28, 24, .35); }
+  .dlg-inner { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .dlg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .dlg-head h2 { margin: 0 0 4px; }
+  .dlg-head p { margin: 0; color: var(--muted); font-size: 12.5px; }
+  .dlg-x { background: transparent; color: var(--muted); box-shadow: none; padding: 4px 10px; font-size: 20px; line-height: 1; }
+  .dlg-x:hover { color: var(--ink); }
+  .dlg-x:focus:not(:focus-visible) { outline: none; }
+  .dlg-preset { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; font-size: 13px; font-weight: 500; }
+  .chest-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 620px) { .chest-grid { grid-template-columns: minmax(0, 1fr); } }
+  .chest-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--white); }
+  .chest-card h3 { margin: 0 0 8px; color: var(--ink); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .chest-card h3 img { width: 28px; height: 28px; object-fit: contain; flex: none; }
+  .chest-item { display: grid; grid-template-columns: 1fr 92px; gap: 8px; align-items: center; margin: 6px 0; font-size: 12.5px; }
+  .chest-item input { padding: 6px 10px; text-align: right; }
+  .chest-item input.changed { border-color: var(--accent); background: var(--accent-soft); }
+  .chest-item small { display: block; color: var(--muted); font-size: 11px; }
+  .dlg-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .dlg-foot .right { display: flex; gap: 10px; }
+  .t-common { color: var(--c-common); font-weight: 600; }
+  .t-premium { color: var(--c-premium); font-weight: 600; }
+  .t-exquisite { color: var(--c-exquisite); font-weight: 600; }
+  .t-majestic { color: var(--c-majestic); font-weight: 600; }
+  /* ---------- Finder's Fortune: chapter goal cards ---------- */
+  .ch-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .ch-card { display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: left; padding: 11px 12px; border-radius: 12px; background: var(--pill); color: var(--ink); border: 1px solid var(--line); box-shadow: none; font-weight: 500; }
+  .ch-card:hover { border-color: var(--ev); }
+  .ch-card .cc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 14px; font-weight: 700; }
+  .ch-card .cc-isl { font-size: 15px; line-height: 1; }
+  .ch-card .cc-rw { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 11.5px; color: var(--muted); font-weight: 400; }
+  .ch-card .cc-rw .item-ic { width: 16px; height: 16px; margin: 0 2px 0 0; vertical-align: -3px; }
+  .ch-card .cc-cost { font-size: 12.5px; font-weight: 700; color: var(--ev-ink); margin-top: 2px; }
+  .ch-card .cc-cost small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .ch-card.free .cc-cost { color: var(--green-ink); }
+  .finish-h { margin: 18px 0 4px; font-size: 14px; font-weight: 600; }
+  .ch-card .cc-val { font-size: 11.5px; font-weight: 500; color: var(--ink); padding-top: 5px; margin-top: auto; border-top: 1px solid var(--line); }
+  .ch-card .cc-val b { color: var(--green-ink); }
+  .ch-card[aria-pressed="true"] .cc-val { color: #fff; border-color: rgba(255, 255, 255, .2); }
+  .ch-card[aria-pressed="true"] .cc-val b { color: #b9e59f; }
+  .ch-card.out { opacity: .55; }
+  .ch-card.out .cc-cost { color: var(--muted); }
+  .ch-card[aria-pressed="true"] { background: var(--charcoal); color: #fff; border-color: transparent; }
+  .ch-card[aria-pressed="true"] .cc-rw, .ch-card[aria-pressed="true"] .cc-cost, .ch-card[aria-pressed="true"] .cc-cost small { color: rgba(255, 255, 255, .85); }
+  .goal-box .gb-title { font-size: 15px; font-weight: 700; }
+  .goal-box .gb-buy { margin: 6px 0 0; font-size: 13px; }
+  .goal-box .gb-buy li { margin: 2px 0; }
+  .have .path-tile .pt-sub { white-space: normal; }
+  .pv-items li.pv-none span { flex: 0 1 auto; }
+  @media (max-width: 600px) { .ch-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ch-card { padding: 9px 10px; } }
+
+
+  .ch-card[disabled] { cursor: default; }
+  .ch-card.free { background: var(--green-soft); border-color: transparent; }
+  .ch-card .cc-rw { flex-direction: column; }
+  .ch-card .cc-rw span { min-width: 0; overflow-wrap: anywhere; }
+  #want .ct-top, #pickTiles .ct-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  #want .ct-name, #pickTiles .ct-name { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+  .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #pickBox[hidden] { display: none; }
+  .page-head .tabs { margin-left: auto; }
+  @media (min-width: 901px) { .page-head { padding-right: 84px; } }
+  @media (max-width: 600px) { #msPick.ch-pick, .pick-grid { grid-template-columns: minmax(0, 1fr); } #want.cart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
 <main>
-  <svg class="contours" viewBox="0 0 600 260" aria-hidden="true"><g fill="none" stroke="#f0cf8f" stroke-width="1" transform="rotate(-14 470 30)"><ellipse cx="470" cy="30" rx="60" ry="34"/><ellipse cx="470" cy="30" rx="84" ry="49"/><ellipse cx="470" cy="30" rx="108" ry="64"/><ellipse cx="470" cy="30" rx="132" ry="79"/><ellipse cx="470" cy="30" rx="156" ry="94"/><ellipse cx="470" cy="30" rx="180" ry="109"/><ellipse cx="470" cy="30" rx="204" ry="124"/><ellipse cx="470" cy="30" rx="228" ry="139"/><ellipse cx="470" cy="30" rx="252" ry="154"/><ellipse cx="470" cy="30" rx="276" ry="169"/><ellipse cx="470" cy="30" rx="300" ry="184"/></g></svg>
+  <svg class="contours" viewBox="0 0 600 260" aria-hidden="true"><g fill="none" stroke-width="1" transform="rotate(-14 470 30)"><ellipse cx="470" cy="30" rx="60" ry="34"/><ellipse cx="470" cy="30" rx="84" ry="49"/><ellipse cx="470" cy="30" rx="108" ry="64"/><ellipse cx="470" cy="30" rx="132" ry="79"/><ellipse cx="470" cy="30" rx="156" ry="94"/><ellipse cx="470" cy="30" rx="180" ry="109"/><ellipse cx="470" cy="30" rx="204" ry="124"/><ellipse cx="470" cy="30" rx="228" ry="139"/><ellipse cx="470" cy="30" rx="252" ry="154"/><ellipse cx="470" cy="30" rx="276" ry="169"/><ellipse cx="470" cy="30" rx="300" ry="184"/></g></svg>
   <header class="page-head">
     <div class="page-title">
       <h1>Voyage Calculator</h1>
@@ -319,104 +725,159 @@
   <div class="sub-head">
     <h2 id="eventTitle">Voyage of Light</h2>
     <span class="tag" id="eventNote"></span>
-    <p class="lede">See which milestones your Compasses and packs reach, the cheapest packs for each milestone you're short of,
-      and the best way to merge your chests.</p>
+    <span class="tag">5-day event</span>
+    <a class="tier-chip" id="tierChip" href="index.html#tierTitle" hidden></a>
+    <details class="how">
+      <summary>How this event works</summary>
+      <p>Each Voyager Team sails nonstop for the 5 days, and a voyage takes 8 hours. Every Compass adds 1 hour of sailing. Each voyage brings back a chest: 90% Common, 10% Premium. 3 Common merge into 1 Premium, and 3 Premium merge into an Exquisite (75%) or Majestic (25%) chest. Milestones pay out at a total number of voyages. Teams 2 and 3 unlock with gems; Team 4 comes with the Employ Exploration Team Backpack.</p>
+    </details>
   </div>
 
   <div class="board">
-  <div class="grid">
-    <div>
+  <nav class="stepper-bar" id="stepBar" aria-label="Steps">
+    <button type="button" data-go="1"><span>1</span>Your goal</button>
+    <button type="button" data-go="2"><span>2</span>What you have</button>
+    <button type="button" data-go="3"><span>3</span>Your plan</button>
+  </nav>
+  <div class="layout">
 
-      <section class="panel">
-        <span class="start-here">start here 😊</span>
-        <h2>Your Compasses</h2>
-        <h3 style="margin-top:0">Voyager Teams</h3>
-        <input type="hidden" id="teams" value="1">
-        <div class="team-tiles" id="teamTiles" role="group" aria-label="Voyager Teams"></div>
-        <label class="field">Banked Compasses <small>Already in your bag</small><input id="banked" type="number" min="0" value="0"></label>
-        <h3>Packs already bought</h3>
-        <div id="packs"></div>
-      </section>
-
-      <section class="panel">
-        <h2>Merge settings</h2>
-        <label class="field">Merge plan
-          <select id="way">
-            <option value="best">Best for my item</option>
-            <option value="open">Open all</option>
-            <option value="mergeCommon">Merge Common only</option>
-            <option value="mergePremium">Merge Premium only</option>
-            <option value="mergeAll">Merge everything</option>
-            <option value="own">My own merges</option>
-          </select></label>
-        <label class="field" id="targetRow">Item I care about <small>Used by "Best for my item"</small><select id="target"></select></label>
-        <div class="own" id="ownBox">
-          <div class="prio">
-            <div class="prio-head"><span>What do you want more of?</span><button type="button" class="ghost" id="prioEven">Even</button></div>
-            <div id="prioSliders"></div>
-            <div id="prioOut" class="prio-out"></div>
-          </div>
-          <h3>Merges <span id="ownMode" class="tag"></span></h3>
-          <label class="field">Common merges <small id="ownCmax"></small><input id="ownC" type="number" min="0" value="0"></label>
-          <label class="field">Premium merges <small id="ownPmax"></small><input id="ownP" type="number" min="0" value="0"></label>
+    <section class="panel goal-hero" id="secGoal" data-step="1">
+      <div class="hero-head">
+        <div>
+          <h2>What do you want from this voyage?</h2>
+          <p class="note">Pick the items you want most, then plan by a budget or by a milestone.</p>
         </div>
-        <label class="field" id="pickRow">Gear Boost Custom Chest pick
-          <select id="pick">
-            <option value="">Keep as chests</option>
-            <option value="0">10 Lucky Hero Gear Chests</option>
-            <option value="1">10 Forgehammers</option>
-            <option value="2">20 Enhancement XP Parts</option>
-            <option value="3">1 Mithril</option>
-          </select></label>
-        <div class="field chest-row">
-          <div>Chest contents <small id="chestSrc"></small></div>
-          <button type="button" class="ghost" id="editChests">Edit</button>
-        </div>
-        <label class="field" id="openMatRow">Open Materials Chests <small>Count their Satin, Threads and Vision</small><input id="openMat" type="checkbox" checked></label>
-      </section>
-    </div>
+      </div>
+      <h3 class="sub-step"><span>a</span>Tap the items you want most</h3>
+      <p class="pane-hint" id="wantHint">Your chests are merged to get you the most of these. Pick none to get the most total value.</p>
+      <div id="want" class="cart-grid"></div>
+      <label class="field" id="openMatRow" style="margin-top:12px">Open Materials Chests <small>Count their Satin, Threads and Vision</small><input id="openMat" type="checkbox" checked></label>
+      <div id="pickBox">
+        <h3 class="sub-step"><span>b</span>Your Gear Boost Custom Chest pick</h3>
+        <p class="pane-hint">Milestones give Gear Boost Custom Chests. Pick what you'll turn each one into.</p>
+        <div id="pickTiles" class="cart-grid pick-grid" role="group" aria-label="Gear Boost Custom Chest pick"></div>
+      </div>
 
-    <div>
-      <section class="panel solid">
-        <div class="panel-head"><h2>Voyages</h2><span class="pill-tag" id="spendTag"></span></div>
-        <div class="kpis" id="kpis"></div>
+      <h3 class="sub-step"><span id="planLetter">b</span>Plan by</h3>
+      <div class="goal-tabs" role="tablist" aria-label="Plan by">
+        <button type="button" role="tab" data-mode="budget">A budget</button>
+        <button type="button" role="tab" data-mode="milestone">A milestone</button>
+      </div>
+      <div id="paneBudget">
+        <p class="pane-hint">What each budget gets you, and how much value it adds for every dollar spent on Sails Aloft packs and the Team 4 Backpack.</p>
+        <div id="budgets" class="budget-list" role="group" aria-label="Budget"></div>
+        <label class="budget-other">Or type an amount <span class="bo-in">$<input type="number" id="budgetOther" min="0" step="1" inputmode="decimal" placeholder="0"></span></label>
+      </div>
+      <div id="paneMs" hidden>
+        <p class="pane-hint">Each card adds up the rewards of every milestone up to it, with the cheapest packs that get you there.</p>
+        <div id="msPick" class="ch-pick" role="group" aria-label="Milestone goal"></div>
+      </div>
+      <div class="row goal-foot">
+        <button type="button" class="ghost" id="clearGoal2">No goal, just my free Compasses</button>
+        <button type="button" class="next-btn" data-go="2">Next: what you have →</button>
+      </div>
+    </section>
+
+    <aside class="plan-col" data-step="3">
+      <section class="panel answer" id="secPlan">
+        <div class="panel-head"><h2>Your plan</h2><span class="pill-tag" id="runTag"></span></div>
         <div class="goal-box" id="goalBox" aria-live="polite"></div>
+        <div class="plan-value" id="planValue"></div>
+        <div class="kpis mini" id="kpis"></div>
         <p class="note" id="compBreak"></p>
       </section>
-
-      <section class="panel">
-        <div class="panel-head"><h2>Milestones you reach</h2><span class="pill-tag" id="msTag"></span></div>
-        <div class="table-wrap"><table id="msTbl"></table></div>
-        <p class="note">Tap a milestone to make it your goal. The Voyages card then shows the cheapest packs to buy on top of what you already have, within pack limits,
-          and the rest of the page shows the results as if you'd bought them. Tap it again to clear.</p>
+      <section class="panel more-panel" id="secHow">
+        <div class="panel-head"><h2>How to open your chests <button type="button" class="info-btn" id="howInfo" aria-haspopup="dialog" aria-label="Compare the ways to merge">i</button></h2><span class="pill-tag" id="howTag"></span></div>
+        <dialog id="howDlg" class="qty-dlg how-dlg" aria-labelledby="howDlgTitle">
+          <div class="qty-dlg-head"><h2 id="howDlgTitle">Why this way?</h2><button type="button" class="qty-x" id="howClose" aria-label="Close">×</button></div>
+          <p class="note" id="howDlgSub"></p>
+          <div id="howChart" class="how-chart"></div>
+          <p class="note" id="howDlgNote"></p>
+        </dialog>
+        <ol class="how-steps" id="howSteps"></ol>
+        <p class="note" id="howWhy"></p>
       </section>
-
-      <section class="panel">
-        <div class="panel-head"><h2>Open or merge your chests</h2><span class="pill-tag" id="chestTag"></span></div>
-        <div id="chestNote" class="callout"></div>
-        <div class="table-wrap"><table id="waysTbl"></table></div>
-        <p class="note" id="waysNote"></p>
+      <section class="panel more-panel" id="secMore">
+        <div class="panel-head"><h2>The value of buying more</h2><span class="pill-tag" id="moreTag"></span></div>
+        <p class="more-sum" id="moreSum"></p>
+        <div class="more-list" id="moreList"></div>
+        <p class="note">One more of each of the 4 cheapest packs still on sale, on top of your plan. Value is the extra chests and milestones, merged your way, plus the pack's own items, at regular-pack prices. This event only.</p>
       </section>
+    </aside>
 
-      <div class="pair">
-      <section class="panel">
-        <h2>What you get</h2>
-        <div class="table-wrap"><table id="totalTbl"></table></div>
-        <p class="note">Exquisite and Majestic chests from merging are expected values (75% / 25%), so some totals have decimals.
-          "Worth" is what that many items cost in regular packs.</p>
-      </section>
-
-      <section class="panel solid">
-        <div class="panel-head"><h2>Price comparison</h2><span class="pill-tag" id="valueTag"></span></div>
-        <p class="note" style="margin:-6px 0 14px">What everything you get would cost if you bought it through regular packs instead.</p>
-        <div class="kpis" id="valueKpis"></div>
-        <div class="callout" id="goalValue" style="margin:14px 0 0"></div>
-        <h3>By item</h3>
-        <div class="table-wrap"><table id="valueTbl"></table></div>
-        <p class="note" id="valueNote"></p>
-        <div class="row" style="margin-top:12px"><button class="ghost" id="reset">Reset all to defaults</button></div>
-      </section>
+    <section class="panel have" id="secHave" data-step="2">
+      <div class="panel-head"><h2>What you already have</h2><span class="pill-tag" id="haveTag"></span></div>
+      <div class="have-grid">
+        <div>
+          <div class="fixed-row"><div>Teams 1–3 <small>Team 1 is free; Teams 2 and 3 unlock with 2,000 and 10,000 gems, so they're assumed</small></div><b>3 teams</b></div>
+          <h3>Do you have Team 4? <small class="note">$4.99 Backpack</small></h3>
+          <div class="luck-seg" id="team4Seg" role="group" aria-label="Team 4">
+            <button type="button" data-v="no">Not yet</button>
+            <button type="button" data-v="yes">Yes, I bought it</button>
+          </div>
+          <p class="note" id="team4Note" style="margin:0 0 8px"></p>
+          <div class="fixed-row"><div>Free Compasses <small>1 a day for 5 days</small></div><b id="cFree"></b></div>
+          <label class="field">Banked Compasses <small>Already in your bag</small><input id="banked" type="number" min="0" value="0"></label>
+          <div class="field chest-row">
+            <div>Chest contents <small id="chestSrc"></small></div>
+            <button type="button" class="ghost" id="editChests">Edit</button>
+          </div>
+        </div>
+        <div>
+          <h3 class="first">Have you already bought Sails Aloft packs this event?</h3>
+          <div class="luck-seg" id="spentSeg" role="group" aria-label="Already bought packs">
+            <button type="button" data-v="no">Not yet</button>
+            <button type="button" data-v="yes">Yes, I have</button>
+          </div>
+          <p class="note" id="packsNote" style="margin:0 0 8px">How many of each you've bought · up to 5 of each</p>
+          <div id="packs"></div>
+        </div>
       </div>
+      <div class="row goal-foot">
+        <button type="button" class="ghost" data-go="1">← Back</button>
+        <button type="button" class="next-btn" data-go="3">See your plan →</button>
+      </div>
+    </section>
+
+    <div class="details-group" data-step="3">
+      <p class="details-kicker">The details</p>
+
+      <details class="panel fold" id="secMs">
+        <summary><span class="fold-title">Milestones</span><span class="pill-tag" id="msTag"></span></summary>
+        <div class="fold-body">
+          <div class="table-wrap"><table id="msTbl"></table></div>
+          <p class="note">Milestones pay out at a total number of voyages across all your teams.</p>
+        </div>
+      </details>
+
+      <details class="panel fold" id="secWays">
+        <summary><span class="fold-title">Every way to merge</span><span class="pill-tag" id="chestTag"></span></summary>
+        <div class="fold-body">
+          <div class="table-wrap"><table id="waysTbl"></table></div>
+          <p class="note" id="waysNote"></p>
+        </div>
+      </details>
+
+      <details class="panel fold" id="secGet">
+        <summary><span class="fold-title">What you get</span><span class="pill-tag" id="getTag"></span></summary>
+        <div class="fold-body">
+          <div class="table-wrap"><table id="totalTbl"></table></div>
+          <p class="note">Exquisite and Majestic chests from merging are expected values (75% / 25%), so some totals have decimals.</p>
+        </div>
+      </details>
+
+      <details class="panel fold" id="secValue">
+        <summary><span class="fold-title">Price comparison</span><span class="pill-tag" id="valueTag"></span></summary>
+        <div class="fold-body">
+          <p class="note" style="margin:0 0 14px">What everything you get would cost if you bought it through regular packs instead.</p>
+          <div class="kpis" id="valueKpis"></div>
+          <h3>By item</h3>
+          <div class="table-wrap"><table id="valueTbl"></table></div>
+          <p class="note" id="valueNote"></p>
+        </div>
+      </details>
+
+      <div class="row" style="justify-content:center;margin-top:18px"><button type="button" class="ghost" data-go="1">← Change goal</button><button class="ghost" id="reset">Reset all to defaults</button></div>
     </div>
   </div>
 
@@ -444,7 +905,13 @@
 
 <script src="nav.js"></script>
 <script src="icons.js"></script>
+<script src="adventurestall.js"></script>
+<script src="buccaneer.js"></script>
+<script src="alchemy.js"></script>
+<script src="findersfortune.js"></script>
+<script src="mysticdivination.js"></script>
 <script src="voyage.js"></script>
+<script src="tiers.js"></script>
 <script>
 (function () {
   "use strict";
@@ -457,468 +924,448 @@
     return n.toLocaleString(undefined, { maximumFractionDigits: dd, minimumFractionDigits: 0 });
   };
   const usd = (n) => "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const STORE = "voyage-calc-v2";
-  // Rewards are for this server's age bracket (Day 225–322 in the game data).
-  const SERVER_DAY = 250;
-  const INPUTS = ["teams", "banked", "way", "target", "ownC", "ownP", "pick", "openMat"];
+  const usdItem = (n) => (n >= 1 ? usd(n) : "$" + n.toFixed(4));
+  const STORE = "voyage-calc-v3";
+  const SERVER_DAY = 250; // rewards default to this server age bracket (Day 225–322 in the game data)
+  const TEAM4 = WV.voyagerTeamNo(cfg);
 
   const events = clone(WV.EVENTS);
-  let state = { event: "light", bought: { common: 0, uncommon: 0, rare: 0, epic: 0 } };
-  const urlEvent = new URLSearchParams(location.search).get("event");
-
+  let state = { event: "light", team4: false, spent: false, bought: {}, want: {}, pick: {}, mode: "budget", budget: null, goal: null };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) {
-      if (saved.state) state = Object.assign(state, saved.state);
-      if (saved.inputs) for (const [k, v] of Object.entries(saved.inputs)) {
-        const el = $(k); if (!el) continue;
-        if (el.type === "checkbox") el.checked = !!v; else el.dataset.saved = v, el.value = v;
-      }
+      Object.assign(state, saved.state || {});
+      if (saved.inputs) for (const [k, v] of Object.entries(saved.inputs)) { const el = $(k); if (!el) continue; if (el.type === "checkbox") el.checked = !!v; else el.value = v; }
     }
   } catch (e) { /* storage unavailable */ }
+  const urlEvent = new URLSearchParams(location.search).get("event");
   if (urlEvent && events.some((e) => e.key === urlEvent)) state.event = urlEvent;
   else try { const u = new URL(location.href); u.searchParams.set("event", state.event); history.replaceState(null, "", u); } catch (e) { /* file:// */ }
-  const urlGoal = parseInt(new URLSearchParams(location.search).get("goal"), 10);
-  if (isFinite(urlGoal)) state.goal = urlGoal;
-
   function save() {
-    try {
-      const inputs = {};
-      INPUTS.forEach((id) => { const el = $(id); inputs[id] = el.type === "checkbox" ? el.checked : el.value; });
-      localStorage.setItem(STORE, JSON.stringify({ state, inputs }));
-    } catch (e) { /* ignore */ }
+    try { localStorage.setItem(STORE, JSON.stringify({ state, inputs: { banked: $("banked").value, openMat: $("openMat").checked } })); } catch (e) { /* ignore */ }
   }
 
   const num = (id, lo, hi) => { let v = parseFloat($(id).value); if (!isFinite(v)) v = lo; return Math.min(hi, Math.max(lo, Math.floor(v))); };
   const ev = () => events.find((e) => e.key === state.event) || events[0];
   const baseSet = () => { const e = ev(); let s = e.sets[0]; for (const x of e.sets) if (x.fromDay <= SERVER_DAY) s = x; return s; };
-  // Custom chest contents (per voyage), saved as state.chests[event][tier][itemId] = qty.
   const customChests = () => (state.chests && state.chests[state.event]) || null;
   const set = () => {
     const s = baseSet(), cu = customChests();
     if (!cu) return s;
     const chests = {};
-    for (const [tier, list] of Object.entries(s.chests)) {
-      chests[tier] = list.map((it) => ({ id: it.id, qty: cu[tier] && cu[tier][it.id] != null ? cu[tier][it.id] : it.qty }));
-    }
+    for (const [tier, list] of Object.entries(s.chests)) chests[tier] = list.map((it) => ({ id: it.id, qty: cu[tier] && cu[tier][it.id] != null ? cu[tier][it.id] : it.qty }));
     return Object.assign({}, s, { chests });
   };
-  const userState = () => ({ teams: num("teams", 1, 4), banked: num("banked", 0, 1e5), bought: state.bought });
   const name = (id) => WV.itemName(id);
   const plural = (n, s) => (Math.round(n) === 1 ? s : (/(Chest|Shard|Part|Speedup|Design|Guide|Forgehammer|Vision)$/.test(s) ? s + "s" : s));
   const qtyName = (q, id) => `${fmt(q)} ${plural(q, name(id))}`;
+  const boughtNow = () => (state.spent ? state.bought : {});
+  const baseState = () => ({ teams: state.team4 ? TEAM4 : TEAM4 - 1, banked: num("banked", 0, 1e5), bought: { ...boughtNow() } });
+  const openMat = () => (ev().key === "windward" ? $("openMat").checked : true);
+  const pickChoice = () => { const p = state.pick[state.event]; return p == null || p === "" ? null : +p; };
+  const hasPick = () => set().milestones.some((m) => WV.PICKS[m.id]);
+
+  // ---------- values ----------
+  const values = { map: WV.VALUES_SNAPSHOT, live: false, error: null };
+  const val = (items) => WV.valueItems(items, values.map).total;
+  async function loadValues() {
+    try {
+      const res = await fetch(WV.VALUES_URL); if (!res.ok) throw new Error("HTTP " + res.status);
+      const m = WV.parseValues(await res.text());
+      if (!Object.keys(m).length) throw new Error("empty sheet");
+      values.map = m; values.live = true;
+    } catch (e) { values.error = e.message || String(e); }
+    memo.clear(); update();
+  }
 
   // ---------- event tabs ----------
   const TAB_LABELS = { windward: "Windward - Gov Gear", wavebound: "Wavebound - Charms", light: "Light - Hero Gear" };
   function renderTabs() {
-    document.documentElement.dataset.event = state.event; // picks this voyage's accent color
+    document.documentElement.dataset.event = state.event;
     $("eventTabs").innerHTML = "";
     events.forEach((e) => {
       const b = document.createElement("button");
       b.type = "button"; b.textContent = TAB_LABELS[e.key] || e.name;
       b.setAttribute("aria-pressed", String(e.key === state.event));
       b.addEventListener("click", () => {
-        state.event = e.key;
+        state.event = e.key; state.goal = null;
         const u = new URL(location.href); u.searchParams.set("event", e.key);
         try { history.replaceState(null, "", u); } catch (err) { /* file:// */ }
-        renderTabs(); fillTargets(); update();
+        memo.clear(); renderTabs(); update();
         if (window.KSNav) window.KSNav.refresh();
       });
       $("eventTabs").appendChild(b);
     });
     $("eventNote").textContent = ev().category;
     $("eventTitle").textContent = ev().name;
+    renderTier();
+  }
+  function renderTier() {
+    try {
+      const all = KSTiers.rank(null, null, KSTiers.BUDGET), i = all.findIndex((e) => e.href === `voyage.html?event=${state.event}`), chip = $("tierChip");
+      if (i < 0) { chip.hidden = true; return; }
+      const t = all[i];
+      chip.dataset.t = t.tier; chip.hidden = false;
+      chip.innerHTML = `<b>${t.tier}</b>Tier ${t.tier} · #${i + 1} of ${all.length} events for $${KSTiers.BUDGET}`;
+      chip.title = t.mix ? `$${fmt(t.spent, 2)} on ${t.mix} gets ${fmt(t.ratio, 1)}× its price in value. Tap for the full tier list.` : "Tap for the full tier list.";
+    } catch (e) { /* tiers not available */ }
   }
 
-  // ---------- pack steppers ----------
-  // Team tiles: tile n and every tile below it are on. Clicking the top lit tile steps down one.
-  const TEAM_TILES = [
-    { n: 1, label: "Team 1", sub: "Always unlocked", cost: "Free" },
-    { n: 2, label: "Team 2", sub: "Unlock with gems", cost: "2,000 gems" },
-    { n: 3, label: "Team 3", sub: "Unlock with gems", cost: "10,000 gems" },
-    { n: 4, label: "Team 4", sub: "Backpack pack", cost: "$4.99" },
-  ];
-  function renderTeams() {
-    const cur = num("teams", 1, 4);
-    const box = $("teamTiles"); box.innerHTML = "";
-    TEAM_TILES.forEach((t) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "team-tile" + (t.n <= cur ? " on" : "") + (t.n === cur ? " top" : "");
-      b.setAttribute("aria-pressed", String(t.n <= cur));
-      b.setAttribute("aria-label", `${t.n} team${t.n > 1 ? "s" : ""}, ${t.cost}`);
-      b.innerHTML = `<span class="tt-n">${t.n <= cur ? "✓" : t.n}</span><span class="tt-text"><span class="tt-label">${t.label}</span><span class="tt-sub">${t.sub}</span></span><span class="tt-cost">${t.cost}</span>`;
-      b.onclick = () => {
-        $("teams").value = t.n === cur && t.n > 1 ? t.n - 1 : t.n;
-        renderTeams(); update();
-      };
-      box.appendChild(b);
-    });
+  // ---------- step 2 inputs ----------
+  function stepper(n, max, label, onSet) {
+    const st = document.createElement("div"); st.className = "stepper";
+    const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.disabled = n <= 0;
+    minus.setAttribute("aria-label", "One fewer " + label);
+    const v = document.createElement("span"); v.textContent = n;
+    const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.disabled = n >= max;
+    plus.setAttribute("aria-label", "One more " + label);
+    minus.onclick = () => onSet(Math.max(0, n - 1));
+    plus.onclick = () => onSet(Math.min(max, n + 1));
+    st.append(minus, v, plus);
+    return st;
   }
-
-  function renderPacks() {
+  function renderInputs() {
+    $("team4Seg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "yes") === !!state.team4)));
+    $("spentSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "yes") === !!state.spent)));
+    $("packs").hidden = $("packsNote").hidden = !state.spent;
     const box = $("packs"); box.innerHTML = "";
     cfg.packs.forEach((k) => {
       const row = document.createElement("div"); row.className = "pack";
       const n = state.bought[k.key] || 0;
-      row.innerHTML = `<div>${k.name.replace(" Sails Aloft Pack", "")} <small>${usd(k.priceUSD)} · ${fmt(k.compasses)} Compasses · limit ${k.limit}</small></div>`;
-      const st = document.createElement("div"); st.className = "stepper";
-      const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.disabled = n <= 0;
-      minus.setAttribute("aria-label", "One fewer " + k.name);
-      const val = document.createElement("span"); val.textContent = n;
-      const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.disabled = n >= k.limit;
-      plus.setAttribute("aria-label", "One more " + k.name);
-      minus.onclick = () => { state.bought[k.key] = Math.max(0, n - 1); renderPacks(); update(); };
-      plus.onclick = () => { state.bought[k.key] = Math.min(k.limit, n + 1); renderPacks(); update(); };
-      st.append(minus, val, plus); row.appendChild(st); box.appendChild(row);
-    });
-  }
-
-  // ---------- priority sliders for "My own merges" ----------
-  if (state.ownAuto == null) state.ownAuto = true;
-  state.weights = state.weights || {};
-  const weightsFor = (s) => {
-    const key = ev().key;
-    const w = (state.weights[key] = state.weights[key] || {});
-    WV.mainItems(s).forEach((id) => { if (w[id] == null) w[id] = 50; });
-    return w;
-  };
-  let sliderKey = "";
-
-  function buildSliders(s) {
-    const ids = WV.mainItems(s), w = weightsFor(s);
-    const key = ev().key + ":" + ids.join(",");
-    if (key === sliderKey) return;
-    sliderKey = key;
-    const box = $("prioSliders"); box.innerHTML = "";
-    ids.forEach((id) => {
-      const row = document.createElement("label"); row.className = "prio-row";
-      row.innerHTML = `<span class="prio-name">${name(id)}</span><span class="prio-pct" data-pct="${id}"></span>`;
-      const r = document.createElement("input");
-      r.type = "range"; r.min = 0; r.max = 100; r.step = 5; r.value = w[id];
-      r.setAttribute("aria-label", `How much you want ${name(id)}`);
-      r.addEventListener("input", () => { w[id] = +r.value; state.ownAuto = true; schedulePrio(); });
-      row.appendChild(r);
+      row.innerHTML = `<div>${k.name} <small>${usd(k.priceUSD)} · ${fmt(k.compasses)} Compasses · up to ${k.limit}</small></div>`;
+      row.appendChild(stepper(n, k.limit, k.name, (v) => { state.bought[k.key] = v; memo.clear(); renderInputs(); update(); }));
       box.appendChild(row);
     });
+    $("cFree").textContent = `${fmt(cfg.eventDays * cfg.freeCompassesPerDay)} Compasses`;
   }
-  let prioRaf = 0;
-  function schedulePrio() { cancelAnimationFrame(prioRaf); prioRaf = requestAnimationFrame(update); }
 
-  function renderPriorities(s, ch, openMat) {
-    buildSliders(s);
-    const w = weightsFor(s), ids = WV.mainItems(s);
-    const sum = ids.reduce((a, id) => a + (w[id] || 0), 0);
-    ids.forEach((id) => {
-      const el = document.querySelector(`[data-pct="${id}"]`);
-      if (el) el.textContent = sum > 0 && w[id] > 0 ? `${Math.round((w[id] / sum) * 100)}%` : "skip";
-    });
-    $("ownMode").textContent = state.ownAuto ? "suggested" : "typed in";
-    if ($("way").value !== "own") return;
-    // Items are compared by regular-pack value; unpriced items by how many the best preset gives.
-    const presets = WV.compareWays(cfg, s, ch, null, openMat);
-    const unitOf = (id) => {
+  // ---------- merging: driven by the items you want most ----------
+  const wantList = () => (state.want[state.event] || []).filter((id) => WV.mainItems(set()).includes(id));
+  function unitOfFor(s, ch) {
+    const presets = WV.compareWays(cfg, s, ch, null, openMat());
+    return (id) => {
       const u = WV.unitValue(id, values.map);
       if (u && u.unit > 0) return u.unit;
       return 1 / Math.max(1, ...presets.map((r) => r.items.get(id) || 0));
     };
-    const sel = {};
-    ids.forEach((id) => { if (w[id] > 0) sel[id] = w[id]; });
-    const sug = WV.suggestMerges(cfg, s, ch, sel, unitOf, openMat);
-    if (!sug) { $("prioOut").innerHTML = `<span class="note">Move a slider above zero to get a suggestion.</span>`; return; }
-    if (state.ownAuto) { $("ownC").value = sug.c; $("ownP").value = sug.p; }
-    const bars = ids.filter((id) => sug.ids.includes(id)).map((id) => {
-      const i = sug.ids.indexOf(id);
-      return `<div class="mix-row"><span>${name(id)}</span><span class="mix-pct"><b>${Math.round(sug.gotShare[i] * 100)}%</b> / ${Math.round(sug.share[i] * 100)}%</span>` +
-        `<span class="mix-bar"><i style="width:${(sug.share[i] * 100).toFixed(1)}%" class="want"></i><i style="width:${(sug.gotShare[i] * 100).toFixed(1)}%" class="got"></i></span></div>`;
-    }).join("");
-    $("prioOut").innerHTML =
-      `<div class="prio-sug">Suggested: <b>${sug.c}</b> Common merges and <b>${sug.p}</b> Premium merges` +
-      (state.ownAuto ? "" : ` <button type="button" class="ghost" id="useSug">Use it</button>`) + `</div>` +
-      `<div class="mix-legend"><span><i class="got"></i>you get</span><span><i class="want"></i>wanted</span></div>${bars}` +
-      `<div class="note">Shares of the chests' regular-pack value. Some items come out of the same chests${ev().key === "light" ? " (Forgehammers and Mythic Shards both come from Exquisite and Majestic chests)" : ""}, so not every mix is possible. The plan raises the items you're furthest behind on as far as it can, and anything extra is a bonus.</div>`;
-    const use = $("useSug");
-    if (use) use.onclick = () => { state.ownAuto = true; update(); };
   }
-
-  function fillTargets() {
-    const sel = $("target"); const prev = sel.value || sel.dataset.saved;
-    const ids = WV.mainItems(set());
-    sel.innerHTML = ids.map((id) => `<option value="${id}">${name(id)}</option>`).join("");
-    if (ids.map(String).includes(prev)) sel.value = prev;
-    $("pickRow").style.display = set().milestones.some((m) => WV.PICKS[m.id]) ? "" : "none";
-    $("openMatRow").style.display = ev().key === "windward" ? "" : "none";
+  // The merges for a number of voyages: the most of your wanted items (in their regular-pack value,
+  // evenly), or the most total value when none are picked.
+  function mergeFor(v) {
+    const s = set(), ch = WV.chestSplit(cfg, v), want = wantList();
+    if (want.length) {
+      const w = {}; want.forEach((id) => (w[id] = 1));
+      const sug = WV.suggestMerges(cfg, s, ch, w, unitOfFor(s, ch), openMat());
+      if (sug) return { ch, m: { c: sug.c, p: sug.p } };
+    }
+    const rows = WV.compareWays(cfg, s, ch, null, openMat());
+    const best = rows.reduce((a, r) => (val(r.items) > val(a.items) + 1e-9 ? r : a));
+    return { ch, m: best.merges };
   }
+  const memo = new Map();
+  // Chests (merged your way) and milestones for `v` voyages, and their worth.
+  function atVoyages(v) {
+    const key = `${state.event}|${v}|${wantList().join(",")}|${pickChoice()}|${openMat()}|${JSON.stringify(customChests())}`;
+    if (memo.has(key)) return memo.get(key);
+    const s = set(), { ch, m } = mergeFor(v);
+    const after = WV.afterMerge(cfg, ch, m);
+    const chests = WV.chestItems(s, after, openMat()), ms = WV.milestoneItems(s, v, pickChoice(), openMat());
+    const r = { v, ch, m: after.merges, after, chests, ms, worth: val(chests) + val(ms) };
+    if (memo.size > 3000) memo.clear();
+    memo.set(key, r);
+    return r;
+  }
+  const packItemsOf = (counts, voyager) => {
+    const m = new Map();
+    cfg.packs.forEach((k, i) => { const n = counts[i] || 0; if (n) k.extras.forEach((x) => m.set(x.id, (m.get(x.id) || 0) + x.qty * n)); });
+    if (voyager) cfg.voyagerPack.extras.forEach((x) => m.set(x.id, (m.get(x.id) || 0) + x.qty));
+    return m;
+  };
+  const comboText = (c) => cfg.packs.map((k, i) => (c.counts[i] ? `${c.counts[i]}× ${k.name.replace(" Sails Aloft Pack", "")}` : "")).filter(Boolean)
+    .concat(c.voyager ? ["Team 4 Backpack"] : []).join(" + ") || "Nothing";
 
-  // ---------- main update ----------
-  function update() {
-    renderChestNote();
-    const s = set(), base = userState();
-    const tierList = s.milestones.map((m) => m.voyages);
-    const plan = WV.milestonePlan(cfg, base, tierList);
-    if (state.goal != null && !tierList.includes(state.goal)) state.goal = null;
-    const gi = state.goal == null ? -1 : tierList.indexOf(state.goal);
-    const goal = gi >= 0 ? plan[gi] : null;
-    // Effective state = what you've bought + the packs the chosen milestone needs.
+  // ---------- main ----------
+  let pending = 0;
+  function update() { cancelAnimationFrame(pending); pending = requestAnimationFrame(run); }
+  function run() {
+    const s = set(), base = baseState();
+    const baseComp = WV.compasses(cfg, base).total;
+    const vAt = (gain) => WV.voyages(cfg, base.teams, baseComp + gain).voyages;
+    const baseV = vAt(0), baseR = atVoyages(baseV);
+    // Every mix still on sale, judged in full: chests merged your way, milestones and the packs' items.
+    const combos = WV.packCombos(cfg, base).map((c) => {
+      const r = atVoyages(vAt(c.gain));
+      return { ...c, price: c.cents / 100, v: r.v, r, extra: r.worth - baseR.worth + val(packItemsOf(c.counts, c.voyager)) };
+    });
+    renderWant(s); renderPick(s);
+    const goal = renderGoalPick(s, combos, baseR);
+    const pick = goal && goal.price ? goal : null;
+
+    // The plan: what's bought plus the goal's packs.
     const st = { teams: base.teams, banked: base.banked, bought: { ...base.bought } };
-    if (goal && !goal.reached && goal.reachable) {
-      for (const [k, n] of Object.entries(goal.add)) st.bought[k] = (st.bought[k] || 0) + n;
-      if (goal.addVoyager) st.teams = WV.voyagerTeamNo(cfg);
-    }
-    const baseSpend = WV.spendUSD(cfg, base);
-    const comp = WV.compasses(cfg, st);
-    const vo = WV.voyages(cfg, st.teams, comp.total);
-    const spend = WV.spendUSD(cfg, st);
-    const openMat = ev().key === "windward" ? $("openMat").checked : true;
-    const pickRaw = $("pick").value;
-    const pick = pickRaw === "" ? null : +pickRaw;
+    if (pick) { cfg.packs.forEach((k, i) => { if (pick.counts[i]) st.bought[k.key] = (st.bought[k.key] || 0) + pick.counts[i]; }); if (pick.voyager) st.teams = TEAM4; }
+    const comp = WV.compasses(cfg, st), vo = WV.voyages(cfg, st.teams, comp.total), R = atVoyages(vo.voyages);
+    const spend = WV.spendUSD(cfg, st), baseSpend = WV.spendUSD(cfg, base);
+    const packs = WV.packItems(cfg, st);
+    const all = new Map();
+    [R.chests, R.ms, packs].forEach((x) => { for (const [id, q] of x) all.set(id, (all.get(id) || 0) + q); });
 
-    // KPIs
-    const tiers = s.milestones.map((m) => m.voyages);
-    const reachedN = tiers.filter((v) => v <= vo.voyages).length;
-    const next = tiers.find((v) => v > vo.voyages);
-    const kpi = (l, v, sub, main) => `<div class="kpi${main ? " main" : ""}"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${sub || ""}</div></div>`;
+    const tiers = s.milestones.map((m) => m.voyages), reachedN = tiers.filter((t) => t <= vo.voyages).length, next = tiers.find((t) => t > vo.voyages);
+    const kpi = (l, v, sub) => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${sub}</div></div>`;
     $("kpis").innerHTML =
-      kpi("Voyages", fmt(vo.voyages), `${fmt(vo.sailed)} from team time + ${fmt(vo.fromCompasses)} from Compasses`, true) +
+      kpi("Voyages", fmt(vo.voyages), `${fmt(vo.sailed)} from team time + ${fmt(vo.fromCompasses)} from Compasses`) +
       kpi("Milestones", `${reachedN} / ${tiers.length}`, next ? `next at ${fmt(next)} voyages` : "all reached") +
-      kpi("Compasses", fmt(comp.total), vo.spare ? `${fmt(vo.spare)} spare toward the next voyage` : "no spare hours") +
-      kpi("Spend", usd(spend.usd), (() => {
-        const parts = boughtParts(base).map(([l, v]) => `${usd(v)} ${l}`);
-        if (goal && !goal.reached && goal.reachable) parts.push(`${usd(goal.usd)} for ${fmt(goal.voyages)}`);
-        return parts.length ? parts.join(" + ") : "nothing bought yet";
-      })() +
-        (spend.teamGems ? ` · ${fmt(spend.teamGems)} gems on teams` : ""));
-    renderGoal(s, gi, goal, baseSpend, spend);
-    $("spendTag").textContent = `${st.teams} team${st.teams > 1 ? "s" : ""}`;
-    $("msTag").textContent = `${reachedN} of ${tiers.length} reached`;
-    $("chestTag").textContent = `${fmt(vo.voyages)} chests`;
-    $("compBreak").textContent =`Compasses: ${fmt(comp.free)} free (1 a day) + ${fmt(comp.banked)} banked + ${fmt(comp.packs)} from packs` +
-      (comp.voyager ? ` + ${fmt(comp.voyager)} from the Backpack` : "") +
-      `. Each team sails ${cfg.eventDays * 24} hours on its own; each voyage takes ${cfg.voyageHours} hours and each Compass adds ${cfg.hoursPerCompass} hour.`;
+      kpi("Compasses", fmt(comp.total), vo.spare ? `${fmt(vo.spare)} spare toward the next voyage` : "none spare") +
+      kpi("Spend", usd(spend.usd), spend.usd ? [baseSpend.usd ? `${usd(baseSpend.usd)} bought` : "", pick ? `${usd(pick.price)} for the goal` : ""].filter(Boolean).join(" + ") : "free to play");
+    $("runTag").textContent = `${st.teams} teams · ${fmt(vo.voyages)} voyages`;
+    $("compBreak").textContent = `Compasses: ${fmt(comp.free)} free + ${fmt(comp.banked)} banked + ${fmt(comp.packs)} from packs` + (comp.voyager ? ` + ${fmt(comp.voyager)} from the Backpack` : "") +
+      `. Each team sails ${cfg.eventDays * 24} hours; a voyage takes ${cfg.voyageHours} hours and each Compass adds ${cfg.hoursPerCompass} hour. Teams 2 and 3 cost 12,000 gems, which isn't counted in what you pay.`;
+    $("team4Note").textContent = state.team4 ? "Counted: 120 more sailing hours, 60 Compasses and the Backpack's items." : "Your budget adds it when it's worth it: it brings a whole extra team (15 voyages) and 60 Compasses for $4.99.";
+    $("haveTag").textContent = `${base.teams} teams · ${fmt(baseComp)} Compasses`;
 
-    renderMilestones(s, plan, gi);
-    const ch = WV.chestSplit(cfg, vo.voyages);
-    renderPriorities(s, ch, openMat);
-    renderWays(s, ch, openMat);
-    const effItems = renderTotals(s, st, ch, vo.voyages, pick, openMat);
-    let goalCmp = null;
-    if (goal && !goal.reached && goal.reachable) {
-      const bvo = WV.voyages(cfg, base.teams, WV.compasses(cfg, base).total).voyages;
-      const baseItems = itemsFor(s, base, bvo, state._chosen.way, pick, openMat).all;
-      goalCmp = { goal, extra: WV.valueItems(effItems, values.map).total - WV.valueItems(baseItems, values.map).total };
-    }
-    renderValue(effItems, spend, goalCmp);
+    renderGoal(s, goal, pick, vo, baseSpend);
+    renderMilestones(s, vo.voyages);
+    renderHow(s, R, vo, st);
+    renderWays(s, R);
+    renderTotals(R, packs);
+    renderValue(all, spend, pick ? { price: pick.price, extra: pick.extra } : null);
+    renderMore(moreOptions(st, comp.total, R));
+    $("chestSrc").textContent = customChests() ? "Custom amounts" : `Defaults for ${dayRange(baseSet())} · change them for your server age`;
     save();
   }
 
-  // All items for a state, using a merge plan key.
-  function itemsFor(s, stt, have, way, pick, openMat) {
-    const ch = WV.chestSplit(cfg, have);
-    const m = way === "own" ? { c: num("ownC", 0, 1e6), p: num("ownP", 0, 1e6) } : WV.mergesFor(cfg, way, ch);
-    const chests = WV.chestItems(s, WV.afterMerge(cfg, ch, m), openMat);
-    const ms = WV.milestoneItems(s, have, pick, openMat);
-    const packs = WV.packItems(cfg, stt);
-    const all = new Map();
-    [chests, ms, packs].forEach((x) => { for (const [id, q] of x) all.set(id, (all.get(id) || 0) + q); });
-    return { chests, ms, packs, all };
+  // ---------- step 1 ----------
+  const COLORS = ["c-amber", "c-green", "c-coral", "c-stone"];
+  function renderWant(s) {
+    const ids = WV.mainItems(s), want = wantList(), R = atVoyages(WV.voyages(cfg, baseState().teams, WV.compasses(cfg, baseState()).total).voyages);
+    $("want").innerHTML = ids.map((id, i) => {
+      const on = want.includes(id), u = WV.unitValue(id, values.map);
+      return `<button type="button" class="ctile ptile ${COLORS[i % COLORS.length]}${on ? " picked" : ""}" data-id="${id}" aria-pressed="${on}">` +
+        `<span class="ct-top"><span class="ct-name">${itemIcon(name(id), "ct-ic")}<span>${name(id)}</span></span><span class="pt-check">${on ? "✓" : ""}</span></span>` +
+        `<span class="pt-rank">${u && u.unit ? `${usdItem(u.unit)} each` : "not priced"}</span></button>`;
+    }).join("");
+    $("openMatRow").style.display = ev().key === "windward" ? "" : "none";
+  }
+  function renderPick(s) {
+    const show = hasPick();
+    $("pickBox").hidden = !show;
+    $("planLetter").textContent = show ? "c" : "b";
+    if (!show) return;
+    const opts = WV.PICKS[510023], cur = pickChoice();
+    $("pickTiles").innerHTML = opts.map((o, i) => {
+      const u = WV.unitValue(o.id, values.map), on = cur === i;
+      return `<button type="button" class="ctile ptile c-amber${on ? " picked" : ""}" data-pick="${i}" aria-pressed="${on}">` +
+        `<span class="ct-top"><span class="ct-name">${itemIcon(name(o.id), "ct-ic")}<span>${qtyName(o.qty, o.id)}</span></span><span class="pt-check">${on ? "✓" : ""}</span></span>` +
+        `<span class="pt-rank">${u && u.unit ? `worth ${usd(u.unit * o.qty)} a chest` : "not priced"}</span></button>`;
+    }).join("");
   }
 
-  // ---------- regular-pack prices ----------
-  const values = { map: WV.VALUES_SNAPSHOT, live: false, error: null };
-  async function loadValues() {
-    try {
-      const res = await fetch(WV.VALUES_URL);
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const m = WV.parseValues(await res.text());
-      if (!Object.keys(m).length) throw new Error("empty sheet");
-      values.map = m; values.live = true;
-    } catch (e) { values.error = e.message || String(e); }
-    update();
+  const BUDGETS = [0, 5, 10, 20, 50, 100, 200, 400];
+  const bestWithin = (combos, b) => combos.filter((c) => c.price <= b + 1e-9)
+    .reduce((a, c) => (!a || c.extra > a.extra + 1e-9 || (Math.abs(c.extra - a.extra) < 1e-9 && c.price < a.price) ? c : a), null);
+  function renderGoalPick(s, combos, baseR) {
+    document.querySelectorAll(".goal-tabs [data-mode]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === state.mode)));
+    $("paneBudget").hidden = state.mode !== "budget";
+    $("paneMs").hidden = state.mode !== "milestone";
+    if (state.mode === "milestone") return renderMsCards(s, combos, baseR);
+    const rows = [];
+    for (const b of BUDGETS) {
+      const c = bestWithin(combos, b);
+      if (b && (!c || !c.price || (rows.length && c.price <= rows[rows.length - 1].price + 1e-9))) continue;
+      rows.push({ ...c, budget: b, ratio: c.price ? c.extra / c.price : null });
+    }
+    const best = rows.filter((r) => r.ratio).reduce((a, r) => (!a || r.ratio > a.ratio ? r : a), null), maxR = best ? best.ratio : 1;
+    const want = wantList();
+    const gets = (r) => want.length ? want.map((id) => `${fmt(Math.floor((r.r.chests.get(id) || 0) + (r.r.ms.get(id) || 0)))} ${name(id)}`).join(" · ") : `${fmt(r.v)} voyages`;
+    $("budgets").innerHTML = rows.map((o) => {
+      const on = state.budget != null && Math.abs(state.budget - o.budget) < 1e-9;
+      return `<button type="button" class="brow" data-b="${o.budget}" aria-pressed="${on}">` +
+        `<span class="b-amt">${o.budget ? "$" + fmt(o.budget) : "Free"}${o.price && Math.abs(o.price - o.budget) > 0.005 ? `<small>spend ${usd(o.price)}</small>` : ""}</span>` +
+        `<span class="b-get">${gets(o)}<small>${want.length ? `${fmt(o.v)} voyages · ` : ""}${o.price ? comboText(o) : "your free and banked Compasses"}</small></span>` +
+        `<span class="b-val">${o.ratio ? `${fmt(o.ratio, 1)}× value${o === best ? '<span class="b-best">best</span>' : ""}<span class="b-bar" style="width:${Math.max(8, Math.round((o.ratio / maxR) * 64))}px"></span>` : `<small>no spend</small>`}</span></button>`;
+    }).join("");
+    if (state.budget == null) return null;
+    const c = bestWithin(combos, state.budget);
+    return c && c.price ? c : { price: 0, none: true };
+  }
+  // Milestone cards: cumulative rewards; the ones you already reach fold into one.
+  function renderMsCards(s, combos, baseR) {
+    const ms = s.milestones;
+    const freeTo = ms.reduce((a, m, i) => (m.voyages <= baseR.v ? i : a), -1);
+    const cheapest = (mi) => combos.filter((c) => c.price && c.v >= ms[mi].voyages).sort((a, b) => a.price - b.price || b.extra - a.extra)[0] || null;
+    const cards = [];
+    if (freeTo >= 0) cards.push({ mi: freeTo, free: true });
+    for (let mi = freeTo + 1; mi < ms.length; mi++) cards.push({ mi, c: cheapest(mi) });
+    if (state.goal != null && !cards.some((x) => !x.free && x.c && ms[x.mi].voyages === state.goal)) state.goal = null;
+    $("msPick").innerHTML = cards.map((x) => {
+      const rw = new Map(); ms.slice(0, x.mi + 1).forEach((m) => rw.set(m.id, (rw.get(m.id) || 0) + m.qty));
+      const rwHtml = [...rw].map(([id, q]) => `<span>${itemIcon(name(id))}${qtyName(q, id)}</span>`).join("");
+      const title = x.free && x.mi ? `Up to ${fmt(ms[x.mi].voyages)} voyages` : `${fmt(ms[x.mi].voyages)} voyages`;
+      const on = !x.free && state.goal === ms[x.mi].voyages;
+      const cost = x.free ? `Free<small>with what you have</small>` : x.c ? `${usd(x.c.price)}<small>${comboText(x.c)}</small>` : `Out of reach<small>not enough packs left</small>`;
+      const valTxt = x.free ? `<span class="cc-val">Worth ${usd(baseR.worth)}</span>`
+        : x.c ? `<span class="cc-val">Worth ${usd(x.c.r.worth + val(packItemsOf(x.c.counts, x.c.voyager)))} · <b>${fmt(x.c.extra / x.c.price, 1)}×</b> the price</span>` : "";
+      return `<button type="button" class="ch-card ${x.free ? "free" : x.c ? "" : "out"}" data-v="${ms[x.mi].voyages}" aria-pressed="${on}" ${x.free || !x.c ? "disabled" : ""}>` +
+        `<span class="cc-top">${title}</span><span class="cc-rw">${rwHtml}</span><span class="cc-cost">${cost}</span>${valTxt}</button>`;
+    }).join("");
+    if (state.goal == null) return null;
+    return cards.find((x) => !x.free && ms[x.mi].voyages === state.goal).c;
   }
 
-  const usdItem = (n) => (n >= 1 ? usd(n) : "$" + n.toFixed(4));
+  // ---------- step 3 ----------
+  function renderGoal(s, goal, pick, vo, baseSpend) {
+    const box = $("goalBox");
+    if (!goal) { box.innerHTML = `<div class="goal-empty">No goal yet: this is what you have, sailed out. Pick a budget or a milestone under Your goal to see what to buy.</div>`; return; }
+    const kicker = state.mode === "budget" ? `Goal · ${usd(state.budget)} budget` : `Goal · ${fmt(state.goal)} voyages`;
+    const title = state.mode === "budget" ? (pick ? `Best buy for ${usd(state.budget)}` : state.budget ? "Nothing to buy" : "Free to play") : `Cheapest way to ${fmt(state.goal)} voyages`;
+    let body;
+    if (!pick) body = `<div class="goal-line">${!state.budget ? "No packs: your free and banked Compasses, sailed out." : state.budget < 4.99 ? "The cheapest pack is $4.99, so this budget buys nothing." : "Every pack is already bought."}</div>`;
+    else {
+      const lines = cfg.packs.map((k, i) => (pick.counts[i] ? `<li><span>${pick.counts[i]}× ${k.name} <span class="pk-note">${fmt(k.compasses * pick.counts[i])} Compasses</span></span><span>${usd(k.priceUSD * pick.counts[i])}</span></li>` : "")).join("") +
+        (pick.voyager ? `<li><span>${cfg.voyagerPack.name} <span class="pk-note">Team 4 + ${fmt(cfg.voyagerPack.compasses)} Compasses · buy it on day 1</span></span><span>${usd(cfg.voyagerPack.priceUSD)}</span></li>` : "");
+      body = `<ul class="buy-list">${lines}</ul><div class="goal-total"><span>To buy</span><b>${usd(pick.price)}</b></div>` +
+        (baseSpend.usd ? `<div class="goal-sub"><span>Already bought</span><span>${usd(baseSpend.usd)}</span></div>` : "") +
+        `<div class="note">${fmt(vo.voyages)} voyages in all${vo.spare ? `, with ${fmt(vo.spare)} Compass${vo.spare === 1 ? "" : "es"} spare` : ""}.${pick.voyager ? " Buy the Backpack early: Team 4 only sails from when you get it." : ""}</div>`;
+    }
+    box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">${kicker}</div><div class="goal-title">${title}</div></div><button class="ghost" type="button" id="clearGoal">Clear</button></div>${body}`;
+    $("clearGoal").onclick = clearGoal;
+  }
+  function clearGoal() { state.budget = null; state.goal = null; $("budgetOther").value = ""; update(); }
 
+  const wayLabel = (m, ch) => {
+    const k = ["open", "mergeCommon", "mergePremium", "mergeAll"].find((w) => { const x = WV.mergesFor(cfg, w, ch); return x.c === m.c && x.p === m.p; });
+    return k ? WV.WAY_LABELS[k] : "Custom merges";
+  };
+  // The merging strategy, step by step, and a popup comparing the ways to merge.
+  function renderHow(s, R, vo, st) {
+    const { c, p } = R.m, a = R.after, want = wantList();
+    const steps = [`Keep all ${st.teams} teams sailing the whole event, and use your Compasses as you get them: each adds 1 hour, and every 8 hours is another voyage.`];
+    if (c) steps.push(`Merge <b>${fmt(c * 3)} Common</b> chests into <b>${fmt(c)} Premium</b> (3 for 1).`);
+    if (p) steps.push(`Merge <b>${fmt(p * 3)} Premium</b> chests into <b>${fmt(p)} Exquisite or Majestic</b> (3 for 1: 75% Exquisite, 25% Majestic).`);
+    if (!c && !p) steps.push(`<b>Don't merge.</b> Open every chest as it comes.`);
+    const left = [["common", "Common"], ["premium", "Premium"], ["exquisite", "Exquisite"], ["majestic", "Majestic"]].filter(([k]) => a[k] > 0.05).map(([k, l]) => `<span class="t-${k}">${fmt(a[k], a[k] % 1 ? 1 : 0)} ${l}</span>`);
+    if (c || p) steps.push(`<b>Open the rest:</b> ${left.join(", ")}.`);
+    if (hasPick()) { const pc = pickChoice(), o = pc == null ? null : WV.PICKS[510023][pc]; steps.push(o ? `Turn each Gear Boost Custom Chest into <b>${qtyName(o.qty, o.id)}</b>.` : `Choose what to turn your Gear Boost Custom Chests into under Your goal.`); }
+    if (p >= 3) { const rg = WV.exquisiteRange(cfg, p); steps.push(`Merging is luck: with ${fmt(p)} Premium merges, 8 in 10 players get ${rg.low}–${rg.high} Exquisite and the rest Majestic.`); }
+    $("howSteps").innerHTML = steps.map((t) => `<li>${t}</li>`).join("");
+    $("howTag").textContent = wayLabel(R.m, R.ch);
+    $("howWhy").innerHTML = `<b>Why this way:</b> ` + (want.length
+      ? `you want ${want.map(name).join(" and ")} most, so these merges get you as much of ${want.length > 1 ? "them, evenly by their worth," : "it"} as your ${fmt(vo.voyages)} chests allow. Change your items under Your goal to see a different plan.`
+      : `you haven't picked favourite items, so these merges get the most total value from your ${fmt(vo.voyages)} chests. Pick items under Your goal to aim for them.`) + ` Tap ⓘ to compare.`;
+    // Popup
+    const rows = WV.compareWays(cfg, s, R.ch, R.m, openMat());
+    const measure = (items) => (want.length ? want.reduce((t, id) => t + (items.get(id) || 0) * unitOfFor(s, R.ch)(id), 0) : val(items));
+    const list = rows.map((r) => ({ label: r.way === "own" ? "Your plan" : WV.WAY_LABELS[r.way], own: r.way === "own", items: r.items, merges: r.merges, score: measure(r.items), total: val(r.items) }))
+      .filter((r, i, arr) => r.own || !(r.merges.c === R.m.c && r.merges.p === R.m.p));
+    const plan = list.find((r) => r.own); plan.label = wayLabel(R.m, R.ch) === "Custom merges" ? "Your plan" : wayLabel(R.m, R.ch);
+    list.sort((x, y) => y.score - x.score);
+    const maxS = Math.max(...list.map((r) => r.score), 0.01);
+    $("howDlgSub").textContent = `Your ${fmt(vo.voyages)} chests (about ${fmt(R.ch.common)} Common and ${fmt(R.ch.premium)} Premium), ` + (want.length ? `measured by the ${want.map(name).join(" and ")} you get:` : `measured by the total worth you get:`);
+    $("howChart").innerHTML = list.map((r) => `<div class="hc-row${r.own ? " on" : ""}">` +
+      `<div class="hc-head"><b>${r.label}${r.own ? '<span class="verdict v-great">your plan</span>' : ""}</b><span>${want.length ? want.map((id) => `${fmt(r.items.get(id) || 0, 0)} ${name(id)}`).join(" · ") : usd(r.total)}</span></div>` +
+      `<div class="hc-bar"><i style="width:${Math.round((r.score / maxS) * 100)}%"></i></div>` +
+      `<small>${r.merges.c} Common and ${r.merges.p} Premium merges · chests worth ${usd(r.total)}</small></div>`).join("");
+    $("howDlgNote").innerHTML = `Chest items only; milestones and packs are the same whichever way you merge. Exquisite and Majestic chests are averages (75% / 25%).`;
+  }
+
+  function renderWays(s, R) {
+    const rows = WV.compareWays(cfg, s, R.ch, R.m, openMat()), items = WV.mainItems(s);
+    const th = (t) => `<th>${t}</th>`, cc = (n, k) => `<span class="t-${k}">${fmt(n, n % 1 ? 1 : 0)}</span>`;
+    $("waysTbl").innerHTML = `<thead><tr>${th("Way")}${th("Merges<br>C / P")}${th("Open")}${items.map((id) => th(name(id))).join("")}${th("Worth")}</tr></thead><tbody>` +
+      rows.map((r) => `<tr class="${r.way === "own" ? "chosen" : ""}"><td>${r.way === "own" ? "Your plan" : WV.WAY_LABELS[r.way]}</td><td>${r.merges.c} / ${r.merges.p}</td>` +
+        `<td>${cc(r.common, "common")} · ${cc(r.premium, "premium")} · ${cc(r.exquisite, "exquisite")} · ${cc(r.majestic, "majestic")}</td>` +
+        items.map((id) => `<td>${fmt(r.items.get(id) || 0, 0)}</td>`).join("") + `<td>${usd(val(r.items))}</td></tr>`).join("") + "</tbody>";
+    $("waysNote").innerHTML = `"Open" is the chests left to open after merging: <span class="t-common">Common</span> · <span class="t-premium">Premium</span> · <span class="t-exquisite">Exquisite</span> · <span class="t-majestic">Majestic</span>. Chest items only.`;
+    $("chestTag").textContent = `${fmt(R.v)} chests`;
+  }
+
+  // The value of buying more: one more of each of the 4 cheapest packs with room, on top of the plan.
+  function moreOptions(st, compTotal, R) {
+    const vAt = (teams, extra) => WV.voyages(cfg, teams, compTotal + extra).voyages;
+    const out = cfg.packs.filter((k) => (st.bought[k.key] || 0) < k.limit).map((k) => {
+      const r2 = atVoyages(vAt(st.teams, k.compasses));
+      return { name: k.name, price: k.priceUSD, extra: r2.worth - R.worth + val(new Map(k.extras.map((x) => [x.id, x.qty]))), sub: `${fmt(k.compasses)} Compasses · +${fmt(r2.v - R.v)} voyages` };
+    });
+    if (st.teams < TEAM4) {
+      const r2 = atVoyages(vAt(TEAM4, cfg.voyagerPack.compasses));
+      out.push({ name: cfg.voyagerPack.name, price: cfg.voyagerPack.priceUSD, extra: r2.worth - R.worth + val(packItemsOf([], true)), sub: `Team 4 + ${fmt(cfg.voyagerPack.compasses)} Compasses · +${fmt(r2.v - R.v)} voyages` });
+    }
+    return out;
+  }
+  const verdict = (r) => (r >= 2 ? ["v-great", "Great value"] : r >= 1.3 ? ["v-good", "Good value"] : r >= 1 ? ["v-even", "About break-even"] : ["v-poor", "Not worth it"]);
+  function renderMore(all) {
+    const opts = all.slice().sort((a, b) => a.price - b.price).slice(0, 4);
+    opts.forEach((o) => (o.ratio = o.price > 0 ? Math.max(0, o.extra) / o.price : 0));
+    opts.sort((a, b) => b.ratio - a.ratio || a.price - b.price);
+    const best = opts[0], maxR = Math.max(2, ...opts.map((o) => o.ratio));
+    $("moreTag").textContent = best ? `Best next: ${fmt(best.ratio, 1)}×` : "Nothing left";
+    $("moreSum").innerHTML = !best ? "Every pack is already in your plan or bought, so there's nothing more to buy."
+      : best.ratio >= 1.3 ? `Buying more is still worth it. The best next buy is <b>${best.name}</b> for ${usd(best.price)}: it adds <b>${usd(best.extra)}</b> of value (${fmt(best.ratio, 1)}× what it costs).`
+      : best.ratio >= 1 ? `Buying more is about break-even now. The best next buy, <b>${best.name}</b> for ${usd(best.price)}, adds ${usd(best.extra)} of value.`
+      : `Buying more isn't worth it now. Even the best next buy, <b>${best.name}</b> for ${usd(best.price)}, adds only ${usd(Math.max(0, best.extra))} of value.`;
+    $("moreList").innerHTML = opts.map((o) => {
+      const [cls, word] = verdict(o.ratio);
+      return `<div class="mrow ${cls}"><span class="m-name">${o.name}<span class="verdict">${word}</span><small>${usd(o.price)} · ${o.sub}</small></span>` +
+        `<span class="m-val">+${usd(Math.max(0, o.extra))}<small>${fmt(o.ratio, 1)}× its price</small></span>` +
+        `<span class="m-bar"><i style="width:${Math.min(100, Math.round((o.ratio / maxR) * 100))}%"></i></span></div>`;
+    }).join("");
+  }
+
+  // ---------- the details ----------
+  function renderMilestones(s, have) {
+    let reached = 0;
+    $("msTbl").innerHTML = `<thead><tr><th>Voyages</th><th class="l">Reward</th><th>Status</th></tr></thead><tbody>` +
+      s.milestones.map((m) => {
+        const ok = m.voyages <= have; if (ok) reached++;
+        return `<tr class="${ok ? "reached" : ""}"><td>${fmt(m.voyages)}</td><td class="l">${itemIcon(name(m.id))}${qtyName(m.qty, m.id)}</td><td>${ok ? '<span class="covered">Reached</span>' : `${fmt(m.voyages - have)} more`}</td></tr>`;
+      }).join("") + "</tbody>";
+    $("msTag").textContent = `${reached} of ${s.milestones.length} reached`;
+  }
+  function renderTotals(R, packs) {
+    const groups = [R.chests, R.ms, packs], ids = [];
+    groups.forEach((m) => { for (const id of m.keys()) if (!ids.includes(id)) ids.push(id); });
+    const tot = (id) => groups.reduce((a, m) => a + (m.get(id) || 0), 0);
+    ids.sort((a, b) => ([101, 100003, 200102, 200103, 620001, 620002].includes(a) ? 1 : 0) - ([101, 100003, 200102, 200103, 620001, 620002].includes(b) ? 1 : 0) || tot(b) - tot(a));
+    const c = (v) => `<td>${v ? fmt(v) : "—"}</td>`;
+    const worth = (id) => { const u = WV.unitValue(id, values.map); return u ? usd(u.unit * tot(id)) : "—"; };
+    $("totalTbl").innerHTML = `<thead><tr><th>Item</th><th>Chests</th><th>Milestones</th><th>Packs</th><th>Total</th><th>Worth</th></tr></thead><tbody>` +
+      (ids.length ? ids.map((id) => `<tr><td>${itemIcon(name(id))}${name(id)}</td>${c(R.chests.get(id))}${c(R.ms.get(id))}${c(packs.get(id))}<td><b>${fmt(tot(id))}</b></td><td>${worth(id)}</td></tr>`).join("")
+        : `<tr><td colspan="6" class="note">Nothing yet.</td></tr>`) + "</tbody>";
+    $("getTag").textContent = `${ids.length} items`;
+  }
   function renderValue(items, spend, goalCmp) {
     const v = WV.valueItems(items, values.map);
     const ratio = spend.usd > 0 ? v.total / spend.usd : null;
-    const kpi = (l, val, sub) => `<div class="kpi"><div class="label">${l}</div><div class="value">${val}</div><div class="sub">${sub}</div></div>`;
+    const kpi = (l, x, sub) => `<div class="kpi"><div class="label">${l}</div><div class="value">${x}</div><div class="sub">${sub}</div></div>`;
     $("valueKpis").innerHTML =
       kpi("Worth in regular packs", usd(v.total), "what these items cost in normal packs") +
-      kpi("You spend", usd(spend.usd), spend.usd > 0 ? "on Sails Aloft packs" : "free to play") +
-      kpi("Value", ratio == null ? "Free" : `${fmt(ratio, 1)}×`, ratio == null ? "nothing spent" : ratio >= 1 ? `${usd(v.total - spend.usd)} more than you pay` : `${usd(spend.usd - v.total)} less than you pay`);
-    $("valueTag").textContent = values.live ? "Live prices" : "Saved prices";
-    $("goalValue").innerHTML = goalCmp
-      ? `The packs for <b>${fmt(goalCmp.goal.voyages)} voyages</b> cost <b>${usd(goalCmp.goal.usd)}</b> and add items worth <b>${usd(goalCmp.extra)}</b> in regular packs` +
-        (goalCmp.goal.usd > 0 ? ` (${fmt(goalCmp.extra / goalCmp.goal.usd, 1)}× what you pay).` : ".")
-      : "";
-    $("goalValue").style.display = goalCmp ? "" : "none";
+      kpi("You spend", usd(spend.usd), spend.usd > 0 ? "on packs" : "free to play") +
+      kpi("Value", ratio == null ? "Free" : `${fmt(Math.floor(ratio * 100) / 100, 2)}×`, ratio == null ? "nothing spent" : ratio >= 1 ? `${usd(v.total - spend.usd)} more than you pay` : `${usd(spend.usd - v.total)} less than you pay`);
+    $("valueTag").textContent = ratio == null ? `Worth ${usd(v.total)} · free` : `Worth ${usd(v.total)} · ${fmt(ratio, 1)}× what you pay`;
+    renderPlanValue(v, spend.usd, ratio, goalCmp);
     $("valueTbl").innerHTML = `<thead><tr><th>Item</th><th>Qty</th><th>Regular price each</th><th>Worth</th></tr></thead><tbody>` +
       (v.rows.length ? v.rows.map((r) => `<tr><td>${itemIcon(name(r.id))}${name(r.id)}</td><td>${fmt(r.qty)}</td><td>${usdItem(r.unit)}</td><td><b>${usd(r.value)}</b></td></tr>`).join("")
         : `<tr><td colspan="4" class="note">Nothing yet.</td></tr>`) + "</tbody>";
     $("valueNote").innerHTML = (v.unpriced.length ? `Not priced on the masterlist, so not counted: ${v.unpriced.map((u) => `${fmt(u.qty)} ${name(u.id)}`).join(", ")}. ` : "") +
-      `A Gear Boost Custom Chest you keep is valued at its best pick. 5m speedups are 1/12 of a 1h speedup. ` +
+      `A Gear Boost Custom Chest you haven't picked for is valued at its best pick. 5m speedups are 1/12 of a 1h speedup. ` +
       (values.live ? `Prices load live from <a href="${WV.VALUES_PAGE}" target="_blank" rel="noopener">Mira's KS Value Guide masterlist</a>.`
-        : `Couldn't load the live <a href="${WV.VALUES_PAGE}" target="_blank" rel="noopener">masterlist</a>${values.error ? ` (${values.error})` : ""}, so these are the prices saved on 2026-11-17.`);
+        : `Couldn't load the live <a href="${WV.VALUES_PAGE}" target="_blank" rel="noopener">masterlist</a>${values.error ? ` (${values.error})` : ""}, so these are saved prices.`);
+  }
+  function renderPlanValue(v, pay, ratio, goalCmp) {
+    const top = Math.max(v.total, pay, 0.01), w = (x) => `${Math.round((x / top) * 100)}%`, shown = v.rows.slice(0, 5);
+    $("planValue").innerHTML =
+      `<div class="pv-top"><div><div class="pv-kicker">Everything you get is worth</div><div class="pv-big">${usd(v.total)}</div><div class="pv-kicker">in regular packs</div></div>` +
+      (ratio == null ? `<div class="pv-ratio">Free<small>nothing spent</small></div>` : `<div class="pv-ratio${ratio < 1 ? " low" : ""}">${fmt(ratio, 1)}×<small>what you pay</small></div>`) + `</div>` +
+      (pay > 0 ? `<div class="pv-bars"><span>You pay</span><i style="width:${w(pay)}"></i><b>${usd(pay)}</b><span>You get</span><i class="worth" style="width:${w(v.total)}"></i><b>${usd(v.total)}</b></div>` : "") +
+      (goalCmp && goalCmp.price > 0 ? `<p class="pv-note">The goal's packs cost <b>${usd(goalCmp.price)}</b> and add <b>${usd(goalCmp.extra)}</b> of value (${fmt(goalCmp.extra / goalCmp.price, 1)}× what they cost).</p>` : "") +
+      `<ul class="pv-items">${shown.map((r) => `<li>${itemIcon(name(r.id))}<span>${fmt(r.qty)} ${name(r.id)}</span><b>${usd(r.value)}</b></li>`).join("")}` +
+      (v.rows.length > shown.length ? `<li class="pv-none"><span>+ ${v.rows.length - shown.length} more worth ${usd(v.rows.slice(5).reduce((a, r) => a + r.value, 0))}</span></li>` : "") +
+      (v.unpriced.length ? `<li class="pv-none"><span>Not priced, not counted: ${v.unpriced.map((x) => `${fmt(x.qty)} ${name(x.id)}`).join(", ")}</span></li>` : "") + `</ul>`;
   }
 
-  const packShort = (k) => cfg.packs.find((x) => x.key === k).name.replace(" Sails Aloft Pack", "");
-
-  function chooseGoal(v) {
-    state.goal = state.goal === v ? null : v;
-    update();
-  }
-
-  // What you've already paid for, by kind: [label, usd]
-  function boughtParts(st) {
-    const parts = [];
-    if (st.teams >= WV.voyagerTeamNo(cfg)) parts.push(["4th team", cfg.voyagerPack.priceUSD]);
-    const packs = cfg.packs.reduce((a, k) => a + k.priceUSD * (st.bought[k.key] || 0), 0);
-    if (packs > 0) parts.push(["Sails Aloft packs", packs]);
-    return parts;
-  }
-
-  function renderGoal(s, gi, goal, baseSpend, spend) {
-    const box = $("goalBox");
-    if (!goal) {
-      box.innerHTML = `<div class="goal-empty">Tap a milestone below to see the packs you need to reach it.</div>`;
-      return;
-    }
-    const m = s.milestones[gi];
-    const reward = `${fmt(m.qty)}× ${name(m.id)}`;
-    const clear = `<button class="ghost" type="button" id="clearGoal">Clear</button>`;
-    let body;
-    if (goal.reached) {
-      body = `<div class="goal-line"><span class="ok">✓ Already reached</span> with what you have. Nothing more to buy.</div>`;
-    } else if (!goal.reachable) {
-      body = `<div class="goal-line">Out of reach: you'd need ${fmt(goal.missing)} more Compasses than every pack you can still buy gives.</div>`;
-    } else {
-      const lines = Object.entries(goal.add).map(([k, n]) => {
-        const p = cfg.packs.find((x) => x.key === k);
-        return `<li><span>${n}× ${p.name}</span><span>${usd(p.priceUSD * n)}</span></li>`;
-      });
-      if (goal.addVoyager) lines.push(`<li><span>1× ${cfg.voyagerPack.name} (4th team)</span><span>${usd(cfg.voyagerPack.priceUSD)}</span></li>`);
-      body = `<ul class="buy-list">${lines.join("")}</ul>
-        <div class="goal-total"><span>To buy</span><b>${usd(goal.usd)}</b></div>
-        ${baseSpend.usd > 0 ? boughtParts(userState()).map(([l, v]) => `<div class="goal-sub"><span>Already bought: ${l}</span><span>${usd(v)}</span></div>`).join("") +
-        `<div class="goal-sub"><span>Total spend</span><span>${usd(spend.usd)}</span></div>` : ""}
-        <div class="note">${fmt(goal.short)} voyages short today (${fmt(goal.compassesNeeded)} Compasses). These packs leave ${fmt(goal.spare)} Compasses spare.</div>`;
-    }
-    box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">Goal</div><div class="goal-title">${fmt(goal.voyages)} voyages · ${reward}</div></div>${clear}</div>${body}`;
-    $("clearGoal").onclick = () => chooseGoal(goal.voyages);
-  }
-
-  function renderMilestones(s, plan, gi) {
-    const firstShort = plan.findIndex((p) => !p.reached);
-    const tbl = $("msTbl"); tbl.innerHTML = "";
-    const head = tbl.createTHead().insertRow();
-    ["Voyages", "Reward", "Cost to reach"].forEach((h, i) => { const th = document.createElement("th"); th.textContent = h; if (i === 1) th.className = "l"; head.appendChild(th); });
-    const tb = tbl.createTBody();
-    s.milestones.forEach((m, i) => {
-      const p = plan[i];
-      const tr = tb.insertRow();
-      const cls = ["pickable"];
-      if (i === gi) cls.push("goal");
-      else if (p.reached) cls.push("reached");
-      else if (i === firstShort && gi < 0) cls.push("next");
-      tr.className = cls.join(" ");
-      tr.tabIndex = 0;
-      tr.setAttribute("role", "button");
-      tr.setAttribute("aria-pressed", String(i === gi));
-      tr.setAttribute("aria-label", `Goal: ${m.voyages} voyages`);
-      tr.addEventListener("click", () => chooseGoal(m.voyages));
-      tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chooseGoal(m.voyages); } });
-      tr.insertCell().textContent = fmt(m.voyages);
-      const rc = tr.insertCell(); rc.className = "l"; rc.innerHTML = `${itemIcon(name(m.id))}${fmt(m.qty)}× ${name(m.id)}`;
-      const sc = tr.insertCell();
-      if (p.reached) sc.innerHTML = `<span class="covered">Covered</span>`;
-      else if (!p.reachable) sc.textContent = "Out of reach";
-      else sc.innerHTML = `<b>${usd(p.usd)}</b>`;
-    });
-  }
-
-  function chestCell(n, k) { return `<span class="t-${k}">${fmt(n)}</span>`; }
-
-  function renderWays(s, ch, openMat) {
-    const sel = $("way").value;
-    const target = +$("target").value;
-    const own = { c: num("ownC", 0, 1e6), p: num("ownP", 0, 1e6) };
-    $("ownBox").classList.toggle("show", sel === "own");
-    $("targetRow").style.display = sel === "own" ? "none" : "";
-    $("ownCmax").textContent = `max ${WV.maxCommonMerges(cfg, ch)}`;
-    const ownClamped = WV.clampMerges(cfg, own, ch);
-    $("ownPmax").textContent = `max ${WV.maxPremiumMerges(cfg, ch, ownClamped.c)}`;
-
-    const rows = WV.compareWays(cfg, s, ch, sel === "own" ? own : null, openMat);
-    const items = WV.mainItems(s);
-    const best = {};
-    items.forEach((id) => { best[id] = Math.max(...rows.filter((r) => r.way !== "own").map((r) => r.items.get(id) || 0)); });
-    const bestForTarget = rows.filter((r) => r.way !== "own").reduce((a, b) => ((b.items.get(target) || 0) > (a.items.get(target) || 0) + 1e-9 ? b : a));
-    const chosen = sel === "best" ? bestForTarget : rows.find((r) => r.way === sel) || bestForTarget;
-    state.chosenWay = chosen.way;
-
-    const total = ch.common + ch.premium;
-    $("chestNote").innerHTML = total === 0
-      ? "No voyages yet, so no chests."
-      : `${fmt(total)} voyages bring back about ${chestCell(ch.common, "common")} <span class="t-common">Common</span> and ${chestCell(ch.premium, "premium")} <span class="t-premium">Premium</span> chests (90% / 10%). ` +
-        (sel === "best" ? `Best for <b>${name(target)}</b>: <b>${WV.WAY_LABELS[bestForTarget.way]}</b>.` : `Using <b>${WV.WAY_LABELS[chosen.way]}</b>.`);
-
-    const th = (t, l) => `<th${l ? ' class="l"' : ""}>${t}</th>`;
-    $("waysTbl").innerHTML = `<thead><tr>${th("Plan")}${th("Merges<br>C / P")}${th("Open")}${items.map((id) => th(name(id))).join("")}</tr></thead><tbody>` +
-      rows.map((r) => `<tr class="${r === chosen ? "chosen" : ""}"><td>${WV.WAY_LABELS[r.way]}</td>` +
-        `<td>${r.merges.c} / ${r.merges.p}</td>` +
-        `<td>${chestCell(r.common, "common")} · ${chestCell(r.premium, "premium")} · ${chestCell(r.exquisite, "exquisite")} · ${chestCell(r.majestic, "majestic")}</td>` +
-        items.map((id) => { const v = r.items.get(id) || 0; return `<td class="${r.way !== "own" && v > 0 && Math.abs(v - best[id]) < 1e-9 ? "best" : ""}">${fmt(v)}</td>`; }).join("") +
-        "</tr>").join("") + "</tbody>";
-
-    const pm = chosen.merges.p;
-    const rng = WV.exquisiteRange(cfg, pm);
-    $("waysNote").innerHTML = `"Open" lists chests to open after merging: <span class="t-common">Common</span> · <span class="t-premium">Premium</span> · <span class="t-exquisite">Exquisite</span> · <span class="t-majestic">Majestic</span>. ` +
-      `3 Common merge into 1 Premium; 3 Premium merge into 1 Exquisite (75%) or Majestic (25%). Best values per item are highlighted.` +
-      (pm > 0 ? ` With ${pm} Premium merges, 8 in 10 players get ${rng.low}–${rng.high} Exquisite and the rest Majestic.` : "");
-    state._chosen = chosen;
-  }
-
-  function renderTotals(s, st, ch, have, pick, openMat) {
-    const chosen = state._chosen;
-    const fromChests = chosen.items;
-    const fromMs = WV.milestoneItems(s, have, pick, openMat);
-    const fromPacks = WV.packItems(cfg, st);
-    const all = new Map();
-    [fromChests, fromMs, fromPacks].forEach((x) => { for (const [id, q] of x) all.set(id, (all.get(id) || 0) + q); });
-    const ids = [];
-    [fromChests, fromMs, fromPacks].forEach((m) => { for (const id of m.keys()) if (!ids.includes(id)) ids.push(id); });
-    const tot = (id) => (fromChests.get(id) || 0) + (fromMs.get(id) || 0) + (fromPacks.get(id) || 0);
-    ids.sort((a, b) => {
-      const order = (id) => ([101, 100003, 200102, 200103, 620001, 620002].includes(id) ? 1 : 0);
-      return order(a) - order(b) || tot(b) - tot(a);
-    });
-    const c = (v) => `<td>${v ? fmt(v) : "—"}</td>`;
-    const worth = (id) => { const u = WV.unitValue(id, values.map); return u ? usd(u.unit * tot(id)) : "—"; };
-    $("totalTbl").innerHTML = `<thead><tr><th>Item</th><th>Chests</th><th>Milestones</th><th>Packs</th><th>Total</th><th>Worth</th></tr></thead><tbody>` +
-      (ids.length ? ids.map((id) => `<tr><td>${itemIcon(name(id))}${name(id)}${WV.PICKS[id] ? '<span class="tag">pick</span>' : ""}</td>${c(fromChests.get(id))}${c(fromMs.get(id))}${c(fromPacks.get(id))}<td><b>${fmt(tot(id))}</b></td><td>${worth(id)}</td></tr>`).join("")
-        : `<tr><td colspan="6" class="note">Nothing yet.</td></tr>`) + "</tbody>";
-    return all;
-  }
-
-  // ---------- wiring ----------
-  $("prioEven").addEventListener("click", () => {
-    const w = weightsFor(set());
-    WV.mainItems(set()).forEach((id) => (w[id] = 50));
-    sliderKey = ""; state.ownAuto = true; update();
-  });
-  INPUTS.forEach((id) => $(id).addEventListener(id === "banked" || id === "ownC" || id === "ownP" ? "input" : "change", () => {
-    if (id === "ownC" || id === "ownP") state.ownAuto = false;
-    update();
-  }));
-  $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
-
-  // ---------- chest contents editor ----------
+  // ---------- chest contents editor (server age lives here) ----------
   const TIER_NAMES = { common: "Common Chest", premium: "Premium Chest", exquisite: "Exquisite Chest", majestic: "Majestic Chest" };
   const dayRange = (s) => `Day ${s.fromDay}${s.toDay ? `–${s.toDay}` : "+"}`;
-  function renderChestNote() {
-    $("chestSrc").textContent = customChests() ? "Custom amounts" : `Defaults for ${dayRange(baseSet())}`;
-  }
-  // Fill the editor's inputs from a set of chests (src[tier] = [{id, qty}]).
   function fillChestInputs(src) {
     const def = baseSet().chests;
     $("chestGrid").innerHTML = WV.TIER_KEYS.filter((t) => src[t]).map((t) =>
@@ -930,29 +1377,23 @@
       }).join("") + `</div>`).join("");
     markChanged();
   }
-  function markChanged() {
-    $("chestGrid").querySelectorAll("input").forEach((i) => i.classList.toggle("changed", +i.value !== +i.dataset.def));
-  }
+  function markChanged() { $("chestGrid").querySelectorAll("input").forEach((i) => i.classList.toggle("changed", +i.value !== +i.dataset.def)); }
   function openChests() {
     const e = ev(), cur = baseSet();
     $("chestDlgTitle").textContent = `${e.name} chest contents`;
-    $("chestDlgSub").textContent = `What one chest of each kind gives. Defaults are for ${dayRange(cur)}; change any amount to match your server.`;
-    $("chestPreset").innerHTML = `<option value="">Pick a server age…</option>` +
-      e.sets.map((s, i) => `<option value="${i}">${dayRange(s)}${s === cur ? " (default)" : ""}</option>`).join("");
+    $("chestDlgSub").textContent = `What one chest of each kind gives. Defaults are for ${dayRange(cur)}; pick your server age or change any amount to match your server.`;
+    $("chestPreset").innerHTML = `<option value="">Pick a server age…</option>` + e.sets.map((s, i) => `<option value="${i}">${dayRange(s)}${s === cur ? " (default)" : ""}</option>`).join("");
     fillChestInputs(set().chests);
     $("chestDlg").showModal();
   }
   $("editChests").addEventListener("click", openChests);
   $("chestGrid").addEventListener("input", markChanged);
-  $("chestPreset").addEventListener("change", () => {
-    const i = $("chestPreset").value;
-    if (i !== "") fillChestInputs(ev().sets[+i].chests);
-  });
+  $("chestPreset").addEventListener("change", () => { const i = $("chestPreset").value; if (i !== "") fillChestInputs(ev().sets[+i].chests); });
   $("chestDefaults").addEventListener("click", () => { $("chestPreset").value = ""; fillChestInputs(baseSet().chests); });
   const closeChests = () => $("chestDlg").close();
   $("chestX").addEventListener("click", closeChests);
   $("chestCancel").addEventListener("click", closeChests);
-  $("chestDlg").addEventListener("click", (e) => { if (e.target === $("chestDlg")) closeChests(); }); // click outside
+  $("chestDlg").addEventListener("click", (e) => { if (e.target === $("chestDlg")) closeChests(); });
   $("chestForm").addEventListener("submit", () => {
     const cu = {}; let changed = false;
     $("chestGrid").querySelectorAll("input").forEach((i) => {
@@ -962,14 +1403,53 @@
     });
     state.chests = state.chests || {};
     if (changed) state.chests[state.event] = cu; else delete state.chests[state.event];
-    sliderKey = "";
-    fillTargets(); update();
+    memo.clear(); update();
   });
 
+  // ---------- wiring ----------
+  $("want").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-id]"); if (!b) return;
+    const id = +b.dataset.id, w = wantList();
+    state.want[state.event] = w.includes(id) ? w.filter((x) => x !== id) : w.concat(id);
+    update();
+  });
+  $("pickTiles").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pick]"); if (!b) return;
+    const i = +b.dataset.pick; state.pick[state.event] = pickChoice() === i ? null : i; update();
+  });
+  $("openMat").addEventListener("change", () => { memo.clear(); update(); });
+  $("banked").addEventListener("input", update);
+  $("team4Seg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.team4 = b.dataset.v === "yes"; renderInputs(); update(); }; });
+  $("spentSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.spent = b.dataset.v === "yes"; renderInputs(); update(); }; });
+  document.querySelectorAll(".goal-tabs [data-mode]").forEach((b) => { b.onclick = () => { state.mode = b.dataset.mode; update(); }; });
+  $("budgets").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-b]"); if (!b) return;
+    const v = +b.dataset.b; state.budget = state.budget === v ? null : v; $("budgetOther").value = ""; update();
+  });
+  $("budgetOther").addEventListener("input", () => { const v = parseFloat($("budgetOther").value); state.budget = isFinite(v) && v >= 0 ? v : null; update(); });
+  $("msPick").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-v]:not([disabled])"); if (!b) return;
+    const v = +b.dataset.v; state.goal = state.goal === v ? null : v; update();
+  });
+  $("clearGoal2").addEventListener("click", clearGoal);
+  $("howInfo").addEventListener("click", () => $("howDlg").showModal());
+  $("howClose").addEventListener("click", () => $("howDlg").close());
+  $("howDlg").addEventListener("click", (e) => { if (e.target === $("howDlg")) $("howDlg").close(); });
+  $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
+  function goStep(n) {
+    document.querySelectorAll("[data-step]").forEach((el) => el.classList.toggle("cur", +el.dataset.step === n));
+    document.querySelectorAll("#stepBar [data-go]").forEach((b) => {
+      const k = +b.dataset.go;
+      if (k === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      b.classList.toggle("done", k < n);
+    });
+    window.scrollTo({ top: Math.max(0, $("stepBar").getBoundingClientRect().top + window.scrollY - 70), behavior: "smooth" });
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) goStep(+b.dataset.go); });
+  document.body.classList.add("steps");
+  goStep(1); window.scrollTo(0, 0);
   renderTabs();
-  renderTeams();
-  renderPacks();
-  fillTargets();
+  renderInputs();
   update();
   loadValues();
 })();
