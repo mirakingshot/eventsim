@@ -347,12 +347,8 @@
   @media (max-width: 900px) { .grid > div:first-child { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <style>
-  /* ---------- Redesign: answer first, details folded ---------- */
-  .stack { max-width: 980px; display: flex; flex-direction: column; gap: 18px; }
-  .stack > .panel, .inputs > .panel { margin-top: 0; }
-  .inputs { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); align-items: start; }
-  @media (min-width: 1000px) { .inputs { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
-  .sub-head .lede { font-size: 13.5px; color: var(--ink); opacity: .75; }
+  /* ---------- Goal-first redesign ---------- */
+  .sub-head { padding-bottom: 14px; }
   .tier-chip { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 3px 12px 3px 3px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); font-size: 12px; font-weight: 500; color: var(--muted); }
   .tier-chip b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12.5px; font-weight: 700; background: #b9b8b4; }
   .tier-chip[data-t="S"] b { background: #f06a6a; } .tier-chip[data-t="A"] b { background: #f2a93b; } .tier-chip[data-t="B"] b { background: #e9c94a; }
@@ -362,53 +358,119 @@
   details.how summary { cursor: pointer; font-weight: 500; color: var(--accent); width: fit-content; }
   details.how p { margin: 6px 0 0; max-width: 80ch; }
 
-  /* the answer card */
-  .answer { border: 1.5px solid var(--ev); box-shadow: 0 10px 30px rgba(240, 106, 106, .10); }
-  .answer .panel-head { flex-wrap: wrap; }
-  .luck-wrap { display: flex; align-items: center; gap: 8px; }
-  .luck-label { font-size: 12px; color: var(--muted); font-weight: 500; }
-  .luck-wrap .luck-seg { margin: 0; }
-  .luck-wrap .luck-seg button { flex: none; padding: 6px 12px; }
+  .layout { display: grid; gap: 18px; max-width: 1200px; grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-areas: "goal plan" "have plan" "details plan"; align-items: start; }
+  .layout > .panel { margin-top: 0; }
+  .goal-hero { grid-area: goal; }
+  .plan-col { grid-area: plan; position: sticky; top: 18px; }
+  .have { grid-area: have; }
+  .details-group { grid-area: details; display: flex; flex-direction: column; gap: 14px; }
+  .details-group > .panel { margin-top: 0; }
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "goal" "plan" "have" "details"; }
+    .plan-col { position: static; }
+  }
+
+  /* goal hero */
+  .goal-hero { border: 1.5px solid var(--ev); padding: 22px; }
+  .hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .hero-head h2 { font-size: 22px; font-weight: 600; margin: 0 0 4px; letter-spacing: -.02em; line-height: 1.2; }
+  .hero-head .note { margin: 0 0 16px; }
+  .goal-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--board); margin-bottom: 12px; }
+  .goal-tabs button { flex: 1; background: transparent; color: var(--muted); box-shadow: none; padding: 10px; font-size: 14px; font-weight: 600; border-radius: 10px; }
+  .goal-tabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 2px 8px rgba(60, 50, 30, .10); }
+  .goal-tabs b { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--ev); color: #fff; font-size: 11.5px; }
+  .goal-tabs b:empty { display: none; }
+  .pane-hint { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+  .show-all { width: 100%; margin-top: 8px; font-size: 12.5px; }
+  .cart-grid .ctile.extra { display: none; }
+  .cart-grid.all .ctile.extra { display: flex; }
+  details.more-opts { margin-top: 12px; font-size: 13px; }
+  details.more-opts summary { cursor: pointer; color: var(--accent); font-weight: 500; width: fit-content; margin-bottom: 8px; }
+  .ms-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .ms-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--pill); color: var(--ink); border: 1px solid var(--line); box-shadow: none; font-weight: 500; }
+  .ms-chip .mc-top { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+  .ms-chip .mc-top .item-ic { margin: 0; width: 22px; height: 22px; }
+  .ms-chip small { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+  .ms-chip .mc-cost { font-size: 11.5px; font-weight: 600; color: var(--ev-ink); }
+  .ms-chip.reached { opacity: .55; }
+  .ms-chip.reached .mc-cost { color: var(--muted); }
+  .ms-chip:hover { border-color: var(--ev); }
+  .ms-chip[aria-pressed="true"] { background: var(--charcoal); color: #fff; border-color: transparent; }
+  .ms-chip[aria-pressed="true"] small, .ms-chip[aria-pressed="true"] .mc-cost { color: rgba(255, 255, 255, .8); }
+  .goal-foot { justify-content: space-between; margin-top: 16px; }
+  .next-btn { display: none; }
+
+  /* plan */
+  .answer { box-shadow: 0 10px 30px rgba(60, 50, 30, .10); }
   .answer .goal-box { margin-top: 0; background: var(--ev-soft); border-color: transparent; }
   .answer .goal-empty { background: transparent; margin: -6px -8px; padding: 6px 8px; }
-  .kpis.mini { margin-top: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .luck-wrap { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .luck-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .luck-wrap .luck-seg { margin: 0; flex: 1; }
+  .luck-wrap .luck-seg button { padding: 6px 2px; }
+  #luckNote { margin: 6px 0 0; }
+  .kpis.mini { margin-top: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
   .kpis.mini .kpi { padding: 10px 12px; background: var(--pill) !important; border: 1px solid var(--line); }
   .kpis.mini .kpi .label { color: var(--muted) !important; font-weight: 500; }
-  .kpis.mini .kpi .value { font-size: 19px; margin: 4px 0 4px; }
+  .kpis.mini .kpi .value { font-size: 18px; margin: 4px 0; }
   .kpis.mini .kpi .sub { border-top: 0; padding-top: 0; }
-  #luckNote { margin-top: 8px; }
+  @media (min-width: 700px) and (max-width: 1100px) { .kpis.mini { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
 
-  /* folded sections */
+  /* have */
+  .have-grid { display: grid; gap: 4px 22px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .have-grid h3.first { margin-top: 0; }
+  @media (max-width: 760px) { .have-grid { grid-template-columns: minmax(0, 1fr); } .have-grid h3.first { margin-top: 18px; } }
+
+  /* folded details */
   details.fold { padding: 0; }
   details.fold > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 16px 20px; cursor: pointer; border-radius: 18px; }
   details.fold > summary::-webkit-details-marker { display: none; }
   details.fold > summary::after { content: ""; width: 9px; height: 9px; flex: none; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 0; transition: transform .15s; }
   details.fold[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
   details.fold > summary:hover { background: var(--pill); }
-  details.fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .fold-title { font-size: 16px; font-weight: 500; margin-right: auto; }
   details.fold .pill-tag { white-space: normal; text-align: right; }
   .fold-body { padding: 0 20px 20px; }
-  .fold-body > h3:first-child { margin-top: 0; }
-  .details-kicker { margin: 10px 0 -6px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
-  details.more-opts { margin-top: 14px; font-size: 13px; }
-  details.more-opts summary { cursor: pointer; color: var(--accent); font-weight: 500; width: fit-content; }
-  .show-all { width: 100%; margin-top: 8px; font-size: 12.5px; }
-  .cart-grid .ctile.extra { display: none; }
-  .cart-grid.all .ctile.extra { display: flex; }
+  .details-kicker { margin: 8px 0 -4px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
 
+  /* mobile plan bar */
+  .planbar { display: none; }
   @media (max-width: 900px) {
-    .sub-head .lede { font-size: 13px; }
-    .kpis.mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .panel { padding: 16px; }
+    .planbar:not([hidden]) {
+      position: fixed; left: 12px; right: 80px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 39;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 8px 8px 8px 16px;
+      border-radius: 16px; background: var(--panel); color: var(--ink); border: 1.5px solid var(--ev); box-shadow: 0 10px 28px rgba(40, 30, 10, .2); text-align: left;
+    }
+    .pb-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+    .pb-text small { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .pb-text b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pb-go { flex: none; padding: 8px 12px; border-radius: 10px; background: var(--ev); color: #fff; font-size: 12.5px; font-weight: 600; }
+    .board { padding-bottom: 96px; }
+    .goal-hero { padding: 18px 16px; }
+    .hero-head h2 { font-size: 19px; }
+    .hero-head { flex-direction: column; }
+    .hero-head .rank-wrap { display: none; }
     details.fold > summary { padding: 14px 16px; }
     .fold-body { padding: 0 16px 16px; }
     .fold-title { font-size: 15px; }
-    .luck-wrap { width: 100%; }
-    .luck-wrap .luck-seg { flex: 1; }
-    .luck-wrap .luck-seg button { flex: 1; padding: 6px 2px; }
-    .board { padding-bottom: 90px; }
   }
+
+  /* ---------- Design B: step by step (?layout=steps) ---------- */
+  .stepper-bar { display: flex; gap: 6px; max-width: 1200px; margin-bottom: 16px; }
+  .stepper-bar[hidden] { display: none; }
+  .stepper-bar button { flex: 1; display: flex; align-items: center; gap: 8px; justify-content: center; background: var(--panel); color: var(--muted); border: 1px solid var(--line); box-shadow: none; padding: 10px 8px; font-size: 13px; }
+  .stepper-bar button span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--board); font-size: 12px; font-weight: 700; }
+  .stepper-bar button.done span { background: var(--ev-soft); color: var(--ev-ink); }
+  .stepper-bar button[aria-current="step"] { color: var(--ink); border-color: var(--ev); font-weight: 600; }
+  .stepper-bar button[aria-current="step"] span { background: var(--ev); color: #fff; }
+  body.steps .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "goal" "plan" "have" "details"; max-width: 860px; }
+  body.steps .plan-col { position: static; }
+  body.steps .stepper-bar { max-width: 860px; }
+  body.steps [data-step]:not(.cur) { display: none; }
+  body.steps .next-btn { display: inline-block; }
+  body.steps .planbar { display: none !important; }
+  @media (max-width: 600px) { .stepper-bar button { flex-direction: column; gap: 2px; font-size: 11.5px; padding: 8px 4px; } }
 </style>
 </head>
 <body>
@@ -425,7 +487,6 @@
     <h2>Wordle with Jars</h2>
     <span class="tag">3-day event</span>
     <a class="tier-chip" id="tierChip" href="index.html#tierTitle" hidden></a>
-    <p class="lede">Pick what you want from the shop or a milestone, and see the cheapest packs to get there.</p>
     <details class="how">
       <summary>How this event works</summary>
       <p>Every jar placed costs 1 brew, and a wrong color can't be tried again in that slot, so luck decides how many brews each order takes. Finished orders pay vouchers to spend in the Brewmaster Stall, and brews used unlock milestone rewards.</p>
@@ -433,106 +494,131 @@
   </div>
 
   <div class="board">
-  <div class="stack">
+  <nav class="stepper-bar" id="stepBar" aria-label="Steps" hidden>
+    <button type="button" data-go="1"><span>1</span>Your goal</button>
+    <button type="button" data-go="2"><span>2</span>What you have</button>
+    <button type="button" data-go="3"><span>3</span>Your plan</button>
+  </nav>
+  <div class="layout">
 
-    <section class="panel answer" id="secPlan" data-jump="Your plan">
-      <div class="panel-head"><h2>Your plan</h2>
-        <div class="luck-wrap"><span class="luck-label">Luck</span><div class="luck-seg" id="luck" role="group" aria-label="Luck"></div></div>
-      </div>
-      <div class="goal-box" id="goalBox" aria-live="polite"></div>
-      <div class="kpis mini" id="kpis"></div>
-      <p class="note" id="luckNote"></p>
-    </section>
-
-    <div class="inputs">
-      <section class="panel" id="secGoal" data-jump="Your goal">
-        <span class="start-here">start here 😊</span>
-        <div class="panel-head">
-          <h2>Your goal</h2>
-          <div class="rank-wrap">
-            <button type="button" class="rank-pill" aria-haspopup="true" aria-describedby="rankPop"><svg class="rank-i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><path d="M8 7.3v4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Best value</button>
-            <div class="rank-pop" id="rankPop" role="tooltip">
-              <div class="rank-card">
-                <div class="rank-title">Best value per 1,000 vouchers</div>
-                <ol id="rankList" class="rank-list"></ol>
-                <a class="rank-more" href="https://mirakingshot.github.io/ks-value-guide/recurring.html?e=Alchemy%20Junction" target="_blank" rel="noopener">See more at the Value Guide &rarr;</a>
-              </div>
+    <section class="panel goal-hero" id="secGoal" data-jump="Your goal" data-step="1">
+      <div class="hero-head">
+        <div>
+          <h2>What do you want from this event?</h2>
+          <p class="note">Pick shop items, a milestone, or both. You'll see the cheapest way to get there.</p>
+        </div>
+        <div class="rank-wrap">
+          <button type="button" class="rank-pill" aria-haspopup="true" aria-describedby="rankPop"><svg class="rank-i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><path d="M8 7.3v4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Best value</button>
+          <div class="rank-pop" id="rankPop" role="tooltip">
+            <div class="rank-card">
+              <div class="rank-title">Best value per 1,000 vouchers</div>
+              <ol id="rankList" class="rank-list"></ol>
+              <a class="rank-more" href="https://mirakingshot.github.io/ks-value-guide/recurring.html?e=Alchemy%20Junction" target="_blank" rel="noopener">See more at the Value Guide &rarr;</a>
             </div>
           </div>
         </div>
-        <div class="goal-kind">
-          <h3 style="margin-top:0">Shop items you want <span class="note" style="font-size:11px">· best value first</span></h3>
-          <div id="cart" class="cart-grid"></div>
-          <button type="button" class="ghost show-all" id="cartMore" hidden></button>
-          <div class="cart-total" id="cartTotal"></div>
-        </div>
-        <div class="goal-kind">
-          <h3>Or a milestone you want</h3>
-          <select id="msGoal" aria-label="Milestone you want"></select>
-        </div>
+      </div>
+      <div class="goal-tabs" role="tablist" aria-label="Kind of goal">
+        <button type="button" role="tab" id="tabShop" aria-controls="paneShop" aria-selected="true">Shop items <b id="tabShopN"></b></button>
+        <button type="button" role="tab" id="tabMs" aria-controls="paneMs" aria-selected="false">Milestone <b id="tabMsN"></b></button>
+      </div>
+      <div id="paneShop" role="tabpanel" aria-labelledby="tabShop">
+        <p class="pane-hint">Vouchers from finished orders buy these. Best value first.</p>
+        <div id="cart" class="cart-grid"></div>
+        <button type="button" class="ghost show-all" id="cartMore" hidden></button>
+        <div class="cart-total" id="cartTotal"></div>
         <details class="more-opts">
-          <summary>More options</summary>
-          <h3>Leftover vouchers go on</h3>
+          <summary>Where leftover vouchers go</summary>
           <select id="shopItem" aria-label="Leftover vouchers go on"></select>
           <p class="note" style="margin-top:6px">After your wishlist. Once that item hits its limit, the rest goes on the next-best items.</p>
         </details>
-        <div class="row" style="margin-top:14px"><button type="button" class="ghost" id="clearGoal2">Clear goal</button></div>
-      </section>
+      </div>
+      <div id="paneMs" role="tabpanel" aria-labelledby="tabMs" hidden>
+        <p class="pane-hint">Brews you use unlock these. Tap one to aim for it.</p>
+        <div class="ms-pick" id="msPick"></div>
+        <select id="msGoal" aria-label="Milestone you want" hidden></select>
+      </div>
+      <div class="row goal-foot">
+        <button type="button" class="ghost" id="clearGoal2">Clear goal</button>
+        <button type="button" class="next-btn" data-go="2">Next: what you have →</button>
+      </div>
+    </section>
 
-      <details class="panel fold" id="secHave" data-jump="What you have">
-        <summary><span class="fold-title">What you already have</span><span class="pill-tag" id="haveTag"></span></summary>
-        <div class="fold-body">
+    <aside class="plan-col" data-step="3">
+      <section class="panel answer" id="secPlan" data-jump="Your plan">
+        <div class="panel-head"><h2>Your plan</h2></div>
+        <div class="goal-box" id="goalBox" aria-live="polite"></div>
+        <div class="luck-wrap"><span class="luck-label">Luck</span><div class="luck-seg" id="luck" role="group" aria-label="Luck"></div></div>
+        <p class="note" id="luckNote"></p>
+        <div class="kpis mini" id="kpis"></div>
+      </section>
+    </aside>
+
+    <section class="panel have" id="secHave" data-jump="What you have" data-step="2">
+      <div class="panel-head"><h2>What you already have</h2><span class="pill-tag" id="haveTag"></span></div>
+      <div class="have-grid">
+        <div>
           <div class="fixed-row"><div>Starting brews <small>Everyone starts with these</small></div><b id="startBrews"></b></div>
           <div class="fixed-row"><div>Daily missions <small>30 a day for 3 days, assumed done</small></div><b id="missionBrews"></b></div>
           <h3>Brewtiful Bonanza Path</h3>
           <div class="path-tiles" id="popupTiles" role="group" aria-label="Brewtiful Bonanza Path"></div>
-          <h3>Daily packs ALREADY bought <span class="note" style="font-size:11px">· 1 of each a day</span></h3>
+        </div>
+        <div>
+          <h3 class="first">Daily packs ALREADY bought <span class="note" style="font-size:11px">· 1 of each a day</span></h3>
           <div id="packs"></div>
-          <p class="note" id="brewBreak"></p>
+        </div>
+      </div>
+      <p class="note" id="brewBreak"></p>
+      <div class="row goal-foot">
+        <button type="button" class="ghost" data-go="1">← Back</button>
+        <button type="button" class="next-btn" data-go="3">See your plan →</button>
+      </div>
+    </section>
+
+    <div class="details-group" data-step="3">
+      <p class="details-kicker">The details</p>
+
+      <details class="panel fold" id="secMs" data-jump="Milestones">
+        <summary><span class="fold-title">Brew milestones</span><span class="pill-tag" id="msTag"></span></summary>
+        <div class="fold-body">
+          <div class="table-wrap"><table id="msTbl"></table></div>
+          <p class="note">Brews only count toward milestones once the row of guesses they're in is submitted, so brews in a row you can't finish don't count yet. "Cost to reach" includes finishing the row that crosses the milestone.</p>
         </div>
       </details>
+
+      <details class="panel fold" id="secShop" data-jump="Shop">
+        <summary><span class="fold-title">Brewmaster Stall</span><span class="pill-tag" id="shopTag"></span></summary>
+        <div class="fold-body">
+          <div class="table-wrap"><table id="shopTbl"></table></div>
+          <p class="note" id="shopNote"></p>
+        </div>
+      </details>
+
+      <details class="panel fold" id="secGet" data-jump="What you get">
+        <summary><span class="fold-title">What you get</span><span class="pill-tag" id="getTag"></span></summary>
+        <div class="fold-body">
+          <div class="table-wrap"><table id="totalTbl"></table></div>
+          <p class="note">"Worth" is what that many items cost in regular packs.</p>
+        </div>
+      </details>
+
+      <details class="panel fold" id="secValue" data-jump="Price comparison">
+        <summary><span class="fold-title">Price comparison</span><span class="pill-tag" id="valueTag"></span></summary>
+        <div class="fold-body">
+          <p class="note" style="margin:0 0 14px">What everything you get would cost if you bought it through regular packs instead.</p>
+          <div class="kpis" id="valueKpis"></div>
+          <div class="callout" id="goalValue" style="margin:14px 0 0"></div>
+          <h3>By item</h3>
+          <div class="table-wrap"><table id="valueTbl"></table></div>
+          <p class="note" id="valueNote"></p>
+        </div>
+      </details>
+
+      <div class="row" style="justify-content:center;margin-top:18px"><button type="button" class="ghost" data-go="1">← Change goal</button><button class="ghost" id="reset">Reset all to defaults</button></div>
     </div>
-
-    <p class="details-kicker">The details</p>
-
-    <details class="panel fold" id="secMs" data-jump="Milestones">
-      <summary><span class="fold-title">Brew milestones</span><span class="pill-tag" id="msTag"></span></summary>
-      <div class="fold-body">
-        <div class="table-wrap"><table id="msTbl"></table></div>
-        <p class="note">Brews only count toward milestones once the row of guesses they're in is submitted, so brews in a row you can't finish don't count yet. "Cost to reach" includes finishing the row that crosses the milestone. Tap one to make it your goal milestone; tap it again to clear.</p>
-      </div>
-    </details>
-
-    <details class="panel fold" id="secShop" data-jump="Shop">
-      <summary><span class="fold-title">Brewmaster Stall</span><span class="pill-tag" id="shopTag"></span></summary>
-      <div class="fold-body">
-        <div class="table-wrap"><table id="shopTbl"></table></div>
-        <p class="note" id="shopNote"></p>
-      </div>
-    </details>
-
-    <details class="panel fold" id="secGet" data-jump="What you get">
-      <summary><span class="fold-title">What you get</span><span class="pill-tag" id="getTag"></span></summary>
-      <div class="fold-body">
-        <div class="table-wrap"><table id="totalTbl"></table></div>
-        <p class="note">"Worth" is what that many items cost in regular packs.</p>
-      </div>
-    </details>
-
-    <details class="panel fold" id="secValue" data-jump="Price comparison">
-      <summary><span class="fold-title">Price comparison</span><span class="pill-tag" id="valueTag"></span></summary>
-      <div class="fold-body">
-        <p class="note" style="margin:0 0 14px">What everything you get would cost if you bought it through regular packs instead.</p>
-        <div class="kpis" id="valueKpis"></div>
-        <div class="callout" id="goalValue" style="margin:14px 0 0"></div>
-        <h3>By item</h3>
-        <div class="table-wrap"><table id="valueTbl"></table></div>
-        <p class="note" id="valueNote"></p>
-      </div>
-    </details>
-
-    <div class="row" style="justify-content:center;margin-top:18px"><button class="ghost" id="reset">Reset all to defaults</button></div>
   </div>
+
+  <button type="button" class="planbar" id="planBar" hidden><span class="pb-text"><small id="pbKicker"></small><b id="pbMain"></b></span><span class="pb-go">See plan</span></button>
 
 
   <footer class="credits">made with love by <a href="https://mirakingshot.github.io/" target="_blank" rel="noopener">Mira [238339221]</a></footer>
@@ -732,6 +818,12 @@
       (br.popup ? ` + ${fmt(br.popup)} from the Brewtiful Bonanza` : "") + (br.packs ? ` + ${fmt(br.packs)} from daily packs` : "") + ".";
 
     renderGoal(plan, baseSpend, spend, { vouchers, orders: L, msN, brews: br.total });
+    const nCart = Object.values(state.cart).filter((n) => n > 0).length;
+    $("tabShopN").textContent = nCart || ""; $("tabMsN").textContent = state.msGoal ? "1" : "";
+    if (!plan) { $("pbKicker").textContent = spend.usd ? "With what you've bought" : "Free to play"; $("pbMain").textContent = `${fmt(vouchers)} vouchers · ${msN}/${cfg.milestones.length} milestones`; }
+    else if (plan.short <= 0) { $("pbKicker").textContent = "Your goal"; $("pbMain").textContent = "✓ Covered, nothing to buy"; }
+    else if (!plan.buy) { $("pbKicker").textContent = "Your goal"; $("pbMain").textContent = "Out of reach"; }
+    else { $("pbKicker").textContent = "Your goal costs"; $("pbMain").textContent = `${usd(plan.buy.price)} in packs`; }
     $("haveTag").textContent = `${fmt(have)} brews` + (baseSpend.usd ? ` · ${usd(baseSpend.usd)} bought` : " · nothing bought");
     renderMilestones(used, pc, have, p);
     const shop = AJ.shopSpend(data.shop, vouchers, state.cart, $("shopItem").value, shopSorted());
@@ -776,7 +868,7 @@
     if (!plan) {
       box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">${spend.usd ? `With what you've bought (${usd(spend.usd)})` : "Free to play"}</div>` +
         `<div class="goal-title">${fmt(free.brews)} brews → ${fmt(free.vouchers)} vouchers and ${free.msN} of ${cfg.milestones.length} milestones</div></div></div>` +
-        `<div class="goal-empty">Pick shop items or a milestone below to see the cheapest packs to get them.</div>`;
+        `<div class="goal-empty">Pick what you want under Your goal to see the cheapest packs to get it.</div>`;
       return;
     }
     const why = plan.parts.map((x) => x.kind === "cart"
@@ -796,6 +888,12 @@
   }
   function clearGoal() { state.cart = {}; state.msGoal = null; fillMsGoal(); renderCart(); update(); }
 
+  function msCost(pc, have, m, p) {
+    const need = AJ.brewsForMilestone(m.brews, p);
+    if (need <= have) return "Free with what you have";
+    const b = AJ.cheapest(pc, need - have);
+    return b ? `${usd(b.price)} in packs` : "Out of reach";
+  }
   function renderMilestones(used, pc, have, p) {
     const tbl = $("msTbl"); tbl.innerHTML = `<thead><tr><th>Brews used</th><th class="l">Reward</th><th>Worth</th><th>Cost to reach</th></tr></thead>`;
     const tb = tbl.createTBody();
@@ -814,6 +912,12 @@
       tr.innerHTML = `<td>${fmt(m.brews)}</td><td class="l">${itemIcon(m.item)}${fmt(m.qty)}× ${m.item}</td><td>${v ? usd(v.unit * m.qty) : "—"}</td><td>${costCell(pc, have, AJ.brewsForMilestone(m.brews, p))}</td>`;
     });
     $("msTag").textContent = `${reached} of ${cfg.milestones.length} reached`;
+    $("msPick").innerHTML = cfg.milestones.map((m) => {
+      const ok = used >= m.brews, on = state.msGoal === m.brews;
+      return `<button type="button" class="ms-chip${ok ? " reached" : ""}" data-ms="${m.brews}" aria-pressed="${on}">` +
+        `<span class="mc-top">${itemIcon(m.item)}${msLabel(m)}</span><small>${fmt(m.brews)} brews used</small>` +
+        `<span class="mc-cost">${ok ? "Reached" : msCost(pc, have, m, p)}</span></button>`;
+    }).join("");
   }
 
   function renderShop(vouchers, shop) {
@@ -871,6 +975,51 @@
   $("msGoal").addEventListener("change", () => { state.msGoal = $("msGoal").value ? +$("msGoal").value : null; update(); });
   $("clearGoal2").addEventListener("click", clearGoal);
   $("cartMore").addEventListener("click", () => { $("cart").classList.toggle("all"); renderCart(); });
+  $("msPick").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ms]"); if (!b) return;
+    const v = +b.dataset.ms; state.msGoal = state.msGoal === v ? null : v; fillMsGoal(); update();
+  });
+  // Goal tabs: shop items or a milestone.
+  function showTab(ms) {
+    $("tabShop").setAttribute("aria-selected", String(!ms)); $("tabMs").setAttribute("aria-selected", String(ms));
+    $("paneShop").hidden = ms; $("paneMs").hidden = !ms;
+  }
+  $("tabShop").onclick = () => showTab(false);
+  $("tabMs").onclick = () => showTab(true);
+  if (state.msGoal && !Object.values(state.cart).some((n) => n > 0)) showTab(true);
+
+  // Design B: one step at a time (?layout=steps).
+  const stepsMode = new URLSearchParams(location.search).get("layout") === "steps";
+  let step = 1;
+  function goStep(n) {
+    step = n;
+    document.querySelectorAll("[data-step]").forEach((el) => el.classList.toggle("cur", +el.dataset.step === n));
+    document.querySelectorAll("#stepBar [data-go]").forEach((b) => {
+      const k = +b.dataset.go;
+      if (k === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      b.classList.toggle("done", k < n);
+    });
+    window.scrollTo({ top: Math.max(0, $("stepBar").getBoundingClientRect().top + window.scrollY - 70), behavior: "smooth" });
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-go]"); if (!b) return;
+    if (stepsMode) goStep(+b.dataset.go);
+    else { const t = { 1: "secGoal", 2: "secHave", 3: "secPlan" }[b.dataset.go]; window.scrollTo({ top: $(t).getBoundingClientRect().top + window.scrollY - 70, behavior: "smooth" }); }
+  });
+  if (stepsMode) {
+    document.body.classList.add("steps");
+    $("stepBar").hidden = false;
+    document.querySelectorAll("[data-jump]").forEach((el) => el.removeAttribute("data-jump"));
+    goStep(1); window.scrollTo(0, 0);
+  } else {
+    // Phones: a small bar with the answer whenever Your plan is off screen.
+    const bar = $("planBar");
+    bar.onclick = () => window.scrollTo({ top: $("secPlan").getBoundingClientRect().top + window.scrollY - 70, behavior: "smooth" });
+    if ("IntersectionObserver" in window) {
+      const planIO = new IntersectionObserver((en) => { bar.hidden = en[0].isIntersecting; });
+      planIO.observe($("secPlan"));
+    } else bar.hidden = false;
+  }
   // Where this event sits in the home page's tier list ($100, saved prices).
   try {
     const all = KSTiers.rank(null, null, KSTiers.BUDGET), i = all.findIndex((e) => e.href === "alchemy.html");
