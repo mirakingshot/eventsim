@@ -273,6 +273,8 @@
       return { price: pl.price, coins: pl.coins, add: pl.add };
     });
   }
+  // How many more of pack `key` can still be bought from today, given everything in u.bought.
+  const canBuy = (u, key) => { const p = PACKS.find((x) => x.key === key); return p.pass ? (u.bought[key] ? 0 : 1) : leftFrom(p, u.bought[key] || 0, dayOf(u)); };
   function withPlan(u, plan) {
     const b = { ...u.bought };
     if (plan) plan.add.forEach((a) => (b[a.key] = (b[a.key] || 0) + a.n));
@@ -392,7 +394,7 @@
   }
 
   window.AS = {
-    DAYS, DAILY, FREE_PATH, FREE_PACK, SPEND_MISSIONS, MILESTONES, DEFAULT_SHOP, SHOP_PRESETS, setShop, plainShop: plain, PACKS, SHOP, milestoneCoins, packCoins, spendUSD, run, cheapest, bestWithin, withPlan, planDays, boughtMax,
+    DAYS, DAILY, FREE_PATH, FREE_PACK, SPEND_MISSIONS, MILESTONES, DEFAULT_SHOP, SHOP_PRESETS, setShop, plainShop: plain, PACKS, SHOP, milestoneCoins, packCoins, spendUSD, run, cheapest, bestWithin, canBuy, withPlan, planDays, boughtMax,
     cartCoins, shopSpend, packItems, VALUES_URL, VALUES_PAGE, VALUES_SNAPSHOT, parseValues, valueItems,
   };
 })();
