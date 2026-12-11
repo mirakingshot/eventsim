@@ -370,6 +370,7 @@
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: stretch; margin-top: 22px; }
   .pair > .panel { margin-top: 0; }
   .pair .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .run-pair .kpis .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
   @media (max-width: 1250px) { .pair .kpis { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 900px) { .pair { grid-template-columns: minmax(0, 1fr); } }
   /* shop tiles size to content (rectangles) instead of forced squares */
@@ -784,7 +785,8 @@
       kpi("Pearls", `${fmt(Math.floor(out.pearls))}`, need ? `${fmt(need)} for your goal` : "average for your keys") +
       kpi("Corsair Keys", fmt(out.keys), addKeys ? `${fmt(keys - addKeys)} + ${fmt(addKeys)} from packs` : "free and bought") +
       kpi("Treasure Points", fmt(Math.floor(out.points)), next ? `${fmt(next.points - out.points)} to the ${next.points}-point milestone` : "every milestone reached") +
-      kpi("Spend", usd(spend), spend ? [tomeUSD ? "$4.99 Tome" : "", boughtUSD ? `${usd(boughtUSD)} bought` : "", p.reachable && p.addUSD ? `${usd(p.addUSD)} for the goal` : ""].filter(Boolean).join(" + ") : "free to play");
+      kpi("Spend", usd(spend), spend ? [tomeUSD ? "$4.99 Tome" : "", boughtUSD ? `${usd(boughtUSD)} bought` : "", p.reachable && p.addUSD ? `${usd(p.addUSD)} for the goal` : ""].filter(Boolean).join(" + ") : "free to play") +
+      nextBuyKpi(kpi, c, keys, out, p);
     $("runTag").textContent = `${p.rule.label} · ${BB.luck(state.luck).label.toLowerCase()} luck`;
     $("keyBreak").textContent = `Corsair Keys: ${fmt(free.missions)} from missions + ${fmt(free.track)} from the pass + ${fmt(free.thc + out.msThc * BB.THC_KEYS)} from Treasure Hunt Chests` +
       (free.banked ? ` + ${fmt(free.banked)} banked` : "") + (bought ? ` + ${fmt(bought)} from packs bought` : "") + (addKeys ? ` + ${fmt(addKeys)} from goal packs` : "") +
@@ -813,6 +815,41 @@
     save();
   }
   const PACKSarr = (b) => BB.PACKS.map((p) => (b && b[p.key]) || 0);
+
+  // Best next buy: what one more Corsair Key Pack adds on top of your plan (bought packs and the
+  // goal's packs), in regular-pack value per dollar. Extra chest drops, milestones and Treasure Hunt
+  // Chests are priced from the masterlist; extra Pearls at the best-value Emporium item you still
+  // have room for in the shop.
+  function nextBuyKpi(kpi, c, keys, out, p) {
+    const left = shop().filter((s) => !s.filler && !s.note && unitValue(s.item) && Math.min(state.cart[s.key] || 0, s.limit) < s.limit);
+    const top = left.sort((a, b) => perPearl(b) - perPearl(a))[0];
+    const rate = top ? perPearl(top) : 0;
+    const gain = (o) => {
+      const m = new Map();
+      const add = (x) => { for (const [k, v] of x) m.set(k, (m.get(k) || 0) + v); };
+      add(BB.chestItems(c, o.eff, p.rule)); add(BB.msItems(c, o.points)); add(BB.thcItems(o.msThc));
+      for (const k of [...m.keys()]) if (/Resource Supply Chest/i.test(k)) m.delete(k);
+      return AS.valueItems(priced(m), data.values).total;
+    };
+    const base = gain(out);
+    const have = PACKSarr(boughtNow()), goal = p.reachable && p.add ? p.add : have.map(() => 0);
+    const rows = BB.PACKS.filter((pk, i) => have[i] + goal[i] < pk.limit).map((pk) => {
+      const o = BB.outcome(c, keys + pk.keys, p.rule);
+      const pearls = Math.max(0, o.pearls - out.pearls);
+      const items = gain(o) - base, pv = pearls * rate;
+      return { pk, pearls, total: items + pv, pv };
+    });
+    const best = rows.sort((a, b) => b.total / b.pk.priceUSD - a.total / a.pk.priceUSD)[0];
+    if (!best) return kpi("Best next buy", "—", "no Corsair Key Packs left to buy");
+    const ratio = best.total / best.pk.priceUSD;
+    // Worth it from 1.5×: below that the extra items barely beat what the pack costs.
+    const worthIt = ratio >= 1.5;
+    const diff = best.total - best.pk.priceUSD;
+    const verdict = worthIt ? `<b>Worth it:</b> you get ${usd(diff)} more than you pay. `
+      : `<b>Not worth it:</b> under 1.5× what you pay (${diff >= 0 ? `${usd(diff)} more` : `${usd(-diff)} less`}). `;
+    return kpi("Best next buy", `${fmt(ratio, 1)}× · ${worthIt ? "worth it" : "not worth it"}`,
+      verdict + `${best.pk.name} (${fmt(best.pk.keys)} keys): +${usd(best.total)} for ${usd(best.pk.priceUSD)} · +${fmt(Math.floor(best.pearls))} Pearls${top ? `, valued as ${top.item}` : ""}`);
+  }
 
   function tomeNote(need) {
     if (!need) return state.tome ? `Doubles the Harbor Drill keys and Treasure Hunt Chests and adds items. Counted in your spend.` : `Doubles the Harbor Drill keys and Treasure Hunt Chests (+${fmt((BB.DRILL.dayTome - BB.DRILL.day) * BB.DAYS + BB.DRILL.trackTome - BB.DRILL.track + (BB.DRILL.thcTome - BB.DRILL.thc) * BB.DAYS * BB.THC_KEYS)} keys) and adds items.`;

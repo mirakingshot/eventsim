@@ -440,6 +440,9 @@
           <button type="button" data-v="yes">Yes, bought or buying</button>
         </div>
         <p class="note" id="passNote" style="margin:0 0 8px"></p>
+        <h3>Which day of the event is it?</h3>
+        <div class="luck-seg" id="daySeg" role="group" aria-label="Event day"></div>
+        <p class="note" id="dayNote" style="margin:0 0 8px"></p>
         <h3>Have you already bought coin packs this event?</h3>
         <div class="luck-seg" id="spentSeg" role="group" aria-label="Already bought packs">
           <button type="button" data-v="no">Not yet</button>
@@ -552,6 +555,8 @@
   const boughtNow = () => {
     const b = state.spent ? { ...state.bought } : {};
     delete b.minstrel;
+    // Never more than the daily limits allow by today.
+    AS.PACKS.forEach((p) => { if (!p.pass && b[p.key]) b[p.key] = Math.min(b[p.key], AS.boughtMax(p, state.day)); });
     if (state.minstrel) b.minstrel = 1;
     return b;
   };
@@ -567,7 +572,34 @@
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify({ state, inputs: { banked: $("banked").value, shopItem: $("shopItem").value } })); } catch (e) { /* ignore */ }
   }
-  const user = () => ({ banked: Math.max(0, Math.floor(+$("banked").value || 0)), bought: boughtNow() });
+  const day = () => Math.min(AS.DAYS, Math.max(1, Math.floor(state.day) || 1));
+  const user = () => ({ banked: Math.max(0, Math.floor(+$("banked").value || 0)), bought: boughtNow(), day: day() });
+
+  // ---------- event day ----------
+  // Packs have daily limits, so the day decides what's still on sale. Filled in from the event
+  // calendar while the event is live, until the player picks a day themselves.
+  function renderDays() {
+    const box = $("daySeg"); box.innerHTML = "";
+    for (let d = 1; d <= AS.DAYS; d++) {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = "Day " + d; b.setAttribute("aria-pressed", String(d === day()));
+      b.onclick = () => { state.day = d; state.dayPicked = true; renderDays(); renderPacks(); update(); };
+      box.appendChild(b);
+    }
+    const left = AS.DAYS - day() + 1;
+    $("dayNote").textContent = (state.dayAuto && !state.dayPicked ? "Set from the event dates. " : "") +
+      (left === AS.DAYS ? "All 5 days of packs are still ahead." : `Pack suggestions only use the ${left} day${left > 1 ? "s" : ""} left (today included), 1 of each a day, Mythic 3 a day.`);
+  }
+  function autoDay() {
+    if (state.dayPicked || !window.KSNav || !KSNav.events) return;
+    KSNav.events().then((rows) => {
+      const e = (rows || []).find((x) => x.view && /adventurestall/i.test(x.view.page.href) && x.st.state === "active" && x.st.start);
+      if (!e || state.dayPicked) return;
+      const d = Math.floor((Date.now() - e.st.start.getTime()) / 86400000) + 1;
+      state.day = Math.min(AS.DAYS, Math.max(1, d)); state.dayAuto = true;
+      renderDays(); renderPacks(); update();
+    }).catch(() => {});
+  }
   const COIN = `<img class="coin-ic" src="images/items/advstallcoin.png" alt="">`;
 
   // ---------- steppers ----------
@@ -595,8 +627,9 @@
     AS.PACKS.filter((p) => !p.pass).forEach((p) => {
       const n = boughtNow()[p.key] || 0;
       const row = document.createElement("div"); row.className = "pack";
-      row.innerHTML = `<div>${p.name} <small>${usd(p.priceUSD)} · ${fmt(p.coins)} coins + ${fmt(p.coins)} points · up to ${p.limit} (${p.perDay} a day)</small></div>`;
-      row.appendChild(stepper(n, p.limit, p.name, (v) => { state.bought[p.key] = v; renderPacks(); update(); }));
+      const max = AS.boughtMax(p, day());
+      row.innerHTML = `<div>${p.name} <small>${usd(p.priceUSD)} · ${fmt(p.coins)} coins + ${fmt(p.coins)} points · up to ${p.limit} (${p.perDay} a day)${max < p.limit ? ` · ${max} by day ${day()}` : ""}</small></div>`;
+      row.appendChild(stepper(Math.min(n, max), max, p.name, (v) => { state.bought[p.key] = v; renderPacks(); update(); }));
       box.appendChild(row);
     });
   }
@@ -726,7 +759,7 @@
     $("cSpend").title = r.spend ? r.spendLevels.map((j, d) => `Day ${d + 1}: ${j ? "spend " + fmt(AS.SPEND_MISSIONS[j - 1].spend) : "—"}`).join("\n") : "You won't hold 350 coins on any day";
     $("cDaily").textContent = `${fmt(r.daily)} + ${fmt(r.daily)} points`;
 
-    renderGoal(plan, baseSpend, spend);
+    renderGoal(plan, baseSpend, spend, base);
     renderMilestones(r.points);
     const order = shopSorted();
     const shop = AS.shopSpend(r.coins, state.cart, $("shopItem").value, order);
@@ -749,18 +782,22 @@
     return out;
   }
 
-  function renderGoal(plan, baseSpend, spend) {
+  function renderGoal(plan, baseSpend, spend, base) {
     const box = $("goalBox");
     const need = plan ? plan.need : 0;
     $("cartTotal").innerHTML = need ? `<span>${COIN}${fmt(need)} Adventure Coins</span><span>you have ${fmt(plan.have)}</span>` : `<span class="note" style="margin:0">Add items to plan for them.</span>`;
     if (!plan) { box.innerHTML = `<div class="goal-empty">Pick shop items under Your goal to see the packs you need.</div>`; return; }
     let body;
     if (plan.have >= need) body = `<div class="goal-line"><span class="ok">✓ Already covered</span> with your ${fmt(plan.have)} Adventure Coins. Nothing more to buy.</div>`;
-    else if (!plan.buy) body = `<div class="goal-line">Out of reach: every coin pack still on sale isn't enough for ${fmt(need)} Adventure Coins.</div>`;
-    else body = `<ul class="buy-list">${plan.buy.add.map((a) => `<li><span>${a.n}× ${a.name}</span><span>${usd(a.price * a.n)}</span></li>`).join("")}</ul>
+    else if (!plan.buy) body = `<div class="goal-line">Out of reach: every coin pack still on sale${base.day > 1 ? ` from day ${base.day}` : ""} isn't enough for ${fmt(need)} Adventure Coins.</div>`;
+    else {
+      const days = AS.planDays(base, plan.buy);
+      body = `<ul class="buy-list">${plan.buy.add.map((a) => `<li><span>${a.n}× ${a.name}</span><span>${usd(a.price * a.n)}</span></li>`).join("")}</ul>
       <div class="goal-total"><span>To buy</span><b>${usd(plan.buy.price)}</b></div>
       ${baseSpend > 0 ? `<div class="goal-sub"><span>Already bought</span><span>${usd(baseSpend)}</span></div><div class="goal-sub"><span>Total spend</span><span>${usd(spend)}</span></div>` : ""}
+      ${days.length ? `<h3 style="margin:14px 0 6px">Day by day</h3><ul class="buy-list">${days.map((d) => `<li><span><b>Day ${d.day}${d.day === base.day ? " (today)" : ""}</b> · ${d.packs.map((x) => `${x.n > 1 ? x.n + "× " : ""}${x.name.replace(/ Adventure Coin Pack/, "")}`).join(", ")}</span><span>${usd(d.price)}</span></li>`).join("")}</ul>` : ""}
       <div class="note">These packs add ${fmt(plan.buy.coins)} coins and ${fmt(plan.buy.coins)} points; the points can unlock milestone coins too.</div>`;
+    }
     box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">Goal · needs ${fmt(need)} Adventure Coins</div><div class="goal-title">Shop wishlist</div></div><button class="ghost" type="button" id="clearGoal">Clear</button></div>${body}`;
     $("clearGoal").onclick = clearGoal;
   }
@@ -841,10 +878,12 @@
 
   $("spentSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.spent = b.dataset.v === "yes"; renderPacks(); update(); }; });
   $("passSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.minstrel = b.dataset.v === "yes"; renderPacks(); update(); }; });
+  renderDays();
   renderPacks();
   fillShop();
   update();
   loadData();
+  autoDay();
 })();
 </script>
 </body>

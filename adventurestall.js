@@ -125,15 +125,32 @@
   const SPEND_STEPS = SPEND_MISSIONS.map((m, i) => ({ spend: m.spend, coins: SPEND_MISSIONS.slice(0, i + 1).reduce((a, x) => a + x.coins, 0) }));
 
   // Pack coins by day: each pack is bought as early as its daily limit allows (coins keep, so
-  // earlier is never worse).
-  function packDays(bought) {
+  // earlier is never worse). Packs already bought (`prior`) go from day 1 up to today; the rest
+  // from today (`day`, 1-based) on.
+  const dayOf = (u) => Math.min(DAYS, Math.max(1, Math.floor(u.day) || 1)) - 1;
+  // How many of pack `p` you can still buy from today, after `had` already bought (they fill the
+  // earliest days, today included).
+  function leftFrom(p, had, d0) {
+    if (!p.perDay) return Math.max(0, p.limit - had);
+    const today = Math.max(0, Math.min(p.perDay, had - p.perDay * d0));
+    return Math.max(0, Math.min(p.limit - had, p.perDay * (DAYS - d0) - today));
+  }
+  // Most of pack `p` you can have bought by the end of today.
+  const boughtMax = (p, day) => (p.perDay ? Math.min(p.limit, p.perDay * (Math.min(DAYS, Math.max(1, day || 1)))) : p.limit);
+  function packDays(bought, prior, d0) {
     const days = new Array(DAYS).fill(0);
     PACKS.forEach((p) => {
-      let n = bought[p.key] || 0;
-      if (!p.coins || !n) return;
-      const per = p.perDay || n;
-      for (let d = 0; d < DAYS && n > 0; d++) { const k = Math.min(per, n); days[d] += k * p.coins; n -= k; }
-      if (n > 0) days[DAYS - 1] += n * p.coins;
+      const total = bought[p.key] || 0;
+      if (!p.coins || !total) return;
+      const per = p.perDay || total;
+      const used = new Array(DAYS).fill(0);
+      const place = (n, from) => {
+        for (let d = from; d < DAYS && n > 0; d++) { const k = Math.min(per - used[d], n); if (k > 0) { used[d] += k; days[d] += k * p.coins; n -= k; } }
+        if (n > 0) days[DAYS - 1] += n * p.coins;
+      };
+      const had = Math.min(total, prior[p.key] || 0);
+      place(had, 0);
+      place(total - had, d0);
     });
     return days;
   }
@@ -167,10 +184,12 @@
     return best;
   }
 
-  // u: { banked, bought }. Everything you end the event with. Minstrel Legends counts only when
-  // `bought.minstrel` is set. Free pack on day 1; the free path is counted on the last day.
+  // u: { banked, bought, prior?, day? }. Everything you end the event with. `prior` is what was
+  // already bought (default: all of `bought`), `day` today's event day (default 1). Minstrel Legends
+  // counts only when `bought.minstrel` is set. Free pack on day 1; the free path is counted on the
+  // last day.
   function run(u) {
-    const mult = passMult(u.bought), packs = packDays(u.bought);
+    const mult = passMult(u.bought), packs = packDays(u.bought, u.prior || u.bought, dayOf(u));
     const income = [];
     let pts = 0, ms = 0;
     for (let d = 0; d < DAYS; d++) {
@@ -193,13 +212,15 @@
   // ---------- cheapest packs for a coin target ----------
   // Bounded knapsack over the coin packs still on sale (in steps of 20 coins), cheapest price for each
   // amount; then the cheapest amount whose day-by-day run reaches the target. Minstrel Legends is the
-  // player's own choice and isn't added here.
+  // player's own choice and isn't added here. Only what's still on sale from `u.day` counts: each
+  // pack's daily limit for the days left.
   function cheapest(u, need) {
+    u = { ...u, prior: u.prior || u.bought };
     if (run(u).coins >= need) return { price: 0, coins: 0, add: [] };
-    const copies = [];
+    const copies = [], d0 = dayOf(u);
     PACKS.forEach((p) => {
       if (!p.coins) return;
-      const left = p.limit - (u.bought[p.key] || 0);
+      const left = leftFrom(p, u.bought[p.key] || 0, d0);
       for (let i = 0; i < left; i++) copies.push({ key: p.key, w: p.coins / STEP, c: Math.round(p.priceUSD * 100) });
     });
     const maxU = copies.reduce((a, x) => a + x.w, 0);
@@ -232,7 +253,24 @@
   function withPlan(u, plan) {
     const b = { ...u.bought };
     if (plan) plan.add.forEach((a) => (b[a.key] = (b[a.key] || 0) + a.n));
-    return { ...u, bought: b };
+    return { ...u, bought: b, prior: u.prior || u.bought };
+  }
+  // A plan's packs day by day from today: [{ day, packs: [{ name, n }], price }], days with none left out.
+  function planDays(u, plan) {
+    if (!plan) return [];
+    const d0 = dayOf(u), out = [];
+    for (let d = d0; d < DAYS; d++) out.push({ day: d + 1, packs: [], price: 0 });
+    plan.add.forEach((a) => {
+      const p = PACKS.find((x) => x.key === a.key);
+      const had = u.bought[p.key] || 0;
+      const today = p.perDay ? Math.max(0, Math.min(p.perDay, had - p.perDay * d0)) : 0;
+      let n = a.n;
+      for (let i = 0; i < out.length && n > 0; i++) {
+        const k = p.perDay ? Math.min(p.perDay - (i === 0 ? today : 0), n) : n;
+        if (k > 0) { out[i].packs.push({ name: p.name, n: k }); out[i].price += k * p.priceUSD; n -= k; }
+      }
+    });
+    return out.filter((x) => x.packs.length);
   }
 
   // ---------- shop ----------
@@ -331,7 +369,7 @@
   }
 
   window.AS = {
-    DAYS, DAILY, FREE_PATH, FREE_PACK, SPEND_MISSIONS, MILESTONES, DEFAULT_SHOP, SHOP_PRESETS, setShop, plainShop: plain, PACKS, SHOP, milestoneCoins, packCoins, spendUSD, run, cheapest, withPlan,
+    DAYS, DAILY, FREE_PATH, FREE_PACK, SPEND_MISSIONS, MILESTONES, DEFAULT_SHOP, SHOP_PRESETS, setShop, plainShop: plain, PACKS, SHOP, milestoneCoins, packCoins, spendUSD, run, cheapest, withPlan, planDays, boughtMax,
     cartCoins, shopSpend, packItems, VALUES_URL, VALUES_PAGE, VALUES_SNAPSHOT, parseValues, valueItems,
   };
 })();
