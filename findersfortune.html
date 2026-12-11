@@ -528,7 +528,7 @@
   .ch-card { display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: left; padding: 11px 12px; border-radius: 12px; background: var(--pill); color: var(--ink); border: 1px solid var(--line); box-shadow: none; font-weight: 500; }
   .ch-card:hover { border-color: var(--ev); }
   .ch-card .cc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 14px; font-weight: 700; }
-  .ch-card .cc-isl { font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--green-soft); color: var(--green-ink); white-space: nowrap; }
+  .ch-card .cc-isl { font-size: 15px; line-height: 1; }
   .ch-card .cc-rw { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 11.5px; color: var(--muted); font-weight: 400; }
   .ch-card .cc-rw .item-ic { width: 16px; height: 16px; margin: 0 2px 0 0; vertical-align: -3px; }
   .ch-card .cc-cost { font-size: 12.5px; font-weight: 700; color: var(--ev-ink); margin-top: 2px; }
@@ -1178,15 +1178,22 @@
   const packList = (add) => add.map((a) => `${a.n > 1 ? a.n + "× " : ""}${packName(a.key).replace("Finder Power Pack", "Power Pack")}`).join(" + ");
   function renderGoal(G, u, b, now, allCleared) {
     // Chapter cards
-    $("chPick").innerHTML = G.cards.map((c) => {
-      const ch = CH[c.ci], isl = ISLAND[c.ci];
-      const rw = ch.rewards.filter(([it]) => SHOW.includes(it)).map(([it, q]) => `<span>${itemIcon(it)}${fmt(q)} ${shortName(it)}</span>`).join("");
+    // Chapters you'd clear for free fold into one card: the highest one you reach.
+    const free = G.cards.filter((c) => c.combo && !c.combo.price);
+    const shown = (free.length ? [free[free.length - 1]] : []).concat(G.cards.filter((c) => !(c.combo && !c.combo.price)));
+    $("chPick").innerHTML = shown.map((c) => {
+      const ch = CH[c.ci], isFree = c.combo && !c.combo.price;
+      const span = isFree ? free.map((f) => f.ci) : [c.ci];
+      const items = FF.rewardItems(span), nIsl = items.get(FF.ITEMS.island.name) || 0;
+      const rw = SHOW.filter((it) => items.get(it)).map((it) => `<span>${itemIcon(it)}${fmt(items.get(it))} ${shortName(it)}</span>`).join("") +
+        (nIsl ? `<span>🏝️ ${fmt(nIsl)} Island Deco${nIsl === 1 ? "" : "s"}</span>` : "");
       const cls = !c.combo ? "out" : c.combo.price ? "" : "free";
       const cost = !c.combo ? `Out of reach<small>even with every pack left</small>`
         : !c.combo.price ? `Free<small>${c.cans ? `your bones + ${fmt(c.cans)} Royal Can${c.cans === 1 ? "" : "s"}` : "with your free bones"}</small>`
         : `${usd(c.combo.price)}<small>${packList(c.combo.add)}</small>`;
+      const title = span.length > 1 ? `Chapters ${CH[span[0]].n}–${ch.n}` : `Chapter ${ch.n}`;
       return `<button type="button" class="ch-card ${cls}" data-ch="${c.ci}" aria-pressed="${state.goalCh === c.ci}">` +
-        `<span class="cc-top">Chapter ${ch.n}${isl ? `<span class="cc-isl">🏝️ Island Deco</span>` : ""}</span>` +
+        `<span class="cc-top">${title}${nIsl ? `<span class="cc-isl" title="Island Decoration">🏝️</span>` : ""}</span>` +
         `<span class="cc-rw">${rw}</span><span class="cc-cost">${cost}</span></button>`;
     }).join("") || `<p class="note">Every chapter is cleared this event. Keep your Royal Cans for next time.</p>`;
     $("chHint").textContent = (u.ci > 0 ? `Chapters 1${u.ci > 1 ? "–" + u.ci : ""} are already claimed. ` : "") +
@@ -1213,7 +1220,7 @@
           ${bought > 0 ? `<div class="goal-sub"><span>Already bought</span><span>${usd(bought)}</span></div>` : ""}
           <div class="note" style="padding:0 12px">Open <b>${fmt(G.goal.cans)} Royal Cans</b> in all to clear chapter ${ch.n}.${G.combo.cans > G.goal.short ? ` ${fmt(G.combo.cans - G.goal.short)} left over carry into next event.` : ""}</div>`;
       }
-      html = `<div class="goal-head"><div><div class="goal-kicker">Goal · clear chapter ${ch.n}${ISLAND[G.goal.ci] ? " · 🏝️ Island Decoration" : ""}</div><div class="goal-title">${!G.combo ? "Out of reach" : G.combo.price ? `Buy ${packList(G.combo.add)}` : "Free with what you have"}</div></div><button class="ghost" type="button" id="clearGoal2">Clear</button></div>${body}`;
+      html = `<div class="goal-head"><div><div class="goal-kicker">Goal · clear chapter ${ch.n}${ISLAND[G.goal.ci] ? " · 🏝️" : ""}</div><div class="goal-title">${!G.combo ? "Out of reach" : G.combo.price ? `Buy ${packList(G.combo.add)}` : "Free with what you have"}</div></div><button class="ghost" type="button" id="clearGoal2">Clear</button></div>${body}`;
     }
     box.innerHTML = html;
     if ($("clearGoal2")) $("clearGoal2").onclick = () => { state.goalCh = null; update(); };
