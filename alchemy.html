@@ -823,10 +823,13 @@
   const BUDGETS = [0, 5, 10, 20, 30, 50, 75, 100, 150];
   const prefList = () => shopSorted().filter((s) => state.prefs[s.item]);
   // What a budget gets: the most brews it can buy, the vouchers they earn, and how those go on your items.
-  function budgetOutcome(B, pc) {
-    const base = user(), p = luck().p;
+  // The budget counts what you've already bought: only the rest (B minus that) goes on new packs.
+  const freshUser = () => ({ ...user(), popup: Object.fromEntries(cfg.popup.filter((x) => !x.priceUSD && state.popup[x.key]).map((x) => [x.key, true])), bought: {} });
+  function budgetOutcome(B, pc, base = user()) {
+    const p = luck().p, paid = AJ.spendUSD(cfg, base).usd;
+    if (B < paid - 0.005) return null;
     let top = null;
-    pc.combos.forEach((c) => { if (c.price <= B + 1e-9 && (!top || c.brews > top.brews)) top = c; });
+    pc.combos.forEach((c) => { if (c.price <= B - paid + 1e-9 && (!top || c.brews > top.brews)) top = c; });
     const buy = AJ.cheapest(pc, top ? top.brews : 0);
     const u = buy && buy.add.length ? AJ.withPlan(base, buy) : base;
     const total = AJ.brews(cfg, u).total, vouchers = AJ.vouchersFor(AJ.levelsCleared(total, p));
@@ -834,24 +837,25 @@
     const sp = AJ.shopSpend(shopSorted(), vouchers, cart, $("shopItem").value, shopSorted());
     const items = mergeMaps(sp.items, AJ.milestoneItems(cfg, AJ.countedBrews(total, p)), AJ.packItems(cfg, u));
     const got = {}; prefs.forEach((s) => { if (sp.got[s.item]) got[s.item] = sp.got[s.item]; });
-    return { budget: B, price: buy ? buy.price : 0, vouchers, got, value: AJ.valueItems(items, data.values).total };
+    return { budget: B, price: paid + (buy ? buy.price : 0), vouchers, got, value: AJ.valueItems(items, data.values).total };
   }
   const shortItem = (n) => n.replace(/^1hr? /, "1h ").replace(/ Chest$/, "").replace(/Governor Gear Mats/, "Gov Gear Mats");
   function renderBudgets() {
-    const pc = AJ.packCombos(cfg, user());
-    const free = budgetOutcome(0, pc);
+    const pc = AJ.packCombos(cfg, user()), fu = freshUser();
+    const free = budgetOutcome(0, AJ.packCombos(cfg, fu), fu), paid = AJ.spendUSD(cfg, user()).usd;
     const rows = [];
     BUDGETS.forEach((B) => {
       const o = budgetOutcome(B, pc);
-      if (B && rows.length && o.price <= rows[rows.length - 1].price + 1e-9) return; // nothing more to buy
+      if (!o || (B && rows.length && o.price <= rows[rows.length - 1].price + 1e-9)) return; // over budget already, or nothing more to buy
       o.ratio = o.price > 0 ? (o.value - free.value) / o.price : null;
       rows.push(o);
     });
     const best = rows.filter((r) => r.ratio).reduce((a, r) => (!a || r.ratio > a.ratio ? r : a), null);
     const maxR = best ? best.ratio : 1;
     const prefs = prefList();
-    $("budgetHint").textContent = prefs.length ? "What each budget gets you, and how much value it adds for every dollar you spend."
-      : "Tap some items above first. Until then, this shows the vouchers each budget gets you.";
+    $("budgetHint").innerHTML = (prefs.length ? "What each budget gets you, and how much value it adds for every dollar you spend."
+      : "Tap some items above first. Until then, this shows the vouchers each budget gets you.") +
+      (paid ? ` Each budget includes the <b>${usd(paid)}</b> you've already spent, so only the packs still to buy go in your plan.` : "");
     $("budgets").innerHTML = rows.map((o) => {
       const gets = prefs.length ? prefs.filter((s) => o.got[s.item]).map((s) => `${fmt(o.got[s.item] * s.qty)} ${shortItem(s.item)}`).join(" · ") || "Not enough for your items" : `${fmt(o.vouchers)} vouchers`;
       const on = state.budget != null && Math.abs(state.budget - o.budget) < 1e-9;
@@ -865,7 +869,7 @@
   function syncBudget() {
     if (state.budget == null) return;
     const o = budgetOutcome(state.budget, AJ.packCombos(cfg, user()));
-    state.cart = { ...o.got };
+    state.cart = o ? { ...o.got } : {};
   }
 
   function fillMsGoal() {
