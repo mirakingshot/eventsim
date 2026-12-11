@@ -605,9 +605,10 @@
       <section class="panel more-panel" id="secMore">
         <div class="panel-head"><h2>The value of buying more</h2><span class="pill-tag" id="moreTag"></span></div>
         <p class="more-sum" id="moreSum"></p>
+        <div id="moreFinish"></div>
+        <h3 class="finish-h" id="singleH" hidden>Or one pack at a time</h3>
         <div class="more-list" id="moreList"></div>
         <p class="note">One more of each of the 4 cheapest packs you can still buy, on top of your plan. Value is what the extra chapter rewards and pack items would cost in regular packs, this event only.</p>
-        <div id="moreFinish"></div>
       </section>
     </aside>
 
@@ -654,16 +655,6 @@
 
     <div class="details-group" data-step="3">
       <p class="details-kicker">The details</p>
-
-      <details class="panel fold" id="secSave">
-        <summary><span class="fold-title">Royal Cans &amp; Island Decorations</span><span class="pill-tag" id="saveTag"></span></summary>
-        <div class="fold-body">
-          <p class="note" style="margin:0 0 12px">Chapters 5 to 10 each give an Island Decoration, and duplicates level up the piece, so every one counts. Royal Cans carry over between events; stage progress doesn't, so cans only count when they finish a chapter.</p>
-          <div class="callout" id="saveCallout"></div>
-          <div class="can-ladder" id="canLadder"></div>
-          <p class="note" id="saveNote"></p>
-        </div>
-      </details>
 
       <details class="panel fold" id="secCh">
         <summary><span class="fold-title">Chapters</span><span class="pill-tag" id="chTag"></span></summary>
@@ -899,7 +890,6 @@
       `This plan opens <b>${fmt(pl.opened)}</b> and keeps <b>${fmt(pl.kept)}</b>. Assumes you clear every stage on the first try.`;
 
     renderGoal(goal, u, b, now, allCleared);
-    renderSave(u, costs, b, plan);
     renderMore(moreOptions(buyRows));
     renderFinish(buyRows, u, b, now);
     const goalCmp = goal.combo && goal.combo.price > 0 ? { price: goal.combo.price, extra: goalExtra(goal, u, b) } : null;
@@ -1234,13 +1224,19 @@
     const sub = (a, c) => a.add.every((x) => c.add.some((y) => y.key === x.key && y.n >= x.n)) && a.add.length + a.add.reduce((t, x) => t + x.n, 0) < c.add.length + c.add.reduce((t, x) => t + x.n, 0);
     const minimal = qual.filter((r) => !qual.some((q) => q !== r && sub(q.o, r.o))).sort((a, c) => a.o.price - c.o.price).slice(0, 3);
     const cheapestSingle = rows.filter((r) => r.single).sort((a, c) => a.o.price - c.o.price)[0];
+    $("singleH").hidden = true;
     if (!minimal.length || (minimal[0].single && cheapestSingle && minimal[0].o.price <= cheapestSingle.o.price)) { box.innerHTML = ""; return; }
+    $("singleH").hidden = false;
+    const f = minimal[0], fx = f.total / f.o.price;
+    $("moreSum").innerHTML = `The next pack alone can't finish chapter ${CH[next].n}. The cheapest way to finish it is <b>${label(f.o)}</b> for ${usd(f.o.price)}: it adds <b>${usd(f.total)}</b> of value (${fmt(fx, 1)}× what it costs)` +
+      (fx >= 1.3 ? ", so it's worth it." : fx >= 1 ? ", about break-even." : ", so it isn't worth it.");
+    $("moreTag").textContent = `Finish ch ${CH[next].n}: ${fmt(fx, 1)}×`;
     const lad = FF.canLadder(FF.COSTS, u.ci, u.s, b.loose).find((r) => r.ci === next);
     const need = Math.max(0, (lad ? lad.cans : 0) - b.cans);
     const maxR = Math.max(2, ...minimal.map((r) => r.total / r.o.price));
-    box.innerHTML = `<h3 class="finish-h">To finish chapter ${CH[next].n}${ISLAND[next] ? " 🏝️" : ""}</h3>` +
-      `<p class="note" style="margin:0 0 8px">It takes ${fmt(need)} more Royal Can${need === 1 ? "" : "s"}, more than the next pack gives on its own. The cheapest ways there:</p>` +
-      `<div class="more-list">${minimal.map((r) => {
+    box.innerHTML = `<h3 class="finish-h" style="margin-top:0">To finish chapter ${CH[next].n}${ISLAND[next] ? " 🏝️" : ""}</h3>` +
+      `<p class="note" style="margin:0 0 8px">It takes ${fmt(need)} more Royal Can${need === 1 ? "" : "s"}, more than the next pack gives on its own, and packs unlock one at a time. The cheapest ways there:</p>` +
+      `<div class="more-list" style="margin-bottom:6px">${minimal.map((r) => {
         const x = r.total / r.o.price, [cls, word] = verdict(x);
         return `<div class="mrow ${cls}"><span class="m-name">${label(r.o)}<span class="verdict">${word}</span><small>${usd(r.o.price)} · ${fmt(r.o.cans)} Royal Cans + items${r.gained.length > 1 ? ` · clears ch ${r.gained.map((i) => CH[i].n).join(", ")}` : ""}</small></span>` +
           `<span class="m-val">+${usd(r.total)}<small>${fmt(x, 1)}× its price</small></span>` +
