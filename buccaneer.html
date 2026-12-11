@@ -423,6 +423,18 @@
   @media (max-width: 640px) { .days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .skin { display: block; font-size: 10px; color: var(--muted); font-weight: 500; }
   .key-ic { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; }
+  .info-btn { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; margin-left: 6px; border-radius: 50%; background: var(--ev-soft); color: var(--ev-ink); box-shadow: none; font: italic 700 13px Georgia, serif; vertical-align: 3px; }
+  .info-btn:hover { background: var(--ev); color: #fff; }
+  .how-dlg { max-width: 460px; }
+  .how-chart { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 12px; }
+  .hc-row { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); }
+  .hc-row.on { border-color: var(--ev); background: var(--ev-soft); }
+  .hc-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; }
+  .hc-head span { font-weight: 700; white-space: nowrap; }
+  .hc-bar { height: 10px; border-radius: 5px; background: var(--stone); margin: 6px 0 4px; overflow: hidden; }
+  .hc-bar i { display: block; height: 100%; border-radius: 5px; background: var(--muted); }
+  .hc-row.on .hc-bar i { background: var(--ev); }
+  .hc-row small { font-size: 11.5px; color: var(--muted); }
   .how-steps { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.5; }
   .how-steps li { margin: 0 0 8px; padding-left: 4px; }
   .how-steps li::marker { color: var(--ev-ink); font-weight: 700; }
@@ -725,7 +737,13 @@
         <p class="note" id="keyBreak"></p>
       </section>
       <section class="panel more-panel" id="secHow">
-        <div class="panel-head"><h2>How to open your chests</h2><span class="pill-tag" id="howTag"></span></div>
+        <div class="panel-head"><h2>How to open your chests <button type="button" class="info-btn" id="howInfo" aria-haspopup="dialog" aria-label="Compare the ways to open">i</button></h2><span class="pill-tag" id="howTag"></span></div>
+        <dialog id="howDlg" class="qty-dlg how-dlg" aria-labelledby="howDlgTitle">
+          <div class="qty-dlg-head"><h2 id="howDlgTitle">Why this way?</h2><button type="button" class="qty-x" id="howClose" aria-label="Close">×</button></div>
+          <p class="note" id="howDlgSub"></p>
+          <div id="howChart" class="how-chart"></div>
+          <p class="note" id="howDlgNote"></p>
+        </dialog>
         <ol class="how-steps" id="howSteps"></ol>
         <p class="note" id="howWhy"></p>
       </section>
@@ -1352,6 +1370,15 @@
       : `You reach every milestone with this plan, so there's no need to open extra chests for points.`);
     $("howSteps").innerHTML = steps.map((t) => `<li>${t}</li>`).join("");
     $("howTag").textContent = r.label;
+    // The popup: average Pearls (and points) from the same keys with each way of opening.
+    const rows = BB.RULES.map((x) => { const o = BB.outcome(c, out.keys, x); return { x, pearls: o.pearls, points: o.points }; });
+    const maxP = Math.max(...rows.map((x) => x.pearls), 1), top = rows.reduce((a, x) => (x.pearls > a.pearls ? x : a));
+    $("howDlgSub").textContent = `With your plan's ${fmt(out.keys)} Corsair Keys and ${BB.luck(state.luck).label.toLowerCase()} luck, on average:`;
+    $("howChart").innerHTML = rows.map((x) => `<div class="hc-row${x.x.key === r.key ? " on" : ""}">` +
+      `<div class="hc-head"><b>${x.x.label}${x.x.key === r.key ? '<span class="verdict v-great">your plan</span>' : ""}</b><span>${PEARL}${fmt(Math.floor(x.pearls))} Pearls</span></div>` +
+      `<div class="hc-bar"><i style="width:${Math.round((x.pearls / maxP) * 100)}%"></i></div>` +
+      `<small>${x.x.sub} · ${fmt(Math.floor(x.points))} Treasure Points${x.pearls < top.pearls ? ` · ${fmt(Math.ceil(top.pearls - x.pearls))} fewer Pearls than ${top.x.label}` : ""}</small></div>`).join("");
+    $("howDlgNote").innerHTML = `Pearls include milestone Pearls and any you already hold. ${r.key === top.x.key ? `${r.label} gets the most Pearls from your keys, so your plan uses it.` : `Your plan uses ${r.label} because ${state.rule === "auto" ? "it reaches your goal for the least money, even though " + top.x.label + " gets more Pearls" : "you picked it"}.`} Opening more kinds of chest earns more Treasure Points but spends keys on chests that drop fewer Pearls.`;
     $("howWhy").innerHTML = `<b>Why this way:</b> ${r.key === "gold" ? "Gold chests drop far more Pearls than the others, so spending keys only on them and refreshing gets the most Pearls per key."
       : r.key === "silver" ? "Silver chests are nearly as good per key as Gold once you count the refresh cost, and opening them earns more Treasure Points for milestones."
       : "Opening everything costs no refreshes and earns the most Treasure Points, which pays when milestone Pearls are what you need."} ` +
@@ -1371,6 +1398,9 @@
   $("tomeSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.tome = b.dataset.v === "yes"; renderInputs(); update(); }; });
   $("spentSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.spent = b.dataset.v === "yes"; renderInputs(); update(); }; });
   $("ruleSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.rule = b.dataset.v; renderInputs(); update(); }; });
+  $("howInfo").addEventListener("click", () => $("howDlg").showModal());
+  $("howClose").addEventListener("click", () => $("howDlg").close());
+  $("howDlg").addEventListener("click", (e) => { if (e.target === $("howDlg")) $("howDlg").close(); });
   $("cartMore").addEventListener("click", () => { $("cart").classList.toggle("all"); renderCart(); });
   $("budgets").addEventListener("click", (e) => {
     const b = e.target.closest("[data-b]"); if (!b) return;
