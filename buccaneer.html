@@ -841,7 +841,8 @@
     try { localStorage.setItem(STORE, JSON.stringify({ state, inputs: { banked: $("banked").value, bankedPearls: $("bankedPearls").value } })); } catch (e) { /* ignore */ }
   }
   const boughtNow = () => (state.spent ? BB.ordered(state.bought) : {});
-  const opts = (tome) => ({ luck: state.luck, tome: tome == null ? state.tome : tome, banked: +$("banked").value || 0, bankedPearls: +$("bankedPearls").value || 0, bought: boughtNow() });
+  const hasTome = () => !!(state.tome || state.planTome);
+  const opts = (tome) => ({ luck: state.luck, tome: tome == null ? hasTome() : tome, banked: +$("banked").value || 0, bankedPearls: +$("bankedPearls").value || 0, bought: boughtNow() });
   const shop = () => BB.SHOP;
   const cartPearls = () => shop().reduce((a, s) => a + s.price * Math.min(state.cart[s.key] || 0, s.limit), 0);
 
@@ -913,14 +914,17 @@
       const on = state.budget != null && Math.abs(state.budget - o.budget) < 1e-9;
       return `<button type="button" class="brow" data-b="${o.budget}" aria-pressed="${on}">` +
         `<span class="b-amt">${o.budget ? "$" + fmt(o.budget) : "Free"}${o.price && Math.abs(o.price - o.budget) > 0.005 ? `<small>spend ${usd(o.price)}</small>` : ""}</span>` +
-        `<span class="b-get">${gets}${prefs.length ? `<small>${fmt(Math.floor(o.pearls))} Pearls · ${fmt(o.keys)} keys</small>` : ""}</span>` +
+        `<span class="b-get">${gets}<small>${prefs.length ? `${fmt(Math.floor(o.pearls))} Pearls · ${fmt(o.keys)} keys` : `${fmt(o.keys)} keys`}${o.tome && !state.tome ? " · with the Harbor Tome" : ""}</small></span>` +
         `<span class="b-val">${o.ratio ? `${fmt(o.ratio, 1)}× value${o === best ? '<span class="b-best">best</span>' : ""}<span class="b-bar" style="width:${Math.max(8, Math.round((o.ratio / maxR) * 64))}px"></span>` : `<small>no spend</small>`}</span></button>`;
     }).join("");
   }
   // A chosen budget sets how many of each picked item go on the wishlist.
   function syncBudget() {
+    state.planTome = false;
     if (state.budget == null) return;
-    state.cart = { ...budgetOutcomes([state.budget])[0].got };
+    const o = budgetOutcomes([state.budget])[0];
+    state.cart = { ...o.got };
+    state.planTome = o.tome && !state.tome;
   }
 
   function renderLuck() {
@@ -1048,14 +1052,14 @@
     const addKeys = p.reachable ? p.addKeys : 0;
     const keys = free.total + bought + addKeys;
     const out = BB.outcome(c, keys, p.rule);
-    const tomeUSD = state.tome ? BB.TOME.priceUSD : 0;
+    const tomeUSD = hasTome() ? BB.TOME.priceUSD : 0;
     const spend = boughtUSD + (p.reachable ? p.addUSD : 0) + tomeUSD;
 
     // fixed rows
     $("kMissions").textContent = fmt(free.missions);
-    $("kMissionsSub").textContent = `${state.tome ? BB.DRILL.dayTome : BB.DRILL.day} keys a day for ${BB.DAYS} days${state.tome ? " · with the Tome" : ""}`;
+    $("kMissionsSub").textContent = `${hasTome() ? BB.DRILL.dayTome : BB.DRILL.day} keys a day for ${BB.DAYS} days${hasTome() ? " · with the Tome" : ""}`;
     $("kTrack").textContent = fmt(free.track);
-    $("kTrackSub").textContent = state.tome ? "Free and Tome columns" : "Free column";
+    $("kTrackSub").textContent = hasTome() ? "Free and Tome columns" : "Free column";
     $("kThc").textContent = fmt(free.thc + out.msThc * BB.THC_KEYS);
     $("kThcSub").textContent = `${BB.THC_KEYS} keys each · ${free.thcChests} from missions${out.msThc ? ` + ${out.msThc} from the 50-point milestone` : ""}`;
     $("tomeNote").innerHTML = tomeNote(need);
@@ -1067,7 +1071,7 @@
       kpi("Pearls", `${fmt(Math.floor(out.pearls))}`, need ? `${fmt(need)} for your goal` : "average for your keys") +
       kpi("Corsair Keys", fmt(out.keys), addKeys ? `${fmt(keys - addKeys)} + ${fmt(addKeys)} from packs` : "free and bought") +
       kpi("Treasure Points", fmt(Math.floor(out.points)), next ? `${fmt(next.points - out.points)} to the ${next.points}-point milestone` : "every milestone reached") +
-      kpi("Spend", usd(spend), spend ? [tomeUSD ? "$4.99 Tome" : "", boughtUSD ? `${usd(boughtUSD)} bought` : "", p.reachable && p.addUSD ? `${usd(p.addUSD)} for the goal` : ""].filter(Boolean).join(" + ") : "free to play");
+      kpi("Spend", usd(spend), spend ? [tomeUSD ? `$4.99 Tome${state.planTome ? " for the goal" : ""}` : "", boughtUSD ? `${usd(boughtUSD)} bought` : "", p.reachable && p.addUSD ? `${usd(p.addUSD)} for the goal` : ""].filter(Boolean).join(" + ") : "free to play");
     $("runTag").textContent = `${p.rule.label} · ${BB.luck(state.luck).label.toLowerCase()} luck`;
     $("keyBreak").textContent = `Corsair Keys: ${fmt(free.missions)} from missions + ${fmt(free.track)} from the pass + ${fmt(free.thc + out.msThc * BB.THC_KEYS)} from Treasure Hunt Chests` +
       (free.banked ? ` + ${fmt(free.banked)} banked` : "") + (bought ? ` + ${fmt(bought)} from packs bought` : "") + (addKeys ? ` + ${fmt(addKeys)} from goal packs` : "") +
@@ -1086,11 +1090,12 @@
     const worthNow = AS.valueItems(all.items, data.values).total;
     $("getTag").textContent = `worth ${usd(worthNow)}`;
     let goalCmp = null;
-    if (p.reachable && p.addUSD) {
+    if (p.reachable && (p.addUSD || state.planTome)) {
       // Without the goal's packs, the Pearls you'd have anyway go on the same items, best value first.
       const wish = shop().filter((x) => state.cart[x.key]).map((x) => ({ ...x, limit: Math.min(x.limit, state.cart[x.key]) })).sort((x, y) => perPearl(y) - perPearl(x));
-      const before = itemsFor(c, keys - addKeys, p.rule, spendPearls(BB.outcome(c, keys - addKeys, p.rule).pearls, wish).got);
-      goalCmp = { price: p.addUSD, extra: worthNow - AS.valueItems(before.items, data.values).total };
+      const c0 = BB.ctx(opts(state.tome)), k0 = BB.freeKeys(c0).total + bought;
+      const before = itemsFor(c0, k0, p.rule, spendPearls(BB.outcome(c0, k0, p.rule).pearls, wish).got);
+      goalCmp = { price: p.addUSD + (state.planTome ? BB.TOME.priceUSD : 0), extra: worthNow - AS.valueItems(before.items, data.values).total };
     }
     renderValue(all.items, spend, all.skins, goalCmp);
     renderMore(moreOptions(c, keys, out, p));
@@ -1122,14 +1127,22 @@
   // What a budget gets: the most keys it buys, the Pearls that makes (the way of opening that gives
   // the most), and how they go on your items.
   function budgetOutcomes(list) {
-    const o = opts(), c = BB.ctx(o), base = BB.freeKeys(c).total + BB.mixKeys(PACKSarr(o.bought));
     const prefs = prefList(), rules = state.rule === "auto" ? BB.RULES : [BB.rule(state.rule)];
-    return BB.keysWithin(o.bought, list).map((w, i) => {
-      const keys = base + w.keys;
+    const one = (budget, tome) => {
+      const o = opts(tome), c = BB.ctx(o), extra = tome && !state.tome ? BB.TOME.priceUSD : 0;
+      const w = BB.keysWithin(o.bought, [Math.max(0, budget - extra)])[0];
+      const keys = BB.freeKeys(c).total + BB.mixKeys(PACKSarr(o.bought)) + w.keys;
       const r = rules.map((x) => ({ x, n: BB.outcome(c, keys, x).pearls })).sort((a, b) => b.n - a.n)[0].x;
       const pearls = BB.outcome(c, keys, r).pearls;
       const sp = spendPearls(pearls, prefs);
-      return { budget: list[i], price: w.usd, keys, pearls, got: sp.got, value: AS.valueItems(itemsFor(c, keys, r, sp.got).items, data.values).total };
+      return { budget, price: w.usd + extra, tome: !!tome, keys, pearls, got: sp.got, value: AS.valueItems(itemsFor(c, keys, r, sp.got).items, data.values).total };
+    };
+    return list.map((budget) => {
+      if (state.tome) return one(budget, true);
+      const no = one(budget, false);
+      if (budget < BB.TOME.priceUSD - 1e-9) return no;
+      const yes = one(budget, true);
+      return yes.value > no.value + 1e-6 ? yes : no;
     });
   }
   // The value of buying more: one more of each Corsair Key Pack with room left, on top of your plan.
@@ -1145,11 +1158,19 @@
       return AS.valueItems(priced(m), data.values).total;
     };
     const base = gain(out), mix = p.reachable && p.mix ? p.mix : PACKSarr(boughtNow());
-    return BB.PACKS.filter((pk, i) => mix[i] < pk.limit).map((pk) => {
+    const extraOpts = [];
+    if (!hasTome()) {
+      const c2 = BB.ctx(opts(true)), k2 = keys + BB.freeKeys(c2).total - BB.freeKeys(c).total;
+      const o2 = BB.outcome(c2, k2, p.rule), pearls = Math.max(0, o2.pearls - out.pearls);
+      const it = (cc, kk) => AS.valueItems(itemsFor(cc, kk, p.rule, {}).items, data.values).total;
+      extraOpts.push({ name: "Harbor Tome", price: BB.TOME.priceUSD, extra: it(c2, k2) - it(c, keys) + pearls * rate,
+        sub: `+${fmt(k2 - keys)} keys and items · +${fmt(Math.floor(pearls))} Pearls${top ? ` as ${shortItem(top.item)}` : ""}` });
+    }
+    return extraOpts.concat(BB.PACKS.filter((pk, i) => mix[i] < pk.limit).map((pk) => {
       const o = BB.outcome(c, keys + pk.keys, p.rule), pearls = Math.max(0, o.pearls - out.pearls);
       return { name: pk.name, price: pk.priceUSD, extra: gain(o) - base + pearls * rate,
         sub: `${fmt(pk.keys)} keys · +${fmt(Math.floor(pearls))} Pearls${top ? ` as ${shortItem(top.item)}` : ""}` };
-    });
+    }));
   }
 
 
@@ -1159,6 +1180,7 @@
   // have room for in the shop.
 
   function tomeNote(need) {
+    if (state.planTome) return `<b>Your budget includes it:</b> with the Tome, your budget gets more value. It's counted in your plan.`;
     if (!need) return state.tome ? `Doubles the Harbor Drill keys and Treasure Hunt Chests and adds items. Counted in your spend.` : `Doubles the Harbor Drill keys and Treasure Hunt Chests (+${fmt((BB.DRILL.dayTome - BB.DRILL.day) * BB.DAYS + BB.DRILL.trackTome - BB.DRILL.track + (BB.DRILL.thcTome - BB.DRILL.thc) * BB.DAYS * BB.THC_KEYS)} keys) and adds items.`;
     const cost = (tome) => { const r = BB.best(opts(tome), need, state.rule).plan; return r.reachable ? r.addUSD + (tome ? BB.TOME.priceUSD : 0) : Infinity; };
     const yes = cost(true), no = cost(false);
@@ -1172,13 +1194,14 @@
     if (!need) { box.innerHTML = `<div class="goal-empty">Pick Emporium items and a budget under Your goal to see the packs you need.</div>`; return; }
     let body;
     if (!p.reachable) body = `<div class="goal-line">Out of reach on average: every Corsair Key Pack left isn't enough for ${fmt(need)} Pearls.</div>`;
-    else if (!p.addUSD) body = `<div class="goal-line"><span class="ok">✓ No packs needed.</span> Your keys should cover it on average, with about ${fmt(Math.floor(out.pearls - need))} Pearls to spare.</div>`;
+    else if (!p.addUSD && !state.planTome) body = `<div class="goal-line"><span class="ok">✓ No packs needed.</span> Your keys should cover it on average, with about ${fmt(Math.floor(out.pearls - need))} Pearls to spare.</div>`;
     else {
       const days = BB.byDay(p.mix);
       const have = PACKSarr(boughtNow());
       const tiers = BB.PACKS.map((pk, i) => ({ pk, n: p.add[i] })).filter((x) => x.n > 0);
-      body = `<ul class="buy-list">${tiers.map((x) => `<li><span>${x.n}× ${x.pk.name} <span class="pk-note">${fmt(x.pk.keys)} keys</span></span><span>${usd(x.pk.priceUSD * x.n)}</span></li>`).join("")}</ul>
-        <div class="goal-total"><span>To buy</span><b>${usd(p.addUSD)}</b></div>
+      const tomeLi = state.planTome ? `<li><span>Harbor Tome <span class="pk-note">doubles Harbor Drill keys · day 1</span></span><span>${usd(BB.TOME.priceUSD)}</span></li>` : "";
+      body = `<ul class="buy-list">${tomeLi}${tiers.map((x) => `<li><span>${x.n}× ${x.pk.name} <span class="pk-note">${fmt(x.pk.keys)} keys</span></span><span>${usd(x.pk.priceUSD * x.n)}</span></li>`).join("")}</ul>
+        <div class="goal-total"><span>To buy</span><b>${usd(p.addUSD + (state.planTome ? BB.TOME.priceUSD : 0))}</b></div>
         ${boughtUSD > 0 ? `<div class="goal-sub"><span>Already bought</span><span>${usd(boughtUSD)}</span></div>` : ""}
         <h3 style="margin:14px 0 0">Day by day${have.some((n) => n) ? " (including packs you've bought)" : ""}</h3>
         <div class="days">${days.map((d, i) => `<div class="day${d.keys ? "" : " none"}"><b>Day ${i + 1}</b><span class="tiers">${d.keys ? tierList(d.n) : "—"}</span><small>${d.keys ? usd(d.price) : ""}</small></div>`).join("")}</div>
