@@ -423,6 +423,9 @@
   @media (max-width: 640px) { .days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .skin { display: block; font-size: 10px; color: var(--muted); font-weight: 500; }
   .key-ic { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; }
+  .how-steps { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.5; }
+  .how-steps li { margin: 0 0 8px; padding-left: 4px; }
+  .how-steps li::marker { color: var(--ev-ink); font-weight: 700; }
   .rule-tbl td:first-child small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
 </style>
 <style>
@@ -720,6 +723,11 @@
         <p class="note" id="luckNote"></p>
         <div class="kpis mini" id="kpis"></div>
         <p class="note" id="keyBreak"></p>
+      </section>
+      <section class="panel more-panel" id="secHow">
+        <div class="panel-head"><h2>How to open your chests</h2><span class="pill-tag" id="howTag"></span></div>
+        <ol class="how-steps" id="howSteps"></ol>
+        <p class="note" id="howWhy"></p>
       </section>
       <section class="panel more-panel" id="secMore">
         <div class="panel-head"><h2>The value of buying more</h2><span class="pill-tag" id="moreTag"></span></div>
@@ -1071,7 +1079,7 @@
       kpi("Pearls", `${fmt(Math.floor(out.pearls))}`, need ? `${fmt(need)} for your goal` : "average for your keys") +
       kpi("Corsair Keys", fmt(out.keys), addKeys ? `${fmt(keys - addKeys)} + ${fmt(addKeys)} from packs` : "free and bought") +
       kpi("Treasure Points", fmt(Math.floor(out.points)), next ? `${fmt(next.points - out.points)} to the ${next.points}-point milestone` : "every milestone reached") +
-      kpi("Spend", usd(spend), spend ? [tomeUSD ? `$4.99 Tome${state.planTome ? " for the goal" : ""}` : "", boughtUSD ? `${usd(boughtUSD)} bought` : "", p.reachable && p.addUSD ? `${usd(p.addUSD)} for the goal` : ""].filter(Boolean).join(" + ") : "free to play");
+      kpi("Spend", usd(spend), spend ? [tomeUSD ? "$4.99 Tome" : "", boughtUSD ? `${usd(boughtUSD)} bought` : "", p.reachable && p.addUSD ? `${usd(p.addUSD)} for the goal` : ""].filter(Boolean).join(" + ") : "free to play");
     $("runTag").textContent = `${p.rule.label} · ${BB.luck(state.luck).label.toLowerCase()} luck`;
     $("keyBreak").textContent = `Corsair Keys: ${fmt(free.missions)} from missions + ${fmt(free.track)} from the pass + ${fmt(free.thc + out.msThc * BB.THC_KEYS)} from Treasure Hunt Chests` +
       (free.banked ? ` + ${fmt(free.banked)} banked` : "") + (bought ? ` + ${fmt(bought)} from packs bought` : "") + (addKeys ? ` + ${fmt(addKeys)} from goal packs` : "") +
@@ -1080,6 +1088,7 @@
     renderGoal(p, need, out, boughtUSD);
     renderMilestones(c, out.points);
     renderRules(o, c, need, pick);
+    renderHow(p.rule, out, c);
     $("cartTotal").innerHTML = need ? `<span>${PEARL}${fmt(need)} Pearls for your items</span><span>${p.reachable ? (p.addUSD ? `${usd(p.addUSD)} in packs` : "free") : "out of reach"}</span>` : "";
     renderCart(); renderBudgets();
     $("haveTag").textContent = `${fmt(free.total + bought)} keys` + (boughtUSD ? ` · ${usd(boughtUSD)} bought` : " · nothing bought");
@@ -1315,6 +1324,39 @@
     }).join("");
   }
 
+  // The opening strategy for the plan's rule, step by step.
+  function renderHow(r, out, c) {
+    const gold = 9 * 0.085, silver = 9 * 0.24;
+    const per = (k) => BB.outcome({ ...c, z: 0, bankedPearls: 0, ms: [] }, k, r);
+    const ppk = per(10000).pearls / 10;
+    const free = `Use your ${BB.FREE_REFRESH} free refreshes every day before paying ${BB.REFRESH} keys for one: they don't carry over.`;
+    const steps = {
+      gold: [
+        `Look at the board of 9. On average it has <b>${fmt(gold, 1)} Gold (Splendid)</b> chests, so many boards have none.`,
+        `Open <b>only the Gold chests</b> (60 keys each). Leave Silver and Regular ones shut.`,
+        `<b>Refresh</b> the board and repeat. ${free}`,
+      ],
+      silver: [
+        `Look at the board of 9. On average it has ${fmt(gold, 1)} Gold and ${fmt(silver, 1)} Silver (Exquisite) chests.`,
+        `Open <b>every Gold and Silver chest</b> (60 keys each). Leave the Regular ones shut.`,
+        `<b>Refresh</b> the board and repeat. ${free}`,
+      ],
+      all: [
+        `Open <b>all 9 chests</b> on the board, Regular ones too (60 keys each).`,
+        `Once the board is empty it refreshes for free, so you never pay for a refresh.`,
+        `Repeat until your keys run out.`,
+      ],
+    }[r.key];
+    const next = c.ms.find((m) => out.points < m.points);
+    steps.push(next ? `<b>Near a milestone?</b> Each chest is 1 Treasure Point. If you're a few chests short of the ${fmt(next.points)}-point milestone (${next.item === "Pearl" ? fmt(next.qty) + " Pearls" : fmt(next.qty) + " " + next.item + (next.qty > 1 && !/s$/.test(next.item) ? "s" : "")}), open Silver and Regular chests too until you reach it, then go back to this plan.`
+      : `You reach every milestone with this plan, so there's no need to open extra chests for points.`);
+    $("howSteps").innerHTML = steps.map((t) => `<li>${t}</li>`).join("");
+    $("howTag").textContent = r.label;
+    $("howWhy").innerHTML = `<b>Why this way:</b> ${r.key === "gold" ? "Gold chests drop far more Pearls than the others, so spending keys only on them and refreshing gets the most Pearls per key."
+      : r.key === "silver" ? "Silver chests are nearly as good per key as Gold once you count the refresh cost, and opening them earns more Treasure Points for milestones."
+      : "Opening everything costs no refreshes and earns the most Treasure Points, which pays when milestone Pearls are what you need."} ` +
+      `This way averages ${fmt(ppk, 1)} Pearls per 1,000 keys. Your plan picked it because it ${state.rule === "auto" ? "gets your goal for the least money" : "is the way you chose"}; compare all three under "How to open the chests" in The details.`;
+  }
   // ---------- wiring ----------
   $("banked").addEventListener("input", update);
   $("bankedPearls").addEventListener("input", update);
