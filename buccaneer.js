@@ -246,6 +246,11 @@
       const k = Math.max(0, Math.ceil(keys / KSTEP));
       if (k > maxU || best[k] < 0) return null;
       return { add: mixAt(best[k]), usd: dp[best[k]] / 100, keys: best[k] * KSTEP };
+    }, within(usd) {
+      // The most keys a budget buys: the largest amount whose cheapest price fits.
+      const cap = Math.round(usd * 100) + 0.5;
+      for (let k = maxU; k > 0; k--) if (dp[k] <= cap) return { add: mixAt(k), usd: dp[k] / 100, keys: k * KSTEP };
+      return { add: new Array(PACKS.length).fill(0), usd: 0, keys: 0 };
     } };
     knapMemo.set(key, out);
     return out;
@@ -262,6 +267,11 @@
     const hit = knap(have).cheapest(total - free - haveKeys);
     if (!hit) return { ...base, reachable: false };
     return { ...base, add: hit.add, mix: have.map((n, i) => n + hit.add[i]), addUSD: hit.usd, addKeys: hit.keys, reachable: true };
+  }
+  // For each budget (dollars), the most keys the packs still on sale buy.
+  function keysWithin(bought, budgets) {
+    const k = knap(boughtArr(bought));
+    return budgets.map((u) => k.within(u));
   }
   // Best plan over the rules (cheapest, then fewest keys). Optionally fixed to one rule.
   function best(o, need, ruleKey) {
@@ -305,7 +315,7 @@
 
   window.BB = {
     DAYS, SHOP_DAYS, OPEN, REFRESH, FREE_REFRESH, BOARD, DRILL, THC_KEYS, TOME, PACKS, KINDS, RULES, MILESTONES,
-    SHOP, DEFAULT_SHOP, SHOP_PRESETS, setShop, plainShop: plain, SHOPS_URL, applyShopCsv, rule, opened, ctx, freeKeys, outcome, keysFor, plan, best, byDay, ordered, mixPrice, mixKeys,
+    SHOP, DEFAULT_SHOP, SHOP_PRESETS, setShop, plainShop: plain, SHOPS_URL, applyShopCsv, rule, opened, ctx, freeKeys, outcome, keysFor, plan, best, keysWithin, byDay, ordered, mixPrice, mixKeys,
     chestItems, msItems, thcItems, LUCK, luck,
   };
 })();
