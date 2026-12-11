@@ -534,6 +534,7 @@
   .ch-card .cc-cost { font-size: 12.5px; font-weight: 700; color: var(--ev-ink); margin-top: 2px; }
   .ch-card .cc-cost small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
   .ch-card.free .cc-cost { color: var(--green-ink); }
+  .finish-h { margin: 18px 0 4px; font-size: 14px; font-weight: 600; }
   .ch-card .cc-val { font-size: 11.5px; font-weight: 500; color: var(--ink); padding-top: 5px; margin-top: auto; border-top: 1px solid var(--line); }
   .ch-card .cc-val b { color: var(--green-ink); }
   .ch-card[aria-pressed="true"] .cc-val { color: #fff; border-color: rgba(255, 255, 255, .2); }
@@ -605,7 +606,8 @@
         <div class="panel-head"><h2>The value of buying more</h2><span class="pill-tag" id="moreTag"></span></div>
         <p class="more-sum" id="moreSum"></p>
         <div class="more-list" id="moreList"></div>
-        <p class="note">One more of each of the 4 cheapest packs you can still buy, on top of your plan. Value is what the extra chapter rewards and pack items would cost in regular packs, counting cans you'd carry into next event.</p>
+        <p class="note">One more of each of the 4 cheapest packs you can still buy, on top of your plan. Value is what the extra chapter rewards and pack items would cost in regular packs, this event only.</p>
+        <div id="moreFinish"></div>
       </section>
     </aside>
 
@@ -663,30 +665,6 @@
         </div>
       </details>
 
-      <details class="panel fold" id="secBuy">
-        <summary><span class="fold-title">Every pack compared</span><span class="pill-tag" id="buyTag"></span></summary>
-        <div class="fold-body">
-          <div class="next-q">
-            <p class="next-q-text" id="nextQ"></p>
-            <div class="luck-seg" id="nextSeg" role="group" aria-label="Royal Cans next event">
-              <button type="button" data-v="same" id="nextSame">Yes, the same</button>
-              <button type="button" data-v="none">No, none</button>
-              <button type="button" data-v="custom">A different amount</button>
-            </div>
-            <label class="field" id="perRunWrap" hidden>Royal Cans you expect next event
-              <input id="perRun" type="number" min="0" step="1" value="0"></label>
-            <p class="note" style="margin:4px 0 0">Cans coming next event decide whether to open cans now or save them for a full run to chapter 7.</p>
-          </div>
-          <div class="callout" id="buyCallout"></div>
-          <div class="opts" id="buyCards" style="margin-bottom:18px"></div>
-          <details class="all-combos">
-            <summary id="buyAll">Every combination</summary>
-            <div class="table-wrap"><table id="buyTbl"></table></div>
-          </details>
-          <p class="note">"Value" is everything a buy adds on top of your plan, divided by its price: 2× or more is a good deal, under 1× costs more than it gives. "Bones alone" leaves out the pack's items. Cans that can't finish a chapter now still count if they finish one in a later run.</p>
-        </div>
-      </details>
-
       <details class="panel fold" id="secCh">
         <summary><span class="fold-title">Chapters</span><span class="pill-tag" id="chTag"></span></summary>
         <div class="fold-body">
@@ -732,7 +710,7 @@
   const usdItem = (n) => (n >= 1 ? usd(n) : "$" + n.toFixed(4));
   const STORE = "findersfortune-calc-v1";
   const CH = FF.CHAPTERS;
-  const INPUTS = ["chapter", "stage", "bones", "cans", "day", "claimed", "guideSpent", "popupSpent", "perRun"];
+  const INPUTS = ["chapter", "stage", "bones", "cans", "day", "claimed", "guideSpent", "popupSpent"];
   const EVENT_DAYS = 3;
   const valOf = (el) => (el.type === "checkbox" ? el.checked : el.value);
 
@@ -765,20 +743,9 @@
   }
   const num = (id) => Math.max(0, Math.floor(+$(id).value || 0));
   // Royal Cans expected next event: the same as this event's packs, none, or an amount they type.
-  if (!state.nextMode) state.nextMode = num("perRun") > 0 ? "custom" : "none";
   const cansThisRound = () => FF.PACKS.reduce((a, p) => a + p.cans * (planNow()[p.key] || 0), 0);
-  const nextCans = () => (state.nextMode === "same" ? cansThisRound() : state.nextMode === "custom" ? num("perRun") : 0);
-  function renderNext() {
-    const n = cansThisRound();
-    $("nextQ").innerHTML = n
-      ? `You plan to buy <b>${fmt(n)} Royal Can${n === 1 ? "" : "s"}</b> this round. Will you budget (${usd(FF.PACKS.reduce((a, p) => a + p.priceUSD * (planNow()[p.key] || 0), 0))}) the same next round?`
-      : `You're not buying Royal Cans this round. Will you buy any next round?`;
-    $("nextSame").textContent = n ? `Yes, the same (${fmt(n)})` : "Yes, the same (0)";
-    $("nextSame").hidden = !n;
-    if (!n && state.nextMode === "same") state.nextMode = "none";
-    $("nextSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === state.nextMode)));
-    $("perRunWrap").hidden = state.nextMode !== "custom";
-  }
+  // Everything is valued for this event only: no cans are held back for a later run.
+  const nextCans = () => 0;
 
   function user() {
     const ci = Math.min(CH.length, num("chapter"));
@@ -888,7 +855,6 @@
     const goal = computeGoal();
     const u = user();
     showStarted(u.started);
-    renderNext();
     $("guideAmt").textContent = u.guideSpent ? "collected" : fmt(FF.GUIDE_FREE_BONES);
     $("popupAmt").textContent = u.popupSpent ? "collected" : fmt(FF.POPUP_BONES);
     $("stage").max = u.ci < CH.length ? CH[u.ci].stages - 1 : 0;
@@ -934,8 +900,8 @@
 
     renderGoal(goal, u, b, now, allCleared);
     renderSave(u, costs, b, plan);
-    renderBuy(buyRows, P);
     renderMore(moreOptions(buyRows));
+    renderFinish(buyRows, u, b, now);
     const goalCmp = goal.combo && goal.combo.price > 0 ? { price: goal.combo.price, extra: goalExtra(goal, u, b) } : null;
     const allItems = new Map(nowItems); for (const [k, q] of packIt) allItems.set(k, (allItems.get(k) || 0) + q);
     renderPlanValue(worth(allItems), sv.spend, sv.spend > 0 ? sv.total / sv.spend : null, goalCmp);
@@ -952,7 +918,7 @@
   const freshLadder = () => FF.canLadder(FF.COSTS, 0, 0, FF.FRESH_BONES);
   // The Royal Can plan (see findersfortune.js), except that a chapter goal opens enough cans to clear it.
   const canPlan = (costs, u, loose, cans, perRun) => {
-    const p = FF.canPlan(costs, u, loose, cans, perRun), g = state.goalCh;
+    const p = FF.canPlan(costs, u, loose, cans, Infinity), g = state.goalCh;
     if (g == null || g < u.ci) return p;
     const row = p.lad.find((r) => r.ci === g);
     if (!row || row.cans > cans || row.cans <= p.open) return p;
@@ -1017,7 +983,7 @@
     // Why not save up for one big run?
     const fl = freshLadder(), f5 = fl.find((r) => ISLAND[r.ci] && r.cans), f7 = fl.find((r) => r.ci === LAST_10);
     const big = f7 ? islandsIn(fl.filter((r) => r.ci <= LAST_10 && r.cans).map((r) => r.ci)) : 0;
-    $("saveNote").innerHTML = f5 && f7 ? `<b>Why not save up for one big run?</b> Every event starts over at chapter 1, and the free bones (${fmt(FF.FRESH_BONES)}) get you most of the way through chapter ${CH[f5.ci].n}. ` +
+    $("saveNote").innerHTML = "Values here count this event only." || f5 && f7 ? `<b>Why not save up for one big run?</b> Every event starts over at chapter 1, and the free bones (${fmt(FF.FRESH_BONES)}) get you most of the way through chapter ${CH[f5.ci].n}. ` +
       `So chapter ${CH[f5.ci].n}'s Island Decoration costs only <b>${fmt(f5.cans)}</b> Royal Cans, every event. Saving ${fmt(f7.cans)} cans for one run to chapter ${CH[LAST_10].n} gets ${big}; ` +
       `spending ${fmt(f5.cans)} an event gets ${Math.floor(f7.cans / f5.cans)} over ${Math.floor(f7.cans / f5.cans)} events. From chapter ${CH[LAST_10 + 1].n}, stages cost ${costs[LAST_10 + 1]} bones instead of ${costs[0]}, so each Island Decoration costs ${fmt(fl.find((r) => r.ci === LAST_10 + 1).step)} cans. ` +
       `Next event, from a fresh start: ${fl.filter((r) => r.cans).map((r) => `${fmt(r.cans)} → ch ${CH[r.ci].n}`).join(" · ")}. Worth leaves out Finder XP and Island Decorations, which aren't priced.` : "";
@@ -1041,9 +1007,8 @@
     const plan = (cans) => {
       if (!cache.has(cans)) {
         const p0 = canPlan(costs, u, b.loose, cans, perRun);
-        const p1 = FF.canPlan(costs, fresh, FF.FRESH_BONES, p0.kept + perRun, perRun);
-        const now = val(p0.cleared, freeNow), next = val(p1.cleared, freeNext);
-        cache.set(cans, { runs: [{ gained: p0.cleared.filter((i) => !freeNow.includes(i)) }], now, total: now + next, openNow: p0.open });
+        const now = val(p0.cleared, freeNow);
+        cache.set(cans, { runs: [{ gained: p0.cleared.filter((i) => !freeNow.includes(i)) }], now, total: now, openNow: p0.open });
       }
       return cache.get(cans);
     };
@@ -1068,44 +1033,6 @@
     });
   }
 
-  function renderBuy(rows, P) {
-    const runsTxt = P.future === 1 ? "next run" : `next ${P.future} runs`;
-    const mult = (v, p) => `${fmt(v / p, 1)}×`;
-    // Negative when the new cans let you spend more of your own now, leaving fewer for later runs.
-    const laterTxt = (v) => (v > 0.004 ? `+${usd(v)} (cans carried over)` : v < -0.004 ? `<span class="verdict bad" style="font-weight:500">−${usd(-v)}</span> (your own cans used now instead)` : "nothing extra");
-    const cls = (x) => (x >= 2 ? "good" : x >= 1 ? "meh" : "bad");
-    const word = (x) => (x >= 2 ? "Worth it" : x >= 1 ? "Break-even-ish" : "Not worth it");
-    $("buyTag").textContent = rows.length ? `${rows.length} option${rows.length > 1 ? "s" : ""}` : "nothing left to buy";
-    $("buyAll").textContent = `Show every combination (${rows.length})`;
-
-    // One card per pack you can still buy.
-    const singles = rows.filter((r) => r.single);
-    const card = (r) => {
-      const x = r.total / r.o.price, xb = r.bonesVal / r.o.price;
-      return `<div class="opt${x >= 2 ? " on" : ""}"><div class="opt-head"><span>${label(r.o)} · ${usd(r.o.price)}</span><span class="verdict ${cls(x)}">${word(x)}</span></div>` +
-        `<div class="opt-total">${mult(r.total, r.o.price)}</div><div class="opt-sub">+${usd(r.total)} of value for ${usd(r.o.price)}</div><ul>` +
-        `<li><span>Its ${fmt(r.o.cans)} Royal Cans</span><b>+${usd(r.bonesVal)} <span class="verdict ${cls(xb)}" style="font-weight:500">(${mult(r.bonesVal, r.o.price)} alone)</span></b></li>` +
-        `<li><span>· this event</span><b>${r.nowPart ? `+${usd(r.nowPart)} · ${r.gained.length ? "ch " + r.gained.map((i) => CH[i].n).join(", ") : ""}` : "nothing extra"}</b></li>` +
-        `<li><span>· ${runsTxt}</span><b>${laterTxt(r.laterPart)}</b></li>` +
-        `<li><span>Pack items</span><b>+${usd(r.pkVal)}</b></li>` +
-        `<li><span>Island Decorations this event</span><b>${r.isl > 0 ? `+${fmt(r.isl)}` : "none extra"}</b></li></ul></div>`;
-    };
-    $("buyCards").innerHTML = singles.length ? singles.map(card).join("") : `<p class="note">No packs left to buy this event.</p>`;
-
-    $("buyTbl").innerHTML = `<thead><tr><th>Buy</th><th>Price</th><th>+ Royal Cans</th><th>Cans' worth: this event</th><th>${P.future === 1 ? "Next run" : "Later runs"}</th><th>Pack items</th><th>You'd reach now</th><th>Value</th></tr></thead><tbody>` +
-      (rows.length ? rows.map((r) => `<tr><td class="l">${label(r.o)}</td><td>${usd(r.o.price)}</td><td>+${fmt(r.o.cans)}</td>` +
-        `<td>${r.nowPart ? usd(r.nowPart) : "—"}</td><td>${Math.abs(r.laterPart) > 0.004 ? (r.laterPart < 0 ? "−" : "") + usd(Math.abs(r.laterPart)) : "—"}</td><td>${usd(r.pkVal)}</td>` +
-        `<td>${r.reach.done ? "The end" : `Ch ${CH[r.reach.ci].n} · ${r.reach.s}/${CH[r.reach.ci].stages}`}</td>` +
-        `<td><span class="verdict ${cls(r.total / r.o.price)}">${mult(r.total, r.o.price)}</span><span class="note" style="display:block;margin:0;font-size:11px">bones alone ${mult(r.bonesVal, r.o.price)}</span></td></tr>`).join("")
-        : `<tr><td colspan="8" class="note">Nothing left to buy.</td></tr>`) + "</tbody>";
-
-    const best = singles.slice().sort((a, b2) => b2.total / b2.o.price - a.total / a.o.price)[0];
-    const bestBones = singles.slice().sort((a, b2) => b2.bonesVal / b2.o.price - a.bonesVal / a.o.price)[0];
-    $("buyCallout").innerHTML = !best ? "There are no packs left to buy this event." :
-      `With what you have now, the best buy is <b>${label(best.o)}</b>: ${mult(best.total, best.o.price)} its price in value.` +
-      (bestBones && bestBones.bonesVal > 0 ? ` For the bones alone, <b>${label(bestBones.o)}</b> is best at ${mult(bestBones.bonesVal, bestBones.o.price)}.` : ` None of the packs' cans add anything on their own right now.`) +
-      ` <span class="note">Cans are valued by what they add to your best plan, including cans you'd carry into the ${runsTxt}. Pack items count at their regular-pack price; Island Decorations aren't priced, so they're listed on their own.</span>`;
-  }
 
   function renderChapters(u, costs, now, total) {
     let cum = 0;
@@ -1298,13 +1225,34 @@
     });
     return opts;
   }
+  // When one pack isn't enough to finish the next chapter: the cheapest buys that do, and their value.
+  function renderFinish(rows, u, b, now) {
+    const box = $("moreFinish");
+    if (now.done) { box.innerHTML = ""; return; }
+    const next = now.ci;
+    const qual = rows.filter((r) => r.gained.includes(next));
+    const sub = (a, c) => a.add.every((x) => c.add.some((y) => y.key === x.key && y.n >= x.n)) && a.add.length + a.add.reduce((t, x) => t + x.n, 0) < c.add.length + c.add.reduce((t, x) => t + x.n, 0);
+    const minimal = qual.filter((r) => !qual.some((q) => q !== r && sub(q.o, r.o))).sort((a, c) => a.o.price - c.o.price).slice(0, 3);
+    const cheapestSingle = rows.filter((r) => r.single).sort((a, c) => a.o.price - c.o.price)[0];
+    if (!minimal.length || (minimal[0].single && cheapestSingle && minimal[0].o.price <= cheapestSingle.o.price)) { box.innerHTML = ""; return; }
+    const lad = FF.canLadder(FF.COSTS, u.ci, u.s, b.loose).find((r) => r.ci === next);
+    const need = Math.max(0, (lad ? lad.cans : 0) - b.cans);
+    const maxR = Math.max(2, ...minimal.map((r) => r.total / r.o.price));
+    box.innerHTML = `<h3 class="finish-h">To finish chapter ${CH[next].n}${ISLAND[next] ? " 🏝️" : ""}</h3>` +
+      `<p class="note" style="margin:0 0 8px">It takes ${fmt(need)} more Royal Can${need === 1 ? "" : "s"}, more than the next pack gives on its own. The cheapest ways there:</p>` +
+      `<div class="more-list">${minimal.map((r) => {
+        const x = r.total / r.o.price, [cls, word] = verdict(x);
+        return `<div class="mrow ${cls}"><span class="m-name">${label(r.o)}<span class="verdict">${word}</span><small>${usd(r.o.price)} · ${fmt(r.o.cans)} Royal Cans + items${r.gained.length > 1 ? ` · clears ch ${r.gained.map((i) => CH[i].n).join(", ")}` : ""}</small></span>` +
+          `<span class="m-val">+${usd(r.total)}<small>${fmt(x, 1)}× its price</small></span>` +
+          `<span class="m-bar"><i style="width:${Math.min(100, Math.round((x / maxR) * 100))}%"></i></span></div>`;
+      }).join("")}</div>`;
+  }
   // ---------- wiring ----------
   INPUTS.forEach((k) => $(k).addEventListener($(k).type === "checkbox" || $(k).tagName === "SELECT" ? "change" : "input", update));
   $("chapter").addEventListener("change", () => { $("stage").value = 0; update(); });
   $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
 
   $("spentSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.spent = b.dataset.v === "yes"; renderPacks(); update(); }; });
-  $("nextSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.nextMode = b.dataset.v; if (state.nextMode === "custom" && !num("perRun")) $("perRun").value = cansThisRound() || 6; update(); if (state.nextMode === "custom") $("perRun").focus(); }; });
   $("chPick").addEventListener("click", (e) => {
     const c = e.target.closest("[data-ch]"); if (!c) return;
     state.goalCh = state.goalCh === +c.dataset.ch ? null : +c.dataset.ch; update();
