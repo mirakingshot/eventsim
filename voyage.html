@@ -705,13 +705,12 @@
   #want .ct-top, #pickTiles .ct-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
   #want .ct-name, #pickTiles .ct-name { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
   .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cc-want { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin: 2px 0; padding: 3px 10px 3px 4px; border-radius: 999px; background: #e6f0fa; color: #1f4e79; font-size: 12.5px; line-height: 1.2; font-weight: 500; }
-  .cc-want b { white-space: nowrap; font-weight: 700; }
-  .cc-want .cw-n { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .cc-want { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin: 2px 0; color: var(--ink); font-size: 13px; line-height: 1.2; font-weight: 500; }
+  .cc-want b { white-space: nowrap; font-weight: 600; }
+  .cc-want .cw-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .brow .cc-want .cw-n { display: none; }
-  .brow .cc-want { padding-right: 12px; }
   .cc-want .item-ic { flex: none; width: 18px; height: 18px; margin: 0; }
-  .ch-card[aria-pressed="true"] .cc-want, .brow[aria-pressed="true"] .cc-want { background: rgba(255,255,255,.92); color: #1f4e79; }
+  .ch-card[aria-pressed="true"] .cc-want, .brow[aria-pressed="true"] .cc-want { color: inherit; }
   #pickBox[hidden] { display: none; }
   .page-head .tabs { margin-left: auto; }
   @media (min-width: 901px) { .page-head { padding-right: 84px; } }
