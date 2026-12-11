@@ -456,6 +456,36 @@
     .fold-title { font-size: 15px; }
   }
 
+  /* budget-led shop goal */
+  .sub-step { display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .sub-step span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ev-soft); color: var(--ev-ink); font-size: 12px; font-weight: 700; }
+  #paneShop .sub-step:first-child { margin-top: 4px; }
+  button.ptile { display: flex; flex-direction: column; align-items: stretch; gap: 3px; text-align: left; font-weight: 500; color: var(--ink); box-shadow: none; cursor: pointer; min-height: 0; padding: 9px 10px 9px; }
+  button.ptile:hover { border-color: var(--c); }
+  .ptile .pt-check { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--panel); display: grid; place-items: center; font-size: 12px; color: #fff; flex: none; }
+  .ptile.picked .pt-check { background: var(--c); border-color: var(--c); }
+  .ptile .pt-get { font-size: 11.5px; font-weight: 600; color: var(--c); }
+  .ptile .pt-get.none { color: var(--muted); font-weight: 400; }
+  .ptile .pt-rank { font-size: 10.5px; color: var(--muted); font-weight: 500; }
+  .budget-list { display: flex; flex-direction: column; gap: 6px; }
+  .brow { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--pill); color: var(--ink); border: 1px solid var(--line); box-shadow: none; font-weight: 500; }
+  .brow:hover { border-color: var(--ev); }
+  .brow .b-amt { font-size: 17px; font-weight: 700; line-height: 1.1; }
+  .brow .b-amt small { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+  .brow .b-get { font-size: 12.5px; line-height: 1.35; min-width: 0; }
+  .brow .b-get small { display: block; color: var(--muted); font-size: 11px; }
+  .brow .b-val { text-align: right; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .brow .b-val small { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+  .brow .b-bar { display: block; height: 4px; border-radius: 2px; background: var(--ev); margin-top: 4px; margin-left: auto; }
+  .brow .b-best { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--amber-soft); color: var(--amber-ink); font-size: 10.5px; font-weight: 600; vertical-align: 2px; }
+  .brow[aria-pressed="true"] { background: var(--charcoal); color: #fff; border-color: transparent; }
+  .brow[aria-pressed="true"] small { color: rgba(255, 255, 255, .7); }
+  .brow[aria-pressed="true"] .b-bar { background: #fff; }
+  .budget-other { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .bo-in { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 600; }
+  .bo-in input { width: 96px; font-size: 16px; }
+  @media (max-width: 600px) { .brow { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 8px; padding: 9px 10px; } .brow .b-amt { font-size: 15px; } }
+
   /* ---------- Design B: step by step (?layout=steps) ---------- */
   .stepper-bar { display: flex; gap: 6px; max-width: 1200px; margin-bottom: 16px; }
   .stepper-bar[hidden] { display: none; }
@@ -523,12 +553,17 @@
         <button type="button" role="tab" id="tabMs" aria-controls="paneMs" aria-selected="false">Milestone <b id="tabMsN"></b></button>
       </div>
       <div id="paneShop" role="tabpanel" aria-labelledby="tabShop">
-        <p class="pane-hint">Vouchers from finished orders buy these. Best value first.</p>
+        <h3 class="sub-step"><span>a</span>Tap the items you'd like</h3>
+        <p class="pane-hint">Best value first. Your vouchers go to the ones you pick, best value first, up to each item's limit.</p>
         <div id="cart" class="cart-grid"></div>
         <button type="button" class="ghost show-all" id="cartMore" hidden></button>
+        <h3 class="sub-step"><span>b</span>Pick a budget</h3>
+        <p class="pane-hint" id="budgetHint">What each budget gets you, and how much value it adds for every dollar you spend.</p>
+        <div id="budgets" class="budget-list" role="group" aria-label="Budget"></div>
+        <label class="budget-other">Or type an amount <span class="bo-in">$<input type="number" id="budgetOther" min="0" step="1" inputmode="decimal" placeholder="0"></span></label>
         <div class="cart-total" id="cartTotal"></div>
         <details class="more-opts">
-          <summary>Where leftover vouchers go</summary>
+          <summary>Where extra vouchers go</summary>
           <select id="shopItem" aria-label="Leftover vouchers go on"></select>
           <p class="note" style="margin-top:6px">After your wishlist. Once that item hits its limit, the rest goes on the next-best items.</p>
         </details>
@@ -651,7 +686,7 @@
     { key: "worst", label: "Worst", p: 1, note: "Every guess wrong until the last color: you can never need more." },
   ];
 
-  let state = { popup: { free: true }, bought: {}, luck: "typical", cart: {}, msGoal: null };
+  let state = { popup: { free: true }, bought: {}, luck: "typical", cart: {}, msGoal: null, prefs: {}, budget: null };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) {
@@ -659,6 +694,8 @@
       if (saved.inputs) for (const [k, v] of Object.entries(saved.inputs)) { const el = $(k); if (el) { el.value = v; el.dataset.saved = v; } }
     }
   } catch (e) { /* storage unavailable */ }
+  // Older saves had amounts only: treat those items as picked.
+  if (!Object.keys(state.prefs || {}).length) { state.prefs = {}; Object.keys(state.cart || {}).forEach((k) => { if (state.cart[k] > 0) state.prefs[k] = true; }); }
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify({ state, inputs: { shopItem: $("shopItem").value } })); } catch (e) { /* ignore */ }
   }
@@ -716,20 +753,73 @@
   }
 
   const tileColor = (item) => (/truegold/i.test(item) ? "amber" : /speed/i.test(item) ? "green" : /hero|forge/i.test(item) ? "coral" : "stone");
+  // Shop goal, budget-led: the player taps the items they'd like; the budget decides how many.
   function renderCart() {
     const box = $("cart"); box.innerHTML = "";
     const list = shopSorted(), SHOW = 6;
     list.forEach((s, i) => {
-      const n = state.cart[s.item] || 0;
-      const row = document.createElement("div"); row.className = "ctile c-" + tileColor(s.item) + (n ? " picked" : "") + (i >= SHOW && !n ? " extra" : "");
-      row.innerHTML = `<span class="ct-top"><span class="ct-qty">${fmt(s.qty)}×</span><button type="button" class="ct-max" aria-pressed="${n >= s.limit}" aria-label="Max ${s.item} (${fmt(s.limit)})" title="Buy the limit: ${fmt(s.limit)}">Max ${fmt(s.limit)}</button></span><span class="ct-name">${itemIcon(s.item, "ct-ic")}<span>${s.item}</span></span><span class="ct-cost" title="${fmt(s.tokens)} vouchers each">${fmt(s.tokens)} vouchers</span>`;
-      row.appendChild(stepper(n, s.limit, s.item, (v) => { state.cart[s.item] = v; renderCart(); update(); }));
-      row.querySelector(".ct-max").onclick = () => { state.cart[s.item] = n >= s.limit ? 0 : s.limit; renderCart(); update(); };
-      box.appendChild(row);
+      const on = !!state.prefs[s.item], n = state.cart[s.item] || 0;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ctile ptile c-" + tileColor(s.item) + (on ? " picked" : "") + (i >= SHOW && !on ? " extra" : "");
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = `<span class="ct-top"><span class="ct-qty">${fmt(s.qty)}×</span><span class="pt-check">${on ? "✓" : ""}</span></span>` +
+        `<span class="ct-name">${itemIcon(s.item, "ct-ic")}<span>${s.item}</span></span>` +
+        `<span class="pt-rank">#${i + 1} value · ${fmt(s.tokens)} vouchers</span>` +
+        (on ? `<span class="pt-get${n ? "" : " none"}">${n ? `You get ${fmt(n * s.qty)}${n >= s.limit ? " (max)" : ""}` : state.budget == null ? "Pick a budget" : "Not enough vouchers"}</span>` : "");
+      b.onclick = () => { if (on) delete state.prefs[s.item]; else state.prefs[s.item] = true; update(); };
+      box.appendChild(b);
     });
     const hidden = box.querySelectorAll(".ctile.extra").length, more = $("cartMore");
-    more.hidden = !hidden;
+    more.hidden = !hidden && !box.classList.contains("all");
     more.textContent = box.classList.contains("all") ? "Show fewer items" : `Show all ${list.length} items`;
+  }
+
+  const BUDGETS = [0, 5, 10, 20, 30, 50, 75, 100, 150];
+  const prefList = () => shopSorted().filter((s) => state.prefs[s.item]);
+  // What a budget gets: the most brews it can buy, the vouchers they earn, and how those go on your items.
+  function budgetOutcome(B, pc) {
+    const base = user(), p = luck().p;
+    let top = null;
+    pc.combos.forEach((c) => { if (c.price <= B + 1e-9 && (!top || c.brews > top.brews)) top = c; });
+    const buy = AJ.cheapest(pc, top ? top.brews : 0);
+    const u = buy && buy.add.length ? AJ.withPlan(base, buy) : base;
+    const total = AJ.brews(cfg, u).total, vouchers = AJ.vouchersFor(AJ.levelsCleared(total, p));
+    const prefs = prefList(), cart = Object.fromEntries(prefs.map((s) => [s.item, s.limit]));
+    const sp = AJ.shopSpend(shopSorted(), vouchers, cart, $("shopItem").value, shopSorted());
+    const items = mergeMaps(sp.items, AJ.milestoneItems(cfg, AJ.countedBrews(total, p)), AJ.packItems(cfg, u));
+    const got = {}; prefs.forEach((s) => { if (sp.got[s.item]) got[s.item] = sp.got[s.item]; });
+    return { budget: B, price: buy ? buy.price : 0, vouchers, got, value: AJ.valueItems(items, data.values).total };
+  }
+  const shortItem = (n) => n.replace(/^1hr? /, "1h ").replace(/ Chest$/, "").replace(/Governor Gear Mats/, "Gov Gear Mats");
+  function renderBudgets() {
+    const pc = AJ.packCombos(cfg, user());
+    const free = budgetOutcome(0, pc);
+    const rows = [];
+    BUDGETS.forEach((B) => {
+      const o = budgetOutcome(B, pc);
+      if (B && rows.length && o.price <= rows[rows.length - 1].price + 1e-9) return; // nothing more to buy
+      o.ratio = o.price > 0 ? (o.value - free.value) / o.price : null;
+      rows.push(o);
+    });
+    const best = rows.filter((r) => r.ratio).reduce((a, r) => (!a || r.ratio > a.ratio ? r : a), null);
+    const maxR = best ? best.ratio : 1;
+    const prefs = prefList();
+    $("budgetHint").textContent = prefs.length ? "What each budget gets you, and how much value it adds for every dollar you spend."
+      : "Tap some items above first. Until then, this shows the vouchers each budget gets you.";
+    $("budgets").innerHTML = rows.map((o) => {
+      const gets = prefs.length ? prefs.filter((s) => o.got[s.item]).map((s) => `${fmt(o.got[s.item] * s.qty)} ${shortItem(s.item)}`).join(" · ") || "Not enough for your items" : `${fmt(o.vouchers)} vouchers`;
+      const on = state.budget != null && Math.abs(state.budget - o.budget) < 1e-9;
+      return `<button type="button" class="brow" data-b="${o.budget}" aria-pressed="${on}">` +
+        `<span class="b-amt">${o.budget ? "$" + fmt(o.budget) : "Free"}${o.price && Math.abs(o.price - o.budget) > 0.005 ? `<small>spend ${usd(o.price)}</small>` : ""}</span>` +
+        `<span class="b-get">${gets}${prefs.length ? `<small>${fmt(o.vouchers)} vouchers</small>` : ""}</span>` +
+        `<span class="b-val">${o.ratio ? `${fmt(o.ratio, 1)}× value${o === best ? '<span class="b-best">best</span>' : ""}<span class="b-bar" style="width:${Math.max(8, Math.round((o.ratio / maxR) * 64))}px"></span>` : `<small>no spend</small>`}</span></button>`;
+    }).join("");
+  }
+  // A chosen budget sets how many of each picked item go on the wishlist.
+  function syncBudget() {
+    if (state.budget == null) return;
+    const o = budgetOutcome(state.budget, AJ.packCombos(cfg, user()));
+    state.cart = { ...o.got };
   }
 
   function fillMsGoal() {
@@ -789,6 +879,7 @@
 
   // ---------- main ----------
   function update() {
+    syncBudget();
     const base = user(), p = luck().p;
     const have = AJ.brews(cfg, base).total;
     const pc = AJ.packCombos(cfg, base);
@@ -818,6 +909,7 @@
       (br.popup ? ` + ${fmt(br.popup)} from the Brewtiful Bonanza` : "") + (br.packs ? ` + ${fmt(br.packs)} from daily packs` : "") + ".";
 
     renderGoal(plan, baseSpend, spend, { vouchers, orders: L, msN, brews: br.total });
+    renderCart(); renderBudgets();
     const nCart = Object.values(state.cart).filter((n) => n > 0).length;
     $("tabShopN").textContent = nCart || ""; $("tabMsN").textContent = state.msGoal ? "1" : "";
     if (!plan) { $("pbKicker").textContent = spend.usd ? "With what you've bought" : "Free to play"; $("pbMain").textContent = `${fmt(vouchers)} vouchers · ${msN}/${cfg.milestones.length} milestones`; }
@@ -874,7 +966,7 @@
     const why = plan.parts.map((x) => x.kind === "cart"
       ? `<div class="goal-sub"><span>Wishlist: ${fmt(x.vouchers)} vouchers = ${fmt(x.orders)} orders</span><span>${fmt(x.brews)} brews</span></div>`
       : `<div class="goal-sub"><span>Milestone: ${msLabel(x.m)}</span><span>${fmt(x.brews)} brews</span></div>`).join("");
-    const title = plan.parts.map((x) => (x.kind === "cart" ? "Shop wishlist" : `${fmt(x.brews)} brews milestone`)).join(" + ");
+    const title = plan.parts.map((x) => (x.kind === "cart" ? (state.budget != null ? `Your items on a ${state.budget ? usd(state.budget) : "free"} budget` : "Shop wishlist") : `${fmt(x.brews)} brews milestone`)).join(" + ");
     let body;
     if (plan.short <= 0) body = `<div class="goal-line"><span class="ok">✓ Already covered</span> with your ${fmt(plan.need - plan.short)} brews. Nothing more to buy.</div>`;
     else if (!plan.buy) body = `<div class="goal-line">Out of reach: you'd need ${fmt(plan.short)} more brews, more than every pack still on sale gives.</div>`;
@@ -886,7 +978,7 @@
       `<div style="margin:-4px 0 8px">${why}</div>${body}`;
     $("clearGoal").onclick = clearGoal;
   }
-  function clearGoal() { state.cart = {}; state.msGoal = null; fillMsGoal(); renderCart(); update(); }
+  function clearGoal() { state.cart = {}; state.prefs = {}; state.budget = null; $("budgetOther").value = ""; state.msGoal = null; fillMsGoal(); update(); }
 
   function msCost(pc, have, m, p) {
     const need = AJ.brewsForMilestone(m.brews, p);
@@ -975,6 +1067,17 @@
   $("msGoal").addEventListener("change", () => { state.msGoal = $("msGoal").value ? +$("msGoal").value : null; update(); });
   $("clearGoal2").addEventListener("click", clearGoal);
   $("cartMore").addEventListener("click", () => { $("cart").classList.toggle("all"); renderCart(); });
+  $("budgets").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-b]"); if (!b) return;
+    const v = +b.dataset.b; state.budget = state.budget === v ? null : v; $("budgetOther").value = "";
+    if (state.budget == null) state.cart = {};
+    update();
+  });
+  $("budgetOther").addEventListener("input", () => {
+    const v = parseFloat($("budgetOther").value);
+    state.budget = isFinite(v) && v >= 0 ? v : null; if (state.budget == null) state.cart = {};
+    update();
+  });
   $("msPick").addEventListener("click", (e) => {
     const b = e.target.closest("[data-ms]"); if (!b) return;
     const v = +b.dataset.ms; state.msGoal = state.msGoal === v ? null : v; fillMsGoal(); update();
@@ -989,7 +1092,7 @@
   if (state.msGoal && !Object.values(state.cart).some((n) => n > 0)) showTab(true);
 
   // Design B: one step at a time (?layout=steps).
-  const stepsMode = new URLSearchParams(location.search).get("layout") === "steps";
+  const stepsMode = new URLSearchParams(location.search).get("layout") !== "single"; // ?layout=single for design A
   let step = 1;
   function goStep(n) {
     step = n;
