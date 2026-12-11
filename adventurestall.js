@@ -214,9 +214,8 @@
   // amount; then the cheapest amount whose day-by-day run reaches the target. Minstrel Legends is the
   // player's own choice and isn't added here. Only what's still on sale from `u.day` counts: each
   // pack's daily limit for the days left.
-  function cheapest(u, need) {
-    u = { ...u, prior: u.prior || u.bought };
-    if (run(u).coins >= need) return { price: 0, coins: 0, add: [] };
+  // Cheapest price (in cents) for every amount of pack coins still on sale, in steps of 20.
+  function packDP(u) {
     const copies = [], d0 = dayOf(u);
     PACKS.forEach((p) => {
       if (!p.coins) return;
@@ -238,18 +237,44 @@
       for (let i = copies.length - 1; i >= 0 && k > 0; i--) if (take[i][k]) { n[copies[i].key] = (n[copies[i].key] || 0) + 1; k -= copies[i].w; }
       return n;
     };
+    const plan = (k) => {
+      const n = mixAt(k);
+      const add = PACKS.filter((p) => n[p.key]).map((p) => ({ key: p.key, name: p.name, n: n[p.key], price: p.priceUSD, coins: p.coins }));
+      return { price: dp[k] / 100, coins: k * STEP, add, n };
+    };
+    return { dp, maxU, INF, plan };
+  }
+  function cheapest(u, need) {
+    u = { ...u, prior: u.prior || u.bought };
+    if (run(u).coins >= need) return { price: 0, coins: 0, add: [] };
+    const { dp, maxU, INF, plan } = packDP(u);
     const ks = [];
     for (let k = 1; k <= maxU; k++) if (dp[k] < INF) ks.push(k);
     ks.sort((a, b) => dp[a] - dp[b] || b - a);
     for (const k of ks) {
-      const n = mixAt(k), b = { ...u.bought };
-      Object.entries(n).forEach(([key, c]) => (b[key] = (b[key] || 0) + c));
+      const pl = plan(k), b = { ...u.bought };
+      Object.entries(pl.n).forEach(([key, c]) => (b[key] = (b[key] || 0) + c));
       if (run({ ...u, bought: b }).coins < need) continue;
-      const add = PACKS.filter((p) => n[p.key]).map((p) => ({ key: p.key, name: p.name, n: n[p.key], price: p.priceUSD, coins: p.coins }));
-      return { price: dp[k] / 100, coins: k * STEP, add };
+      return { price: pl.price, coins: pl.coins, add: pl.add };
     }
     return null;
   }
+  // For each budget (USD): the most pack coins it buys from what's still on sale, at the lowest price
+  // for that amount. More pack coins never mean fewer coins in total (they add points too).
+  function bestWithin(u, budgets) {
+    u = { ...u, prior: u.prior || u.bought };
+    const { dp, maxU, plan } = packDP(u);
+    return budgets.map((B) => {
+      const cap = Math.round(B * 100);
+      let best = 0;
+      for (let k = maxU; k > 0; k--) if (dp[k] <= cap) { best = k; break; }
+      if (!best) return { price: 0, coins: 0, add: [] };
+      const pl = plan(best);
+      return { price: pl.price, coins: pl.coins, add: pl.add };
+    });
+  }
+  // How many more of pack `key` can still be bought from today, given everything in u.bought.
+  const canBuy = (u, key) => { const p = PACKS.find((x) => x.key === key); return p.pass ? (u.bought[key] ? 0 : 1) : leftFrom(p, u.bought[key] || 0, dayOf(u)); };
   function withPlan(u, plan) {
     const b = { ...u.bought };
     if (plan) plan.add.forEach((a) => (b[a.key] = (b[a.key] || 0) + a.n));
@@ -286,7 +311,7 @@
       left -= n * s.coins; got[s.id] = (got[s.id] || 0) + n;
       return n;
     };
-    SHOP.forEach((s) => { const want = Math.min((cart && cart[s.id]) || 0, s.limit); if (want) short += want - add(s, want); });
+    (order || SHOP).forEach((s) => { const want = Math.min((cart && cart[s.id]) || 0, s.limit); if (want) short += want - add(s, want); });
     const main = SHOP.find((s) => s.id === rest);
     if (main) add(main, Infinity);
     (order || SHOP).forEach((s) => add(s, Infinity));
@@ -369,7 +394,7 @@
   }
 
   window.AS = {
-    DAYS, DAILY, FREE_PATH, FREE_PACK, SPEND_MISSIONS, MILESTONES, DEFAULT_SHOP, SHOP_PRESETS, setShop, plainShop: plain, PACKS, SHOP, milestoneCoins, packCoins, spendUSD, run, cheapest, withPlan, planDays, boughtMax,
+    DAYS, DAILY, FREE_PATH, FREE_PACK, SPEND_MISSIONS, MILESTONES, DEFAULT_SHOP, SHOP_PRESETS, setShop, plainShop: plain, PACKS, SHOP, milestoneCoins, packCoins, spendUSD, run, cheapest, bestWithin, canBuy, withPlan, planDays, boughtMax,
     cartCoins, shopSpend, packItems, VALUES_URL, VALUES_PAGE, VALUES_SNAPSHOT, parseValues, valueItems,
   };
 })();
