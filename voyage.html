@@ -705,6 +705,12 @@
   #want .ct-top, #pickTiles .ct-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
   #want .ct-name, #pickTiles .ct-name { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
   .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ch-card .cc-want { display: flex; align-items: center; gap: 5px; line-height: 1.2; font-size: 13px; font-weight: 700; color: var(--ev-ink); }
+  .ch-card .cc-want b { white-space: nowrap; }
+  .ch-card .cc-want .cw-n { font-weight: 500; font-size: 12px; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .ch-card .cc-want .item-ic { flex: none; width: 18px; height: 18px; margin: 0; }
+  .ch-card[aria-pressed="true"] .cc-want { color: #fff; }
+  .brow .b-get { font-weight: 600; }
   #pickBox[hidden] { display: none; }
   .page-head .tabs { margin-left: auto; }
   @media (min-width: 901px) { .page-head { padding-right: 84px; } }
@@ -745,11 +751,11 @@
       <div class="hero-head">
         <div>
           <h2>What do you want from this voyage?</h2>
-          <p class="note">Pick the items you want most, then plan by a budget or by a milestone.</p>
+          <p class="note">Pick the item you want most, then plan by a budget or by a milestone.</p>
         </div>
       </div>
-      <h3 class="sub-step"><span>a</span>Tap the items you want most</h3>
-      <p class="pane-hint" id="wantHint">Your chests are merged to get you the most of these. Pick none to get the most total value.</p>
+      <h3 class="sub-step"><span>a</span>Tap the item you want most</h3>
+      <p class="pane-hint" id="wantHint">Your chests are merged to get you the most of it. Pick none to get the most total value.</p>
       <div id="want" class="cart-grid"></div>
       <label class="field" id="openMatRow" style="margin-top:12px">Open Materials Chests <small>Count their Satin, Threads and Vision</small><input id="openMat" type="checkbox" checked></label>
       <div id="pickBox">
@@ -1040,7 +1046,7 @@
   }
 
   // ---------- merging: driven by the items you want most ----------
-  const wantList = () => (state.want[state.event] || []).filter((id) => WV.mainItems(set()).includes(id));
+  const wantList = () => (state.want[state.event] || []).filter((id) => WV.mainItems(set()).includes(id)).slice(0, 1);
   function unitOfFor(s, ch) {
     const presets = WV.compareWays(cfg, s, ch, null, openMat());
     return (id) => {
@@ -1075,6 +1081,8 @@
     memo.set(key, r);
     return r;
   }
+  // How many of an item a plan gives: chests merged your way plus milestones (Gear Boost picks included).
+  const wantedOf = (r, id) => (r.chests.get(id) || 0) + (r.ms.get(id) || 0);
   const packItemsOf = (counts, voyager) => {
     const m = new Map();
     cfg.packs.forEach((k, i) => { const n = counts[i] || 0; if (n) k.extras.forEach((x) => m.set(x.id, (m.get(x.id) || 0) + x.qty * n)); });
@@ -1176,7 +1184,7 @@
     }
     const best = rows.filter((r) => r.ratio).reduce((a, r) => (!a || r.ratio > a.ratio ? r : a), null), maxR = best ? best.ratio : 1;
     const want = wantList();
-    const gets = (r) => want.length ? want.map((id) => `${fmt(Math.floor((r.r.chests.get(id) || 0) + (r.r.ms.get(id) || 0)))} ${name(id)}`).join(" · ") : `${fmt(r.v)} voyages`;
+    const gets = (r) => want.length ? want.map((id) => `≈ ${qtyName(Math.floor(wantedOf(r.r, id)), id)}`).join(" · ") : `${fmt(r.v)} voyages`;
     $("budgets").innerHTML = rows.map((o) => {
       const on = state.budget != null && Math.abs(state.budget - o.budget) < 1e-9;
       return `<button type="button" class="brow" data-b="${o.budget}" aria-pressed="${on}">` +
@@ -1202,11 +1210,13 @@
       const rwHtml = [...rw].map(([id, q]) => `<span>${itemIcon(name(id))}${qtyName(q, id)}</span>`).join("");
       const title = x.free && x.mi ? `Up to ${fmt(ms[x.mi].voyages)} voyages` : `${fmt(ms[x.mi].voyages)} voyages`;
       const on = !x.free && state.goal === ms[x.mi].voyages;
+      const R = x.free ? baseR : x.c ? x.c.r : null, want = wantList();
+      const est = R && want.length ? `<span class="cc-want" title="${name(want[0])}">${itemIcon(name(want[0]))}<b>≈ ${Math.floor(wantedOf(R, want[0])).toLocaleString()}</b><span class="cw-n">${name(want[0])}</span></span>` : "";
       const cost = x.free ? `Free<small>with what you have</small>` : x.c ? `${usd(x.c.price)}<small>${comboText(x.c)}</small>` : `Out of reach<small>not enough packs left</small>`;
       const valTxt = x.free ? `<span class="cc-val">Worth ${usd(baseR.worth)}</span>`
         : x.c ? `<span class="cc-val">Worth ${usd(x.c.r.worth + val(packItemsOf(x.c.counts, x.c.voyager)))} · <b>${fmt(x.c.extra / x.c.price, 1)}×</b> the price</span>` : "";
       return `<button type="button" class="ch-card ${x.free ? "free" : x.c ? "" : "out"}" data-v="${ms[x.mi].voyages}" aria-pressed="${on}" ${x.free || !x.c ? "disabled" : ""}>` +
-        `<span class="cc-top">${title}</span><span class="cc-rw">${rwHtml}</span><span class="cc-cost">${cost}</span>${valTxt}</button>`;
+        `<span class="cc-top">${title}</span><span class="cc-rw">${rwHtml}</span><span class="cc-cost">${cost}</span>${est}${valTxt}</button>`;
     }).join("");
     if (state.goal == null) return null;
     return cards.find((x) => !x.free && ms[x.mi].voyages === state.goal).c;
@@ -1250,8 +1260,8 @@
     $("howSteps").innerHTML = steps.map((t) => `<li>${t}</li>`).join("");
     $("howTag").textContent = wayLabel(R.m, R.ch);
     $("howWhy").innerHTML = `<b>Why this way:</b> ` + (want.length
-      ? `you want ${want.map(name).join(" and ")} most, so these merges get you as much of ${want.length > 1 ? "them, evenly by their worth," : "it"} as your ${fmt(vo.voyages)} chests allow. Change your items under Your goal to see a different plan.`
-      : `you haven't picked favourite items, so these merges get the most total value from your ${fmt(vo.voyages)} chests. Pick items under Your goal to aim for them.`) + ` Tap ⓘ to compare.`;
+      ? `you want ${want.map(name).join(" and ")} most, so these merges get you as much of ${want.length > 1 ? "them, evenly by their worth," : "it"} as your ${fmt(vo.voyages)} chests allow. Change your item under Your goal to see a different plan.`
+      : `you haven't picked an item, so these merges get the most total value from your ${fmt(vo.voyages)} chests. Pick one under Your goal to aim for it.`) + ` Tap ⓘ to compare.`;
     // Popup
     const rows = WV.compareWays(cfg, s, R.ch, R.m, openMat());
     const measure = (items) => (want.length ? want.reduce((t, id) => t + (items.get(id) || 0) * unitOfFor(s, R.ch)(id), 0) : val(items));
@@ -1410,7 +1420,7 @@
   $("want").addEventListener("click", (e) => {
     const b = e.target.closest("[data-id]"); if (!b) return;
     const id = +b.dataset.id, w = wantList();
-    state.want[state.event] = w.includes(id) ? w.filter((x) => x !== id) : w.concat(id);
+    state.want[state.event] = w.includes(id) ? [] : [id];
     update();
   });
   $("pickTiles").addEventListener("click", (e) => {
