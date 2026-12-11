@@ -771,6 +771,7 @@
       </div>
       <div id="paneBudget">
         <p class="pane-hint">What each budget gets you, and how much value it adds for every dollar spent on Sails Aloft packs and the Team 4 Backpack.</p>
+        <p class="pane-hint" id="paidHint" hidden></p>
         <div id="budgets" class="budget-list" role="group" aria-label="Budget"></div>
         <label class="budget-other">Or type an amount <span class="bo-in">$<input type="number" id="budgetOther" min="0" step="1" inputmode="decimal" placeholder="0"></span></label>
       </div>
@@ -1106,8 +1107,27 @@
       return { ...c, price: c.cents / 100, v: r.v, r, extra: r.worth - baseR.worth + val(packItemsOf(c.counts, c.voyager)) };
     });
     renderWant(s); renderPick(s);
-    const goal = renderGoalPick(s, combos, baseR);
-    const pick = goal && goal.price ? goal : null;
+    // Budgets count what you've already bought: plan from scratch, keep only mixes that include
+    // your bought packs, and list just the rest as still to buy.
+    const paid = WV.spendUSD(cfg, base).usd;
+    let budgetCombos = combos;
+    if (state.mode === "budget") {
+      const fresh = { teams: TEAM4 - 1, banked: base.banked, bought: {} }, fComp = WV.compasses(cfg, fresh).total;
+      const fAt = (gain) => WV.voyages(cfg, fresh.teams, fComp + gain).voyages, fBaseR = atVoyages(fAt(0));
+      budgetCombos = WV.packCombos(cfg, fresh)
+        .filter((c) => cfg.packs.every((k, i) => c.counts[i] >= (base.bought[k.key] || 0)) && (!state.team4 || c.voyager))
+        .map((c) => {
+          const r = atVoyages(fAt(c.gain));
+          return { ...c, price: c.cents / 100, v: r.v, r, extra: r.worth - fBaseR.worth + val(packItemsOf(c.counts, c.voyager)),
+            toBuy: cfg.packs.map((k, i) => c.counts[i] - (base.bought[k.key] || 0)), buyVoyager: c.voyager && !state.team4 };
+        });
+    }
+    const goal = renderGoalPick(s, state.mode === "budget" ? budgetCombos : combos, baseR, paid);
+    let pick = goal && goal.price ? goal : null, goalCmp = pick ? { price: pick.price, extra: pick.extra } : null;
+    if (pick && state.mode === "budget") {
+      const rest = pick.price - paid;
+      pick = rest > 0.005 ? { counts: pick.toBuy, voyager: pick.buyVoyager, price: rest, total: pick.price } : null;
+    }
 
     // The plan: what's bought plus the goal's packs.
     const st = { teams: base.teams, banked: base.banked, bought: { ...base.bought } };
@@ -1136,7 +1156,7 @@
     renderHow(s, R, vo, st);
     renderWays(s, R);
     renderTotals(R, packs);
-    renderValue(all, spend, pick ? { price: pick.price, extra: pick.extra } : null);
+    renderValue(all, spend, goalCmp);
     renderMore(moreOptions(st, comp.total, R));
     $("chestSrc").textContent = customChests() ? "Custom amounts" : `Defaults for ${dayRange(baseSet())} · change them for your server age`;
     save();
@@ -1171,7 +1191,7 @@
   const BUDGETS = [0, 5, 10, 20, 50, 100, 200, 400];
   const bestWithin = (combos, b) => combos.filter((c) => c.price <= b + 1e-9)
     .reduce((a, c) => (!a || c.extra > a.extra + 1e-9 || (Math.abs(c.extra - a.extra) < 1e-9 && c.price < a.price) ? c : a), null);
-  function renderGoalPick(s, combos, baseR) {
+  function renderGoalPick(s, combos, baseR, paid = 0) {
     document.querySelectorAll(".goal-tabs [data-mode]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === state.mode)));
     $("paneBudget").hidden = state.mode !== "budget";
     $("paneMs").hidden = state.mode !== "milestone";
@@ -1179,17 +1199,19 @@
     const rows = [];
     for (const b of BUDGETS) {
       const c = bestWithin(combos, b);
-      if (b && (!c || !c.price || (rows.length && c.price <= rows[rows.length - 1].price + 1e-9))) continue;
+      if (!c || (b && (!c.price || (rows.length && c.price <= rows[rows.length - 1].price + 1e-9)))) continue;
       rows.push({ ...c, budget: b, ratio: c.price ? c.extra / c.price : null });
     }
     const best = rows.filter((r) => r.ratio).reduce((a, r) => (!a || r.ratio > a.ratio ? r : a), null), maxR = best ? best.ratio : 1;
+    $("paidHint").hidden = !paid;
+    if (paid) $("paidHint").innerHTML = `Each budget includes the <b>${usd(paid)}</b> you've already spent, so only the packs still to buy are listed.`;
     const want = wantList();
     const gets = (r) => want.length ? want.map((id) => `<span class="cc-want" title="${name(id)}">${itemIcon(name(id))}<b>≈ ${Math.floor(wantedOf(r.r, id)).toLocaleString()}</b><span class="cw-n">${name(id)}</span></span>`).join("") : `${fmt(r.v)} voyages`;
     $("budgets").innerHTML = rows.map((o) => {
       const on = state.budget != null && Math.abs(state.budget - o.budget) < 1e-9;
       return `<button type="button" class="brow" data-b="${o.budget}" aria-pressed="${on}">` +
         `<span class="b-amt">${o.budget ? "$" + fmt(o.budget) : "Free"}${o.price && Math.abs(o.price - o.budget) > 0.005 ? `<small>spend ${usd(o.price)}</small>` : ""}</span>` +
-        `<span class="b-get">${gets(o)}<small>${want.length ? `${fmt(o.v)} voyages · ` : ""}${o.price ? comboText(o) : "your free and banked Compasses"}</small></span>` +
+        `<span class="b-get">${gets(o)}<small>${want.length ? `${fmt(o.v)} voyages · ` : ""}${!o.price ? "your free and banked Compasses" : !paid ? comboText(o) : (o.toBuy.some((n) => n) || o.buyVoyager) ? `your packs + ${comboText({ counts: o.toBuy, voyager: o.buyVoyager })}` : "just what you've bought"}</small></span>` +
         `<span class="b-val">${o.ratio ? `${fmt(o.ratio, 1)}× value${o === best ? '<span class="b-best">best</span>' : ""}<span class="b-bar" style="width:${Math.max(8, Math.round((o.ratio / maxR) * 64))}px"></span>` : `<small>no spend</small>`}</span></button>`;
     }).join("");
     if (state.budget == null) return null;
@@ -1229,12 +1251,13 @@
     const kicker = state.mode === "budget" ? `Goal · ${usd(state.budget)} budget` : `Goal · ${fmt(state.goal)} voyages`;
     const title = state.mode === "budget" ? (pick ? `Best buy for ${usd(state.budget)}` : state.budget ? "Nothing to buy" : "Free to play") : `Cheapest way to ${fmt(state.goal)} voyages`;
     let body;
-    if (!pick) body = `<div class="goal-line">${!state.budget ? "No packs: your free and banked Compasses, sailed out." : state.budget < 4.99 ? "The cheapest pack is $4.99, so this budget buys nothing." : "Every pack is already bought."}</div>`;
+    const paid = baseSpend.usd;
+    if (!pick) body = `<div class="goal-line">${state.mode === "budget" && paid > state.budget + 0.005 ? `You've already spent ${usd(paid)}, more than this budget.` : state.mode === "budget" && paid ? `Nothing more to buy: the ${usd(paid)} you've already spent is the best use of this budget.` : !state.budget ? "No packs: your free and banked Compasses, sailed out." : state.budget < 4.99 ? "The cheapest pack is $4.99, so this budget buys nothing." : "Every pack is already bought."}</div>`;
     else {
       const lines = cfg.packs.map((k, i) => (pick.counts[i] ? `<li><span>${pick.counts[i]}× ${k.name} <span class="pk-note">${fmt(k.compasses * pick.counts[i])} Compasses</span></span><span>${usd(k.priceUSD * pick.counts[i])}</span></li>` : "")).join("") +
         (pick.voyager ? `<li><span>${cfg.voyagerPack.name} <span class="pk-note">Team 4 + ${fmt(cfg.voyagerPack.compasses)} Compasses · buy it on day 1</span></span><span>${usd(cfg.voyagerPack.priceUSD)}</span></li>` : "");
       body = `<ul class="buy-list">${lines}</ul><div class="goal-total"><span>To buy</span><b>${usd(pick.price)}</b></div>` +
-        (baseSpend.usd ? `<div class="goal-sub"><span>Already bought</span><span>${usd(baseSpend.usd)}</span></div>` : "") +
+        (paid ? `<div class="goal-sub"><span>Already bought</span><span>${usd(paid)}</span></div><div class="goal-sub"><span>Total spend</span><span>${usd(paid + pick.price)}</span></div>` : "") +
         `<div class="note">${fmt(vo.voyages)} voyages in all${vo.spare ? `, with ${fmt(vo.spare)} Compass${vo.spare === 1 ? "" : "es"} spare` : ""}.${pick.voyager ? " Buy the Backpack early: Team 4 only sails from when you get it." : ""}</div>`;
     }
     box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">${kicker}</div><div class="goal-title">${title}</div></div><button class="ghost" type="button" id="clearGoal">Clear</button></div>${body}`;
