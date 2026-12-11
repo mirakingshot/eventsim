@@ -705,12 +705,13 @@
   #want .ct-top, #pickTiles .ct-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
   #want .ct-name, #pickTiles .ct-name { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
   .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ch-card .cc-want { display: flex; align-items: center; gap: 5px; line-height: 1.2; font-size: 13px; font-weight: 700; color: var(--ev-ink); }
-  .ch-card .cc-want b { white-space: nowrap; }
-  .ch-card .cc-want .cw-n { font-weight: 500; font-size: 12px; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-  .ch-card .cc-want .item-ic { flex: none; width: 18px; height: 18px; margin: 0; }
-  .ch-card[aria-pressed="true"] .cc-want { color: #fff; }
-  .brow .b-get { font-weight: 600; }
+  .cc-want { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin: 2px 0; padding: 3px 10px 3px 4px; border-radius: 999px; background: #e6f0fa; color: #1f4e79; font-size: 12.5px; line-height: 1.2; font-weight: 500; }
+  .cc-want b { white-space: nowrap; font-weight: 700; }
+  .cc-want .cw-n { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .brow .cc-want .cw-n { display: none; }
+  .brow .cc-want { padding-right: 12px; }
+  .cc-want .item-ic { flex: none; width: 18px; height: 18px; margin: 0; }
+  .ch-card[aria-pressed="true"] .cc-want, .brow[aria-pressed="true"] .cc-want { background: rgba(255,255,255,.92); color: #1f4e79; }
   #pickBox[hidden] { display: none; }
   .page-head .tabs { margin-left: auto; }
   @media (min-width: 901px) { .page-head { padding-right: 84px; } }
@@ -1184,7 +1185,7 @@
     }
     const best = rows.filter((r) => r.ratio).reduce((a, r) => (!a || r.ratio > a.ratio ? r : a), null), maxR = best ? best.ratio : 1;
     const want = wantList();
-    const gets = (r) => want.length ? want.map((id) => `≈ ${qtyName(Math.floor(wantedOf(r.r, id)), id)}`).join(" · ") : `${fmt(r.v)} voyages`;
+    const gets = (r) => want.length ? want.map((id) => `<span class="cc-want" title="${name(id)}">${itemIcon(name(id))}<b>≈ ${Math.floor(wantedOf(r.r, id)).toLocaleString()}</b><span class="cw-n">${name(id)}</span></span>`).join("") : `${fmt(r.v)} voyages`;
     $("budgets").innerHTML = rows.map((o) => {
       const on = state.budget != null && Math.abs(state.budget - o.budget) < 1e-9;
       return `<button type="button" class="brow" data-b="${o.budget}" aria-pressed="${on}">` +
