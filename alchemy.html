@@ -486,6 +486,27 @@
   .bo-in input { width: 96px; font-size: 16px; }
   @media (max-width: 600px) { .brow { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 8px; padding: 9px 10px; } .brow .b-amt { font-size: 15px; } }
 
+  /* what your plan is worth */
+  .plan-value { margin-top: 12px; padding: 16px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+  .pv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .pv-kicker { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .pv-big { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  .pv-ratio { flex: none; text-align: center; padding: 6px 12px; border-radius: 12px; background: var(--green-soft); color: var(--green-ink); font-size: 20px; font-weight: 700; line-height: 1.1; }
+  .pv-ratio small { display: block; font-size: 10.5px; font-weight: 600; }
+  .pv-ratio.low { background: var(--coral-soft); color: var(--coral-ink); }
+  .pv-bars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; margin: 14px 0 4px; font-size: 12.5px; }
+  .pv-bars i { display: block; height: 10px; border-radius: 5px; background: var(--stone); min-width: 3px; }
+  .pv-bars i.worth { background: var(--ev); }
+  .pv-bars b { font-variant-numeric: tabular-nums; text-align: right; }
+  .pv-note { font-size: 12.5px; margin: 8px 0 0; color: var(--ink); }
+  .pv-items { list-style: none; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); }
+  .pv-items li { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
+  .pv-items li .item-ic { margin: 0; }
+  .pv-items li span { flex: 1; min-width: 0; }
+  .pv-items li b { font-variant-numeric: tabular-nums; }
+  .pv-items li.pv-none { color: var(--muted); font-size: 12px; }
+  .pv-items li.pv-none span { flex: none; }
+
   /* ---------- Design B: step by step (?layout=steps) ---------- */
   .stepper-bar { display: flex; gap: 6px; max-width: 1200px; margin-bottom: 16px; }
   .stepper-bar[hidden] { display: none; }
@@ -583,6 +604,7 @@
       <section class="panel answer" id="secPlan" data-jump="Your plan">
         <div class="panel-head"><h2>Your plan</h2></div>
         <div class="goal-box" id="goalBox" aria-live="polite"></div>
+        <div class="plan-value" id="planValue"></div>
         <div class="luck-wrap"><span class="luck-label">Luck</span><div class="luck-seg" id="luck" role="group" aria-label="Luck"></div></div>
         <p class="note" id="luckNote"></p>
         <div class="kpis mini" id="kpis"></div>
@@ -1039,6 +1061,20 @@
         : `<tr><td colspan="6" class="note">Nothing yet.</td></tr>`) + "</tbody>";
   }
 
+  // The worth of everything in the plan, shown right in Your plan.
+  function renderPlanValue(v, pay, ratio, goalCmp) {
+    const top = Math.max(v.total, pay, 0.01);
+    const w = (x) => `${Math.round((x / top) * 100)}%`;
+    const shown = v.rows.slice(0, 5);
+    $("planValue").innerHTML =
+      `<div class="pv-top"><div><div class="pv-kicker">Everything you get is worth</div><div class="pv-big">${usd(v.total)}</div><div class="pv-kicker">in regular packs</div></div>` +
+      (ratio == null ? `<div class="pv-ratio">Free<small>nothing spent</small></div>` : `<div class="pv-ratio${ratio < 1 ? " low" : ""}">${fmt(ratio, 1)}×<small>what you pay</small></div>`) + `</div>` +
+      (pay > 0 ? `<div class="pv-bars"><span>You pay</span><i style="width:${w(pay)}"></i><b>${usd(pay)}</b><span>You get</span><i class="worth" style="width:${w(v.total)}"></i><b>${usd(v.total)}</b></div>` : "") +
+      (goalCmp && goalCmp.price > 0 ? `<p class="pv-note">The goal's packs cost <b>${usd(goalCmp.price)}</b> and add <b>${usd(goalCmp.extra)}</b> of value (${fmt(goalCmp.extra / goalCmp.price, 1)}× what they cost).</p>` : "") +
+      `<ul class="pv-items">${shown.map((r) => `<li>${itemIcon(r.item)}<span>${fmt(r.qty, r.qty < 10 ? 1 : 0)} ${r.item}</span><b>${usd(r.value)}</b></li>`).join("")}` +
+      (v.rows.length > shown.length ? `<li class="pv-none"><span>+ ${v.rows.length - shown.length} more worth ${usd(v.rows.slice(5).reduce((a, r) => a + r.value, 0))}</span></li>` : "") +
+      (v.unpriced.length ? `<li class="pv-none"><span>Not priced, not counted: ${v.unpriced.map((x) => `${fmt(x.qty)} ${x.item}`).join(", ")}</span></li>` : "") + `</ul>`;
+  }
   function renderValue(items, spend, goalCmp) {
     const v = AJ.valueItems(items, data.values);
     const ratio = spend.usd > 0 ? v.total / spend.usd : null;
@@ -1047,6 +1083,7 @@
       kpi("Worth in regular packs", usd(v.total), "what these items cost in normal packs") +
       kpi("You spend", usd(spend.usd), spend.usd > 0 ? "on brew packs" : "free to play") +
       kpi("Value", ratio == null ? "Free" : `${fmt(ratio, 1)}×`, ratio == null ? "nothing spent" : ratio >= 1 ? `${usd(v.total - spend.usd)} more than you pay` : `${usd(spend.usd - v.total)} less than you pay`);
+    renderPlanValue(v, spend.usd, ratio, goalCmp);
     $("valueTag").textContent = ratio == null ? `Worth ${usd(v.total)} · free` : `Worth ${usd(v.total)} · ${fmt(ratio, 1)}× what you pay`;
     $("goalValue").innerHTML = goalCmp ? `The goal's packs cost <b>${usd(goalCmp.price)}</b> and add items worth <b>${usd(goalCmp.extra)}</b> in regular packs` +
       (goalCmp.price > 0 ? ` (${fmt(goalCmp.extra / goalCmp.price, 1)}× what you pay).` : ".") : "";
