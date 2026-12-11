@@ -26,6 +26,8 @@
     [/buttery bone/, "butterybone"],
     [/adventure coin/, "advstallcoin"],
     [/pearl/, "pearl"],
+    [/wish box/, "wishbox"],
+    [/merry credit/, "merrycredit"],
     [/custom hero widget/, "gen5widget"],
     [/treasure dock/, "treasuredock"],
     [/golden glutton/, "greatgoldenglutton"],

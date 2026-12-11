@@ -430,7 +430,6 @@
   .ms-right { text-align: right; flex: none; }
   #spentSeg { max-width: 360px; margin: 2px 0 10px; }
   #packs[hidden] { display: none; }
-  .mult { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--violet-soft); color: var(--violet-ink); margin: 0 4px 2px 0; }
 </style>
 </head>
 <body>
@@ -520,12 +519,6 @@
         <div class="panel-head"><h2>Is buying more worth it?</h2><span class="pill-tag" id="buyTag"></span></div>
         <div class="opts" id="buyCards"></div>
         <p class="note">What one more of each pack adds to your event, playing every round until the Wish. "Value" is the extra items' regular-pack worth divided by the price: 2× or more is a good deal, under 1× costs more than it gives. Tokens you don't spend carry over but aren't counted as value.</p>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head"><h2>Card odds</h2><span class="pill-tag">from the game</span></div>
-        <div class="table-wrap"><table id="oddsTbl"></table></div>
-        <p class="note">"Chance" is the in-game chance for each card while all 10 are face down. Opened cards drop out and the rest scale up, so the Wish Reward gets likelier with every card. A multiplier raises the next reward card, the Wish Reward included; two in a row add up (×2 then ×3 makes ×5), and one still waiting is lost when you start a new round.</p>
       </section>
 
       <div class="pair">
@@ -745,7 +738,6 @@
 
     renderMilestones(s, sim);
     renderStrategies(list, allTokens, back, strat);
-    renderOdds(s, stats);
     renderTotals(items, pItems);
     renderValue(new Map([...mergeMaps(items, pItems)]), ownedSpend + planSpend);
     save();
@@ -963,19 +955,6 @@
         `<li><span>Wish Rewards</span><b>+${fmt1(c.dWish)}</b></li>` +
         `<li><span>Gems in the pack</span><b>${usd(c.gems)}</b></li></ul></div>`;
     }).join("");
-  }
-
-  function renderOdds(s, stats) {
-    const T = MD.SLOTS.reduce((a, k, i) => a + k * MD.PICK[i], 0) + MD.WISH_PICK;
-    const rows = [`<tr><td class="l"><b>Wish Reward</b><span class="note">${fmt(curWish()[1])}× ${curWish()[0]}</span></td><td>1</td><td>${MD.WISH_PICK.toFixed(2)}%</td><td class="l">—</td><td>${usd(wishVal(curWish()))}</td></tr>`];
-    stats.forEach((st, i) => {
-      const top = [...st.items.entries()].sort((a, b) => MD.unitValue(b[0], data.values) * b[1] - MD.unitValue(a[0], data.values) * a[1]).slice(0, 3).map(([k]) => k);
-      const mult = st.mults.map((m) => `<span class="mult">×${m.t} ${pct(m.p)}</span>`).join("");
-      rows.push(`<tr><td class="l">Prize Pool ${i + 1}</td><td>${MD.SLOTS[i]}</td><td>${MD.PICK[i].toFixed(2)}%</td>` +
-        `<td class="l">${mult}${st.item > 0 ? `<span class="note" style="display:inline">${top.join(", ")}…</span>` : ""}</td><td>${st.item > 0 ? usd(st.val) : "—"}</td></tr>`);
-    });
-    $("oddsTbl").innerHTML = `<thead><tr><th>Card</th><th>On the board</th><th>Chance each</th><th class="l">Multipliers · best items</th><th>Average item worth</th></tr></thead><tbody>${rows.join("")}</tbody>` +
-      `<tfoot><tr><td class="l note" colspan="5">All 10 cards together: ${(T).toFixed(2)}%.</td></tr></tfoot>`;
   }
 
   const SKIP = /Bread|Wood|Stone|Iron|Hero XP/;

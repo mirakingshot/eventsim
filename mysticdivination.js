@@ -75,7 +75,7 @@
     tgSet(105, 130, 18, 105, 35),
     tgSet(106, 150, 18, 120, 40),
   ];
-  const DEFAULT_GROUP = 105;
+  const DEFAULT_GROUP = 104;
 
   // Fortune Token Packs: once a day each.
   const pk = (key, name, priceUSD, tokens, gems, xp, res) => ({ key, name, priceUSD, tokens, limit: EVENT_DAYS,
