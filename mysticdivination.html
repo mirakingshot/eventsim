@@ -1029,7 +1029,8 @@
       return { ...c, sim, extra: ev + pk - baseEvent, worth: ev + pk + boughtItemsVal };
     };
     const list = model(T0);
-    const goal = renderGoalPick(T0, list, measure, baseSim, baseEvent + boughtItemsVal);
+    const freeWorth = val(eventItems(simAt(freeTokens + banked())));
+    const goal = renderGoalPick(T0, list, measure, baseSim, baseEvent + boughtItemsVal, MD.spendUSD(bought), freeWorth);
     const pick = goal && goal.price ? goal : null;
 
     const all = { ...bought };
@@ -1064,7 +1065,9 @@
 
   // ---------- step 1: goal by budget or by milestone ----------
   const BUDGETS = [0, 5, 10, 20, 50, 100, 200, 400];
-  function renderGoalPick(T0, list, measure, baseSim, baseWorth) {
+  // Budgets count what you've already bought: only the rest (budget minus that) goes on new packs,
+  // and the value is judged on the whole spend against playing free.
+  function renderGoalPick(T0, list, measure, baseSim, baseWorth, paid = 0, freeWorth = baseWorth) {
     document.querySelectorAll(".goal-tabs [data-mode]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === state.mode)));
     $("paneBudget").hidden = state.mode !== "budget";
     $("paneMs").hidden = state.mode !== "milestone";
@@ -1072,22 +1075,26 @@
     // Budgets: the best mix for each, played out. Rows that buy nothing new are dropped.
     const rows = [];
     for (const b of BUDGETS) {
-      const c = bestFor(list, b);
-      if (b && (!c || !c.price || (rows.length && c.price <= rows[rows.length - 1].price + 1e-9))) continue;
+      if (b < paid - 0.005) continue;
+      const c = bestFor(list, b - paid), total = paid + (c ? c.price : 0);
+      if (b && (!total || (rows.length && total <= rows[rows.length - 1].total + 1e-9))) continue;
       const m = measure(c || { add: {}, price: 0, tokens: 0 });
-      m.budget = b; m.ratio = m.price ? m.extra / m.price : null;
+      m.budget = b; m.total = total; m.ratio = total ? (m.worth - freeWorth) / total : null;
       rows.push(m);
     }
+    $("budgetHint").innerHTML = "What each budget gets you, and how much value it adds for every dollar spent on Fortune Token Packs." +
+      (paid ? ` Each budget includes the <b>${usd(paid)}</b> you've already spent, so only the packs still to buy go in your plan.` : "");
     const best = rows.filter((r) => r.ratio).reduce((a, r) => (!a || r.ratio > a.ratio ? r : a), null), maxR = best ? best.ratio : 1;
     $("budgets").innerHTML = rows.map((o) => {
       const on = state.budget != null && Math.abs(state.budget - o.budget) < 1e-9;
       return `<button type="button" class="brow" data-b="${o.budget}" aria-pressed="${on}">` +
-        `<span class="b-amt">${o.budget ? "$" + fmt(o.budget) : "Free"}${o.price && Math.abs(o.price - o.budget) > 0.005 ? `<small>spend ${usd(o.price)}</small>` : ""}</span>` +
-        `<span class="b-get">≈ ${fmt1(o.sim.wish)} Wish Rewards<small>${o.price ? `${comboText(o.add)} · ${fmt(o.tokens)} tokens` : "your free and banked tokens"}</small></span>` +
+        `<span class="b-amt">${o.budget ? "$" + fmt(o.budget) : "Free"}${o.total && Math.abs(o.total - o.budget) > 0.005 ? `<small>spend ${usd(o.total)}</small>` : ""}</span>` +
+        `<span class="b-get">≈ ${fmt1(o.sim.wish)} Wish Rewards<small>${o.price ? `${paid ? "your packs + " : ""}${comboText(o.add)} · ${fmt(o.tokens)} more tokens` : paid ? "just what you've bought" : "your free and banked tokens"}</small></span>` +
         `<span class="b-val">${o.ratio ? `${fmt(o.ratio, 1)}× value${o === best ? '<span class="b-best">best</span>' : ""}<span class="b-bar" style="width:${Math.max(8, Math.round((o.ratio / maxR) * 64))}px"></span>` : `<small>no spend</small>`}</span></button>`;
     }).join("");
     if (state.budget == null) return null;
-    const c = bestFor(list, state.budget);
+    if (state.budget < paid - 0.005) return { price: 0, none: true, over: true };
+    const c = bestFor(list, state.budget - paid);
     if (!c || !c.price) return { price: 0, none: true };
     const m = measure(c); m.budget = state.budget;
     return m;
@@ -1132,12 +1139,12 @@
     const title = state.mode === "budget" ? (pick ? `Best buy for ${usd(state.budget)}` : state.budget ? "Nothing to buy" : "Free to play") : `Cheapest way to ${fmt(SET.milestones[state.msTarget].spent)} tokens spent`;
     let body;
     if (!pick && state.mode === "budget" && !state.budget) body = `<div class="goal-line">No packs: your free and banked tokens, played out until the Wish.</div>`;
-    else if (!pick) body = `<div class="goal-line">${state.budget < MD.PACKS[0].priceUSD ? `The cheapest pack is ${usd(MD.PACKS[0].priceUSD)}, so this budget buys nothing.` : "Every pack is already bought."}</div>`;
+    else if (!pick) body = `<div class="goal-line">${goal.over ? `You've already spent ${usd(boughtUSD)}, more than this budget.` : boughtUSD && state.mode === "budget" ? `Nothing more to buy: the ${usd(boughtUSD)} you've already spent is the best use of this budget.` : state.budget < MD.PACKS[0].priceUSD ? `The cheapest pack is ${usd(MD.PACKS[0].priceUSD)}, so this budget buys nothing.` : "Every pack is already bought."}</div>`;
     else {
       const two = MD.PACKS.filter((p) => pick.add[p.key] === 2).length;
       body = `<ul class="buy-list">${MD.PACKS.filter((p) => pick.add[p.key]).map((p) => `<li><span>${pick.add[p.key]}× ${p.name} <span class="pk-note">${fmt(p.tokens)} tokens${pick.add[p.key] === 2 ? " · one each day" : ""}</span></span><span>${usd(p.priceUSD * pick.add[p.key])}</span></li>`).join("")}</ul>
         <div class="goal-total"><span>To buy</span><b>${usd(pick.price)}</b></div>
-        ${boughtUSD > 0 ? `<div class="goal-sub"><span>Already bought</span><span>${usd(boughtUSD)}</span></div>` : ""}
+        ${boughtUSD > 0 ? `<div class="goal-sub"><span>Already bought</span><span>${usd(boughtUSD)}</span></div><div class="goal-sub"><span>Total spend</span><span>${usd(boughtUSD + pick.price)}</span></div>` : ""}
         <div class="note">+${fmt(pick.tokens)} tokens, about ${fmt1(sim.wish)} Wish Rewards in all.${two ? " Each pack can be bought once a day, so buy one on each day." : ""}</div>`;
     }
     box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">${kicker}</div><div class="goal-title">${title}</div></div><button class="ghost" type="button" id="clearGoal">Clear</button></div>${body}`;
