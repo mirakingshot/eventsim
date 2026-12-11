@@ -404,6 +404,187 @@
   .coin-ic { width: 16px; height: 16px; object-fit: contain; vertical-align: -3px; margin: 0 3px 0 0; }
   .ct-cost .coin-ic { width: 13px; height: 13px; vertical-align: -2px; }
 </style>
+<style>
+  /* ---------- Goal-first redesign ---------- */
+  .sub-head { padding-bottom: 14px; }
+  .tier-chip { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 3px 12px 3px 3px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); font-size: 12px; font-weight: 500; color: var(--muted); }
+  .tier-chip b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12.5px; font-weight: 700; background: #b9b8b4; }
+  .tier-chip[data-t="S"] b { background: #f06a6a; } .tier-chip[data-t="A"] b { background: #f2a93b; } .tier-chip[data-t="B"] b { background: #e9c94a; }
+  .tier-chip[data-t="C"] b { background: #74bd4f; } .tier-chip[data-t="D"] b { background: #5aa6c8; }
+  .tier-chip:hover { border-color: var(--ink); color: var(--ink); }
+  details.how { flex-basis: 100%; font-size: 12.5px; color: var(--muted); }
+  details.how summary { cursor: pointer; font-weight: 500; color: var(--accent); width: fit-content; }
+  details.how p { margin: 6px 0 0; max-width: 80ch; }
+
+  .layout { display: grid; gap: 18px; max-width: 1200px; grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-areas: "goal plan" "have plan" "details plan"; align-items: start; }
+  .layout > .panel { margin-top: 0; }
+  .goal-hero { grid-area: goal; }
+  .plan-col { grid-area: plan; position: sticky; top: 18px; }
+  .have { grid-area: have; }
+  .details-group { grid-area: details; display: flex; flex-direction: column; gap: 14px; }
+  .details-group > .panel { margin-top: 0; }
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "goal" "plan" "have" "details"; }
+    .plan-col { position: static; }
+  }
+
+  /* goal hero */
+  .goal-hero { border: 1.5px solid var(--ev); padding: 22px; }
+  .hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .hero-head h2 { font-size: 22px; font-weight: 600; margin: 0 0 4px; letter-spacing: -.02em; line-height: 1.2; }
+  .hero-head .note { margin: 0 0 16px; }
+  .goal-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--board); margin-bottom: 12px; }
+  .goal-tabs button { flex: 1; background: transparent; color: var(--muted); box-shadow: none; padding: 10px; font-size: 14px; font-weight: 600; border-radius: 10px; }
+  .goal-tabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 2px 8px rgba(60, 50, 30, .10); }
+  .goal-tabs b { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--ev); color: #fff; font-size: 11.5px; }
+  .goal-tabs b:empty { display: none; }
+  .pane-hint { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+  .show-all { width: 100%; margin-top: 8px; font-size: 12.5px; }
+  .cart-grid .ctile.extra { display: none; }
+  .cart-grid.all .ctile.extra { display: flex; }
+  details.more-opts { margin-top: 12px; font-size: 13px; }
+  details.more-opts summary { cursor: pointer; color: var(--accent); font-weight: 500; width: fit-content; margin-bottom: 8px; }
+  .ms-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .ms-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--pill); color: var(--ink); border: 1px solid var(--line); box-shadow: none; font-weight: 500; }
+  .ms-chip .mc-top { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+  .ms-chip .mc-top .item-ic { margin: 0; width: 22px; height: 22px; }
+  .ms-chip small { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+  .ms-chip .mc-cost { font-size: 11.5px; font-weight: 600; color: var(--ev-ink); }
+  .ms-chip.reached { opacity: .55; }
+  .ms-chip.reached .mc-cost { color: var(--muted); }
+  .ms-chip:hover { border-color: var(--ev); }
+  .ms-chip[aria-pressed="true"] { background: var(--charcoal); color: #fff; border-color: transparent; }
+  .ms-chip[aria-pressed="true"] small, .ms-chip[aria-pressed="true"] .mc-cost { color: rgba(255, 255, 255, .8); }
+  .goal-foot { justify-content: space-between; margin-top: 16px; }
+  .next-btn { display: none; }
+
+  /* plan */
+  .answer { box-shadow: 0 10px 30px rgba(60, 50, 30, .10); }
+  .answer .goal-box { margin-top: 0; background: var(--ev-soft); border-color: transparent; }
+  .answer .goal-empty { background: transparent; margin: -6px -8px; padding: 6px 8px; }
+  .luck-wrap { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .luck-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .luck-wrap .luck-seg { margin: 0; flex: 1; }
+  .luck-wrap .luck-seg button { padding: 6px 2px; }
+  #luckNote { margin: 6px 0 0; }
+  .kpis.mini { margin-top: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+  .kpis.mini .kpi { padding: 10px 12px; background: var(--pill) !important; border: 1px solid var(--line); }
+  .kpis.mini .kpi .label { color: var(--muted) !important; font-weight: 500; }
+  .kpis.mini .kpi .value { font-size: 18px; margin: 4px 0; }
+  .kpis.mini .kpi .sub { border-top: 0; padding-top: 0; }
+  @media (min-width: 700px) and (max-width: 1100px) { .kpis.mini { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+
+  /* have */
+  .have-grid { display: grid; gap: 4px 22px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .have-grid h3.first { margin-top: 0; }
+  @media (max-width: 760px) { .have-grid { grid-template-columns: minmax(0, 1fr); } .have-grid h3.first { margin-top: 18px; } }
+
+  /* folded details */
+  details.fold { padding: 0; }
+  details.fold > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 16px 20px; cursor: pointer; border-radius: 18px; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::after { content: ""; width: 9px; height: 9px; flex: none; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 0; transition: transform .15s; }
+  details.fold[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  details.fold > summary:hover { background: var(--pill); }
+  .fold-title { font-size: 16px; font-weight: 500; margin-right: auto; }
+  details.fold .pill-tag { white-space: normal; text-align: right; }
+  .fold-body { padding: 0 20px 20px; }
+  .details-kicker { margin: 8px 0 -4px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+
+  /* mobile plan bar */
+  .planbar { display: none; }
+  @media (max-width: 900px) {
+    .planbar:not([hidden]) {
+      position: fixed; left: 12px; right: 80px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 39;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 8px 8px 8px 16px;
+      border-radius: 16px; background: var(--panel); color: var(--ink); border: 1.5px solid var(--ev); box-shadow: 0 10px 28px rgba(40, 30, 10, .2); text-align: left;
+    }
+    .pb-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+    .pb-text small { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .pb-text b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pb-go { flex: none; padding: 8px 12px; border-radius: 10px; background: var(--ev); color: #fff; font-size: 12.5px; font-weight: 600; }
+    .board { padding-bottom: 96px; }
+    .goal-hero { padding: 18px 16px; }
+    .hero-head h2 { font-size: 19px; }
+    .hero-head { flex-direction: column; }
+    .hero-head .rank-wrap { display: none; }
+    details.fold > summary { padding: 14px 16px; }
+    .fold-body { padding: 0 16px 16px; }
+    .fold-title { font-size: 15px; }
+  }
+
+  /* budget-led shop goal */
+  .sub-step { display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .sub-step span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ev-soft); color: var(--ev-ink); font-size: 12px; font-weight: 700; }
+  #paneShop .sub-step:first-child { margin-top: 4px; }
+  button.ptile { display: flex; flex-direction: column; align-items: stretch; gap: 3px; text-align: left; font-weight: 500; color: var(--ink); box-shadow: none; cursor: pointer; min-height: 0; padding: 9px 10px 9px; }
+  button.ptile:hover { border-color: var(--c); }
+  .ptile .pt-check { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--panel); display: grid; place-items: center; font-size: 12px; color: #fff; flex: none; }
+  .ptile.picked .pt-check { background: var(--c); border-color: var(--c); }
+  .ptile .pt-get { font-size: 11.5px; font-weight: 600; color: var(--c); }
+  .ptile .pt-get.none { color: var(--muted); font-weight: 400; }
+  .ptile .pt-rank { font-size: 10.5px; color: var(--muted); font-weight: 500; }
+  .budget-list { display: flex; flex-direction: column; gap: 6px; }
+  .brow { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--pill); color: var(--ink); border: 1px solid var(--line); box-shadow: none; font-weight: 500; }
+  .brow:hover { border-color: var(--ev); }
+  .brow .b-amt { font-size: 17px; font-weight: 700; line-height: 1.1; }
+  .brow .b-amt small { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+  .brow .b-get { font-size: 12.5px; line-height: 1.35; min-width: 0; }
+  .brow .b-get small { display: block; color: var(--muted); font-size: 11px; }
+  .brow .b-val { text-align: right; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .brow .b-val small { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+  .brow .b-bar { display: block; height: 4px; border-radius: 2px; background: var(--ev); margin-top: 4px; margin-left: auto; }
+  .brow .b-best { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--amber-soft); color: var(--amber-ink); font-size: 10.5px; font-weight: 600; vertical-align: 2px; }
+  .brow[aria-pressed="true"] { background: var(--charcoal); color: #fff; border-color: transparent; }
+  .brow[aria-pressed="true"] small { color: rgba(255, 255, 255, .7); }
+  .brow[aria-pressed="true"] .b-bar { background: #fff; }
+  .budget-other { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .bo-in { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 600; }
+  .bo-in input { width: 96px; font-size: 16px; }
+  @media (max-width: 600px) { .brow { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 8px; padding: 9px 10px; } .brow .b-amt { font-size: 15px; } }
+
+  /* what your plan is worth */
+  .plan-value { margin-top: 12px; padding: 16px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+  .pv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .pv-kicker { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .pv-big { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  .pv-ratio { flex: none; text-align: center; padding: 6px 12px; border-radius: 12px; background: var(--green-soft); color: var(--green-ink); font-size: 20px; font-weight: 700; line-height: 1.1; }
+  .pv-ratio small { display: block; font-size: 10.5px; font-weight: 600; }
+  .pv-ratio.low { background: var(--coral-soft); color: var(--coral-ink); }
+  .pv-bars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; margin: 14px 0 4px; font-size: 12.5px; }
+  .pv-bars i { display: block; height: 10px; border-radius: 5px; background: var(--stone); min-width: 3px; }
+  .pv-bars i.worth { background: var(--ev); }
+  .pv-bars b { font-variant-numeric: tabular-nums; text-align: right; }
+  .pv-note { font-size: 12.5px; margin: 8px 0 0; color: var(--ink); }
+  .pv-items { list-style: none; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); }
+  .pv-items li { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
+  .pv-items li .item-ic { margin: 0; }
+  .pv-items li span { flex: 1; min-width: 0; }
+  .pv-items li b { font-variant-numeric: tabular-nums; }
+  .pv-items li.pv-none { color: var(--muted); font-size: 12px; }
+  .pv-items li.pv-none span { flex: none; }
+
+  /* ---------- Design B: step by step (?layout=steps) ---------- */
+  .stepper-bar { display: flex; gap: 6px; max-width: 1200px; margin-bottom: 16px; }
+  .stepper-bar[hidden] { display: none; }
+  .stepper-bar button { flex: 1; display: flex; align-items: center; gap: 8px; justify-content: center; background: var(--panel); color: var(--muted); border: 1px solid var(--line); box-shadow: none; padding: 10px 8px; font-size: 13px; }
+  .stepper-bar button span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--board); font-size: 12px; font-weight: 700; }
+  .stepper-bar button.done span { background: var(--ev-soft); color: var(--ev-ink); }
+  .stepper-bar button[aria-current="step"] { color: var(--ink); border-color: var(--ev); font-weight: 600; }
+  .stepper-bar button[aria-current="step"] span { background: var(--ev); color: #fff; }
+  body.steps .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "goal" "plan" "have" "details"; max-width: 860px; }
+  body.steps .plan-col { position: static; }
+  body.steps .stepper-bar { max-width: 860px; }
+  body.steps [data-step]:not(.cur) { display: none; }
+  body.steps .next-btn { display: inline-block; }
+  body.steps .planbar { display: none !important; }
+  @media (max-width: 600px) { .stepper-bar button { flex-direction: column; gap: 2px; font-size: 11.5px; padding: 8px 4px; } }
+</style>
+<style>
+  .cart-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .cart-head .sub-step { margin-top: 4px; }
+</style>
 </head>
 <body>
 <main>
@@ -418,58 +599,44 @@
   <div class="sub-head">
     <h2>Adventure Coin planner</h2>
     <span class="tag">5-day event</span>
-    <p class="lede">Pick the shop items you want and see the cheapest coin packs to get there.
-      Daily missions give 20 Adventure Coins and 20 Adventure Points a day, spend missions pay coins for spending coins, every coin pack gives as many points as coins, and point milestones pay extra coins.</p>
+    <a class="tier-chip" id="tierChip" href="index.html#tierTitle" hidden></a>
+    <details class="how">
+      <summary>How this event works</summary>
+      <p>Daily missions give 20 Adventure Coins and 20 Adventure Points a day, spend missions pay coins for spending coins, every coin pack gives as many points as coins, and point milestones pay extra coins. Everything you win is bought with coins in the Adventure Stall shop.</p>
+    </details>
   </div>
 
   <div class="board">
-  <div class="grid">
-    <div>
-      <section class="panel">
-        <span class="start-here">start here 😊</span>
-        <h2>Your Adventure Coins</h2>
-        <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Daily missions <small>20 coins + 20 points a day · doubled by Minstrel</small></div><b id="cDaily"></b></div>
-        <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Spend missions <small>+15 / +20 / +30 coins at 350 / 600 / 1,000 spent in a day · doubled by Minstrel · only days you'll have the coins</small></div><b id="cSpend"></b></div>
-        <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Minstrel Legends free path <small>Assumed fully collected</small></div><b id="cFree"></b></div>
-        <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Free Adventure Coin pack <small>One-time</small></div><b id="cFreePack"></b></div>
-        <label class="field"><span><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Banked coins</span> <small>Left over from an earlier Adventure Stall</small>
-          <input id="banked" type="number" min="0" step="10" value="0"></label>
-        <h3>Will you buy the Minstrel Legends path? <small class="note">$4.99</small></h3>
-        <div class="luck-seg" id="passSeg" role="group" aria-label="Minstrel Legends path">
-          <button type="button" data-v="no">No</button>
-          <button type="button" data-v="yes">Yes, bought or buying</button>
-        </div>
-        <p class="note" id="passNote" style="margin:0 0 8px"></p>
-        <h3>Which day of the event is it?</h3>
-        <div class="luck-seg" id="daySeg" role="group" aria-label="Event day"></div>
-        <p class="note" id="dayNote" style="margin:0 0 8px"></p>
-        <h3>Have you already bought coin packs this event?</h3>
-        <div class="luck-seg" id="spentSeg" role="group" aria-label="Already bought packs">
-          <button type="button" data-v="no">Not yet</button>
-          <button type="button" data-v="yes">Yes, I have</button>
-        </div>
-        <p class="note" id="packsNote" style="margin:0 0 8px">Pick the packs you bought · 1 of each a day, Mythic three a day</p>
-        <div id="packs"></div>
-      </section>
+  <nav class="stepper-bar" id="stepBar" aria-label="Steps">
+    <button type="button" data-go="1"><span>1</span>Your goal</button>
+    <button type="button" data-go="2"><span>2</span>What you have</button>
+    <button type="button" data-go="3"><span>3</span>Your plan</button>
+  </nav>
+  <div class="layout">
 
-      <section class="panel">
-        <div class="panel-head">
-          <h2>Your goal</h2>
-          <div class="rank-wrap">
-            <button type="button" class="rank-pill" aria-haspopup="true" aria-describedby="rankPop"><svg class="rank-i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><path d="M8 7.3v4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Best value rankings</button>
-            <div class="rank-pop" id="rankPop" role="tooltip">
-              <div class="rank-card">
-                <div class="rank-title">Best value per 100 Adventure Coins</div>
-                <ol id="rankList" class="rank-list"></ol>
-                <a class="rank-more" href="https://mirakingshot.github.io/ks-value-guide/masterlist.html" target="_blank" rel="noopener">See item prices at the Value Guide &rarr;</a>
-              </div>
+    <section class="panel goal-hero" id="secGoal" data-step="1">
+      <div class="hero-head">
+        <div>
+          <h2>What do you want from this event?</h2>
+          <p class="note">Everything here comes from the shop, so pick the items you'd like and a budget.</p>
+        </div>
+        <div class="rank-wrap">
+          <button type="button" class="rank-pill" aria-haspopup="true" aria-describedby="rankPop"><svg class="rank-i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><path d="M8 7.3v4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Best value</button>
+          <div class="rank-pop" id="rankPop" role="tooltip">
+            <div class="rank-card">
+              <div class="rank-title">Best value per 100 Adventure Coins</div>
+              <ol id="rankList" class="rank-list"></ol>
+              <a class="rank-more" href="https://mirakingshot.github.io/ks-value-guide/masterlist.html" target="_blank" rel="noopener">See item prices at the Value Guide &rarr;</a>
             </div>
           </div>
         </div>
+      </div>
+      <div id="paneShop">
         <div class="cart-head">
-          <h3 style="margin:0">Shop items you want</h3>
+          <h3 class="sub-step"><span>a</span>Tap the items you'd like</h3>
           <span class="cart-tools"><small class="note" id="shopName"></small><button type="button" class="ghost qty-btn" id="editQty" aria-haspopup="dialog">Edit shop</button></span>
         </div>
+        <p class="pane-hint">Best value first. Your coins go to the ones you pick, best value first, up to each item's limit. Shops differ by server: use Edit shop if yours is different.</p>
         <dialog id="qtyDlg" class="qty-dlg" aria-labelledby="qtyTitle">
           <div class="qty-dlg-head"><h2 id="qtyTitle">Edit shop</h2><button type="button" class="qty-x" id="qtyClose" aria-label="Close">×</button></div>
           <div class="preset-bar" id="presetBar" role="group" aria-label="Load a preset"></div>
@@ -482,56 +649,113 @@
           </div>
         </dialog>
         <div id="cart" class="cart-grid"></div>
+        <button type="button" class="ghost show-all" id="cartMore" hidden></button>
+        <h3 class="sub-step"><span>b</span>Pick a budget</h3>
+        <p class="pane-hint" id="budgetHint"></p>
+        <div id="budgets" class="budget-list" role="group" aria-label="Budget"></div>
+        <label class="budget-other">Or type an amount <span class="bo-in">$<input type="number" id="budgetOther" min="0" step="1" inputmode="decimal" placeholder="0"></span></label>
         <div class="cart-total" id="cartTotal"></div>
-        <h3>Leftover coins go on</h3>
-        <select id="shopItem" aria-label="Leftover coins go on"></select>
-        <p class="note" style="margin-top:6px">After your wishlist. Once that item hits its limit, the rest goes on the next-best items.</p>
-        <div class="row" style="margin-top:14px"><button type="button" class="ghost" id="clearGoal2">Clear goal</button></div>
-      </section>
-    </div>
+        <details class="more-opts">
+          <summary>Where extra coins go</summary>
+          <select id="shopItem" aria-label="Leftover coins go on"></select>
+          <p class="note" style="margin-top:6px">After your items. Once that item hits its limit, the rest goes on the next-best items.</p>
+        </details>
+      </div>
+      <div class="row goal-foot">
+        <button type="button" class="ghost" id="clearGoal2">Clear goal</button>
+        <button type="button" class="next-btn" data-go="2">Next: what you have →</button>
+      </div>
+    </section>
 
-    <div>
-      <div class="run-pair">
-      <section class="panel">
-        <div class="panel-head"><h2>Your run</h2><span class="pill-tag" id="runTag"></span></div>
-        <div class="kpis" id="kpis"></div>
+    <aside class="plan-col" data-step="3">
+      <section class="panel answer" id="secPlan">
+        <div class="panel-head"><h2>Your plan</h2></div>
         <div class="goal-box" id="goalBox" aria-live="polite"></div>
+        <div class="plan-value" id="planValue"></div>
+        <div class="kpis mini" id="kpis"></div>
         <p class="note" id="coinBreak"></p>
       </section>
+    </aside>
 
-      <section class="panel">
-        <div class="panel-head"><h2>Point milestones</h2><span class="pill-tag" id="msTag"></span></div>
-        <div class="table-wrap"><table id="msTbl"></table></div>
-        <p class="note">Adventure Points come from daily missions, the Minstrel Legends path and coin packs. Milestone and spend-mission coins don't add points.</p>
-      </section>
+    <section class="panel have" id="secHave" data-step="2">
+      <div class="panel-head"><h2>What you already have</h2><span class="pill-tag" id="haveTag"></span></div>
+      <div class="have-grid">
+        <div>
+          <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Daily missions <small>20 coins + 20 points a day · doubled by Minstrel</small></div><b id="cDaily"></b></div>
+          <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Spend missions <small>+15 / +20 / +30 coins at 350 / 600 / 1,000 spent in a day · doubled by Minstrel · only days you'll have the coins</small></div><b id="cSpend"></b></div>
+          <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Minstrel Legends free path <small>Assumed fully collected</small></div><b id="cFree"></b></div>
+          <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Free Adventure Coin pack <small>One-time</small></div><b id="cFreePack"></b></div>
+          <label class="field"><span><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Banked coins</span> <small>Left over from an earlier Adventure Stall</small>
+            <input id="banked" type="number" min="0" step="10" value="0"></label>
+        </div>
+        <div>
+          <h3 class="first">Will you buy the Minstrel Legends path? <small class="note">$4.99</small></h3>
+          <div class="luck-seg" id="passSeg" role="group" aria-label="Minstrel Legends path">
+            <button type="button" data-v="no">No</button>
+            <button type="button" data-v="yes">Yes, bought or buying</button>
+          </div>
+          <p class="note" id="passNote" style="margin:0 0 8px"></p>
+          <h3>Which day of the event is it?</h3>
+          <div class="luck-seg" id="daySeg" role="group" aria-label="Event day"></div>
+          <p class="note" id="dayNote" style="margin:0 0 8px"></p>
+          <h3>Have you already bought coin packs this event?</h3>
+          <div class="luck-seg" id="spentSeg" role="group" aria-label="Already bought packs">
+            <button type="button" data-v="no">Not yet</button>
+            <button type="button" data-v="yes">Yes, I have</button>
+          </div>
+          <p class="note" id="packsNote" style="margin:0 0 8px">Pick the packs you bought · 1 of each a day, Mythic three a day</p>
+          <div id="packs"></div>
+        </div>
       </div>
-
-      <section class="panel">
-        <div class="panel-head"><h2>Adventure Stall shop</h2><span class="pill-tag" id="shopTag"></span></div>
-        <div class="table-wrap"><table id="shopTbl"></table></div>
-        <p class="note" id="shopNote"></p>
-      </section>
-
-      <div class="pair">
-      <section class="panel">
-        <h2>What you get</h2>
-        <div class="table-wrap"><table id="totalTbl"></table></div>
-        <p class="note">"Worth" is what that many items cost in regular packs. Pack filler (VIP XP and resource chests) is left out.</p>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head"><h2>Price comparison</h2><span class="pill-tag" id="valueTag"></span></div>
-        <p class="note" style="margin:-6px 0 14px">What everything you get would cost if you bought it through regular packs instead.</p>
-        <div class="kpis" id="valueKpis"></div>
-        <div class="callout" id="goalValue" style="margin:14px 0 0"></div>
-        <h3>By item</h3>
-        <div class="table-wrap"><table id="valueTbl"></table></div>
-        <p class="note" id="valueNote"></p>
-        <div class="row" style="margin-top:12px"><button class="ghost" id="reset">Reset all to defaults</button></div>
-      </section>
+      <div class="row goal-foot">
+        <button type="button" class="ghost" data-go="1">← Back</button>
+        <button type="button" class="next-btn" data-go="3">See your plan →</button>
       </div>
+    </section>
+
+    <div class="details-group" data-step="3">
+      <p class="details-kicker">The details</p>
+
+      <details class="panel fold" id="secMs">
+        <summary><span class="fold-title">Point milestones</span><span class="pill-tag" id="msTag"></span></summary>
+        <div class="fold-body">
+          <div class="table-wrap"><table id="msTbl"></table></div>
+          <p class="note">Adventure Points come from daily missions, the Minstrel Legends path and coin packs. Milestone and spend-mission coins don't add points.</p>
+        </div>
+      </details>
+
+      <details class="panel fold" id="secShop">
+        <summary><span class="fold-title">Adventure Stall shop</span><span class="pill-tag" id="shopTag"></span></summary>
+        <div class="fold-body">
+          <div class="table-wrap"><table id="shopTbl"></table></div>
+          <p class="note" id="shopNote"></p>
+        </div>
+      </details>
+
+      <details class="panel fold" id="secGet">
+        <summary><span class="fold-title">What you get</span><span class="pill-tag" id="getTag"></span></summary>
+        <div class="fold-body">
+          <div class="table-wrap"><table id="totalTbl"></table></div>
+          <p class="note">"Worth" is what that many items cost in regular packs. Pack filler (VIP XP and resource chests) is left out.</p>
+        </div>
+      </details>
+
+      <details class="panel fold" id="secValue">
+        <summary><span class="fold-title">Price comparison</span><span class="pill-tag" id="valueTag"></span></summary>
+        <div class="fold-body">
+          <p class="note" style="margin:0 0 14px">What everything you get would cost if you bought it through regular packs instead.</p>
+          <div class="kpis" id="valueKpis"></div>
+          <div class="callout" id="goalValue" style="margin:14px 0 0"></div>
+          <h3>By item</h3>
+          <div class="table-wrap"><table id="valueTbl"></table></div>
+          <p class="note" id="valueNote"></p>
+        </div>
+      </details>
+
+      <div class="row" style="justify-content:center;margin-top:18px"><button type="button" class="ghost" data-go="1">← Change goal</button><button class="ghost" id="reset">Reset all to defaults</button></div>
     </div>
   </div>
+
 
   <footer class="credits">made with love by <a href="https://mirakingshot.github.io/" target="_blank" rel="noopener">Mira [238339221]</a></footer>
   </div>
@@ -540,6 +764,12 @@
 <script src="nav.js"></script>
 <script src="icons.js"></script>
 <script src="adventurestall.js"></script>
+<script src="alchemy.js"></script>
+<script src="findersfortune.js"></script>
+<script src="mysticdivination.js"></script>
+<script src="voyage.js"></script>
+<script src="buccaneer.js"></script>
+<script src="tiers.js"></script>
 <script>
 (function () {
   "use strict";
@@ -549,7 +779,7 @@
   const usdItem = (n) => (n >= 1 ? usd(n) : "$" + n.toFixed(4));
   const STORE = "adventurestall-calc-v1";
 
-  let state = { bought: {}, cart: {}, spent: false, minstrel: false };
+  let state = { bought: {}, cart: {}, spent: false, minstrel: false, prefs: {}, budget: null };
   // Coin packs only count once the player says they've bought some; their picks are kept if they
   // switch back. Minstrel Legends is its own choice and only counts when they say they'll buy it.
   const boughtNow = () => {
@@ -569,6 +799,8 @@
       if (saved.inputs) for (const [k, v] of Object.entries(saved.inputs)) { const el = $(k); if (el) { el.value = v; el.dataset.saved = v; } }
     }
   } catch (e) { /* storage unavailable */ }
+  // Older saves had amounts only: treat those items as picked.
+  if (!Object.keys(state.prefs || {}).length) { state.prefs = {}; Object.keys(state.cart || {}).forEach((k) => { if (state.cart[k] > 0) state.prefs[k] = true; }); }
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify({ state, inputs: { banked: $("banked").value, shopItem: $("shopItem").value } })); } catch (e) { /* ignore */ }
   }
@@ -635,20 +867,68 @@
   }
 
   const tileColor = (item) => (/truegold/i.test(item) ? "amber" : /mithril|hero|forge/i.test(item) ? "coral" : /pet|taming/i.test(item) ? "green" : "stone");
+  // Shop goal, budget-led: the player taps the items they'd like; the budget decides how many.
   function renderCart() {
     const box = $("cart"); box.innerHTML = "";
-    shopSorted().forEach((s) => {
-      const n = state.cart[s.id] || 0;
-      const row = document.createElement("div"); row.className = "ctile c-" + tileColor(s.item) + (n ? " picked" : "");
-      const qtyHTML = `<span class="ct-qty">${fmt(s.qty)}×</span>`;
-      row.innerHTML = `<span class="ct-top">${qtyHTML}<button type="button" class="ct-max" aria-pressed="${n >= s.limit}" aria-label="Max ${s.item} (${fmt(s.limit)})" title="Buy the limit: ${fmt(s.limit)}">Max ${fmt(s.limit)}</button></span>` +
+    const list = shopSorted(), SHOW = 6;
+    list.forEach((s, i) => {
+      const on = !!state.prefs[s.id], n = state.cart[s.id] || 0;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ctile ptile c-" + tileColor(s.item) + (on ? " picked" : "") + (i >= SHOW && !on ? " extra" : "");
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = `<span class="ct-top"><span class="ct-qty">${fmt(s.qty)}×</span><span class="pt-check">${on ? "✓" : ""}</span></span>` +
         `<span class="ct-name">${itemIcon(s.item, "ct-ic")}<span>${s.item}</span></span>` +
-        `<span class="ct-cost">${COIN}${fmt(s.coins)} coins${s.daily ? ` <span class="ct-daily">· ${s.daily} a day</span>` : ""}</span>`;
-      row.appendChild(stepper(n, s.limit, s.item, (v) => { state.cart[s.id] = v; renderCart(); update(); }));
-      row.querySelector(".ct-max").onclick = () => { state.cart[s.id] = n >= s.limit ? 0 : s.limit; renderCart(); update(); };
-      box.appendChild(row);
+        `<span class="pt-rank">#${i + 1} value · ${COIN}${fmt(s.coins)}${s.daily ? ` · ${s.daily} a day` : ""}</span>` +
+        (on ? `<span class="pt-get${n ? "" : " none"}">${n ? `You get ${fmt(n * s.qty)}${n >= s.limit ? " (max)" : ""}` : state.budget == null ? "Pick a budget" : "Not enough coins"}</span>` : "");
+      b.onclick = () => { if (on) delete state.prefs[s.id]; else state.prefs[s.id] = true; update(); };
+      box.appendChild(b);
+    });
+    const hidden = box.querySelectorAll(".ctile.extra").length, more = $("cartMore");
+    more.hidden = !hidden && !box.classList.contains("all");
+    more.textContent = box.classList.contains("all") ? "Show fewer items" : `Show all ${list.length} items`;
+  }
+
+  const BUDGETS = [0, 5, 10, 20, 50, 100, 200, 500];
+  const prefList = () => shopSorted().filter((s) => state.prefs[s.id]);
+  // What a budget gets: the most coin packs it buys, the coins that makes, and how they go on your items.
+  function budgetOutcomes(list) {
+    const base = user(), plans = AS.bestWithin(base, list);
+    const prefs = prefList(), cart = Object.fromEntries(prefs.map((s) => [s.id, s.limit]));
+    return plans.map((pl, i) => {
+      const u = pl.add.length ? AS.withPlan(base, pl) : base, r = AS.run(u);
+      const sp = AS.shopSpend(r.coins, cart, $("shopItem").value, shopSorted());
+      const items = mergeMaps(sp.items, AS.packItems(u.bought));
+      const got = {}; prefs.forEach((s) => { if (sp.got[s.id]) got[s.id] = sp.got[s.id]; });
+      return { budget: list[i], price: pl.price, coins: r.coins, got, value: AS.valueItems(items, data.values).total };
     });
   }
+  const shortItem = (n) => n.replace(/^1hr? /, "1h ").replace(/ Chest$/, "").replace(/Mythic General /, "").replace(/Custom Mythic Hero Gear/, "Custom Mythic Gear");
+  function renderBudgets() {
+    const all = budgetOutcomes(BUDGETS), free = all[0], rows = [];
+    all.forEach((o) => {
+      if (o.budget && rows.length && o.price <= rows[rows.length - 1].price + 1e-9) return; // nothing more to buy
+      o.ratio = o.price > 0 ? (o.value - free.value) / o.price : null;
+      rows.push(o);
+    });
+    const best = rows.filter((r) => r.ratio).reduce((a, r) => (!a || r.ratio > a.ratio ? r : a), null);
+    const maxR = best ? best.ratio : 1, prefs = prefList();
+    $("budgetHint").textContent = prefs.length ? "What each budget gets you, and how much value it adds for every dollar you spend on coin packs."
+      : "Tap some items above first. Until then, this shows the coins each budget gets you.";
+    $("budgets").innerHTML = rows.map((o) => {
+      const gets = prefs.length ? prefs.filter((s) => o.got[s.id]).map((s) => `${fmt(o.got[s.id] * s.qty)} ${shortItem(s.item)}`).join(" · ") || "Not enough for your items" : `${fmt(o.coins)} coins`;
+      const on = state.budget != null && Math.abs(state.budget - o.budget) < 1e-9;
+      return `<button type="button" class="brow" data-b="${o.budget}" aria-pressed="${on}">` +
+        `<span class="b-amt">${o.budget ? "$" + fmt(o.budget) : "Free"}${o.price && Math.abs(o.price - o.budget) > 0.005 ? `<small>spend ${usd(o.price)}</small>` : ""}</span>` +
+        `<span class="b-get">${gets}${prefs.length ? `<small>${fmt(o.coins)} coins</small>` : ""}</span>` +
+        `<span class="b-val">${o.ratio ? `${fmt(o.ratio, 1)}× value${o === best ? '<span class="b-best">best</span>' : ""}<span class="b-bar" style="width:${Math.max(8, Math.round((o.ratio / maxR) * 64))}px"></span>` : `<small>no spend</small>`}</span></button>`;
+    }).join("");
+  }
+  // A chosen budget sets how many of each picked item go on the wishlist.
+  function syncBudget() {
+    if (state.budget == null) return;
+    state.cart = { ...budgetOutcomes([state.budget])[0].got };
+  }
+
   // The shop (items, amounts, costs, limits) differs by server. The player's version is kept in
   // state.shop with the preset it came from in state.preset ("custom" once edited). Edited in a
   // popup; nothing changes until Save.
@@ -735,6 +1015,7 @@
 
   // ---------- main ----------
   function update() {
+    syncBudget();
     const base = user();
     const need = AS.cartCoins(state.cart);
     const now = AS.run(base);
@@ -752,7 +1033,6 @@
       kpi("Adventure Points", fmt(r.points), next ? `${fmt(next.points - r.points)} to the ${fmt(next.points)} milestone` : "every milestone reached") +
       kpi("Milestone coins", fmt(r.ms), `${AS.MILESTONES.filter((m) => r.points >= m.points).length} of ${AS.MILESTONES.length} milestones`) +
       kpi("Spend", usd(spend), spend ? [state.minstrel ? `${usd(AS.PACKS.find((p) => p.pass).priceUSD)} Minstrel` : "", baseSpend - (state.minstrel ? AS.PACKS.find((p) => p.pass).priceUSD : 0) > 0.001 ? `${usd(baseSpend - (state.minstrel ? AS.PACKS.find((p) => p.pass).priceUSD : 0))} bought` : "", buying ? `${usd(plan.buy.price)} for the goal` : ""].filter(Boolean).join(" + ") : "free to play");
-    $("runTag").textContent = `${fmt(r.coins)} coins`;
     $("coinBreak").textContent = `Adventure Coins: ${fmt(r.daily)} from daily missions + ${fmt(r.spend)} from spend missions + ${fmt(r.free + r.freePack)} free (path and pack) + ${fmt(r.packs)} from coin packs + ${fmt(r.ms)} from milestones` + (r.banked ? ` + ${fmt(r.banked)} banked.` : ".") +
       (r.spend ? ` Spend missions: ${r.spendLevels.map((j, d) => (j ? `day ${d + 1} spend ${fmt(AS.SPEND_MISSIONS[j - 1].spend)}` : "")).filter(Boolean).join(", ")}.` : "");
     $("cSpend").textContent = r.spend ? `+${fmt(r.spend)}` : "0";
@@ -760,6 +1040,8 @@
     $("cDaily").textContent = `${fmt(r.daily)} + ${fmt(r.daily)} points`;
 
     renderGoal(plan, baseSpend, spend, base);
+    renderCart(); renderBudgets();
+    $("haveTag").textContent = `${fmt(now.coins)} coins` + (baseSpend ? ` · ${usd(baseSpend)} bought` : " · nothing bought");
     renderMilestones(r.points);
     const order = shopSorted();
     const shop = AS.shopSpend(r.coins, state.cart, $("shopItem").value, order);
@@ -767,6 +1049,7 @@
     const pItems = AS.packItems(u.bought);
     const items = mergeMaps(shop.items, pItems);
     renderTotals(shop.items, pItems);
+    $("getTag").textContent = `${items.size} item${items.size === 1 ? "" : "s"} · worth ${usd(AS.valueItems(items, data.values).total)}`;
     let goalCmp = null;
     if (buying) {
       const bShop = AS.shopSpend(now.coins, state.cart, $("shopItem").value, order);
@@ -785,8 +1068,13 @@
   function renderGoal(plan, baseSpend, spend, base) {
     const box = $("goalBox");
     const need = plan ? plan.need : 0;
-    $("cartTotal").innerHTML = need ? `<span>${COIN}${fmt(need)} Adventure Coins</span><span>you have ${fmt(plan.have)}</span>` : `<span class="note" style="margin:0">Add items to plan for them.</span>`;
-    if (!plan) { box.innerHTML = `<div class="goal-empty">Pick shop items under Your goal to see the packs you need.</div>`; return; }
+    $("cartTotal").innerHTML = need ? `<span>${COIN}${fmt(need)} Adventure Coins</span><span>you have ${fmt(plan.have)}</span>` : "";
+    if (!plan) {
+      box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">${spend ? `With what you've bought (${usd(spend)})` : "Free to play"}</div>` +
+        `<div class="goal-title">${fmt(AS.run(base).coins)} Adventure Coins to spend</div></div></div>` +
+        `<div class="goal-empty">Pick items and a budget under Your goal to see the cheapest packs.</div>`;
+      return;
+    }
     let body;
     if (plan.have >= need) body = `<div class="goal-line"><span class="ok">✓ Already covered</span> with your ${fmt(plan.have)} Adventure Coins. Nothing more to buy.</div>`;
     else if (!plan.buy) body = `<div class="goal-line">Out of reach: every coin pack still on sale${base.day > 1 ? ` from day ${base.day}` : ""} isn't enough for ${fmt(need)} Adventure Coins.</div>`;
@@ -798,10 +1086,10 @@
       ${days.length ? `<h3 style="margin:14px 0 6px">Day by day</h3><ul class="buy-list">${days.map((d) => `<li><span><b>Day ${d.day}${d.day === base.day ? " (today)" : ""}</b> · ${d.packs.map((x) => `${x.n > 1 ? x.n + "× " : ""}${x.name.replace(/ Adventure Coin Pack/, "")}`).join(", ")}</span><span>${usd(d.price)}</span></li>`).join("")}</ul>` : ""}
       <div class="note">These packs add ${fmt(plan.buy.coins)} coins and ${fmt(plan.buy.coins)} points; the points can unlock milestone coins too.</div>`;
     }
-    box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">Goal · needs ${fmt(need)} Adventure Coins</div><div class="goal-title">Shop wishlist</div></div><button class="ghost" type="button" id="clearGoal">Clear</button></div>${body}`;
+    box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">Goal · needs ${fmt(need)} Adventure Coins</div><div class="goal-title">${state.budget != null ? `Your items on a ${state.budget ? usd(state.budget) : "free"} budget` : "Shop wishlist"}</div></div><button class="ghost" type="button" id="clearGoal">Clear</button></div>${body}`;
     $("clearGoal").onclick = clearGoal;
   }
-  function clearGoal() { state.cart = {}; renderCart(); update(); }
+  function clearGoal() { state.cart = {}; state.prefs = {}; state.budget = null; $("budgetOther").value = ""; update(); }
 
   function renderMilestones(P) {
     let reached = 0;
@@ -840,6 +1128,20 @@
         : `<tr><td colspan="5" class="note">Nothing yet.</td></tr>`) + "</tbody>";
   }
 
+  // The worth of everything in the plan, shown right in Your plan.
+  function renderPlanValue(v, pay, ratio, goalCmp) {
+    const top = Math.max(v.total, pay, 0.01);
+    const w = (x) => `${Math.round((x / top) * 100)}%`;
+    const shown = v.rows.slice(0, 5);
+    $("planValue").innerHTML =
+      `<div class="pv-top"><div><div class="pv-kicker">Everything you get is worth</div><div class="pv-big">${usd(v.total)}</div><div class="pv-kicker">in regular packs</div></div>` +
+      (ratio == null ? `<div class="pv-ratio">Free<small>nothing spent</small></div>` : `<div class="pv-ratio${ratio < 1 ? " low" : ""}">${fmt(ratio, 1)}×<small>what you pay</small></div>`) + `</div>` +
+      (pay > 0 ? `<div class="pv-bars"><span>You pay</span><i style="width:${w(pay)}"></i><b>${usd(pay)}</b><span>You get</span><i class="worth" style="width:${w(v.total)}"></i><b>${usd(v.total)}</b></div>` : "") +
+      (goalCmp && goalCmp.price > 0 ? `<p class="pv-note">The goal's packs cost <b>${usd(goalCmp.price)}</b> and add <b>${usd(goalCmp.extra)}</b> of value (${fmt(goalCmp.extra / goalCmp.price, 1)}× what they cost).</p>` : "") +
+      `<ul class="pv-items">${shown.map((r) => `<li>${itemIcon(r.item)}<span>${fmt(r.qty, r.qty < 10 ? 1 : 0)} ${r.item}</span><b>${usd(r.value)}</b></li>`).join("")}` +
+      (v.rows.length > shown.length ? `<li class="pv-none"><span>+ ${v.rows.length - shown.length} more worth ${usd(v.rows.slice(5).reduce((a, r) => a + r.value, 0))}</span></li>` : "") +
+      (v.unpriced.length ? `<li class="pv-none"><span>Not priced, not counted: ${v.unpriced.map((x) => `${fmt(x.qty)} ${x.item}`).join(", ")}</span></li>` : "") + `</ul>`;
+  }
   function renderValue(items, spend, goalCmp) {
     const v = AS.valueItems(items, data.values);
     const ratio = spend > 0 ? v.total / spend : null;
@@ -848,7 +1150,8 @@
       kpi("Worth in regular packs", usd(v.total), "what these items cost in normal packs") +
       kpi("You spend", usd(spend), spend > 0 ? "on coin packs and the pass" : "free to play") +
       kpi("Value", ratio == null ? "Free" : `${fmt(ratio, 1)}×`, ratio == null ? "nothing spent" : ratio >= 1 ? `${usd(v.total - spend)} more than you pay` : `${usd(spend - v.total)} less than you pay`);
-    $("valueTag").textContent = data.live ? "Live prices" : "Saved prices";
+    renderPlanValue(v, spend, ratio, goalCmp);
+    $("valueTag").textContent = ratio == null ? `Worth ${usd(v.total)} · free` : `Worth ${usd(v.total)} · ${fmt(ratio, 1)}× what you pay`;
     $("goalValue").innerHTML = goalCmp ? `The goal's packs cost <b>${usd(goalCmp.price)}</b> and add items worth <b>${usd(goalCmp.extra)}</b> in regular packs` +
       (goalCmp.price > 0 ? ` (${fmt(goalCmp.extra / goalCmp.price, 1)}× what you pay).` : ".") : "";
     $("goalValue").style.display = goalCmp ? "" : "none";
@@ -873,6 +1176,41 @@
   $("qtyCancel").addEventListener("click", () => $("qtyDlg").close());
   $("qtyClose").addEventListener("click", () => $("qtyDlg").close());
   shopLabel();
+  $("cartMore").addEventListener("click", () => { $("cart").classList.toggle("all"); renderCart(); });
+  $("budgets").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-b]"); if (!b) return;
+    const v = +b.dataset.b; state.budget = state.budget === v ? null : v; $("budgetOther").value = "";
+    if (state.budget == null) state.cart = {};
+    update();
+  });
+  $("budgetOther").addEventListener("input", () => {
+    const v = parseFloat($("budgetOther").value);
+    state.budget = isFinite(v) && v >= 0 ? v : null; if (state.budget == null) state.cart = {};
+    update();
+  });
+  // One step at a time: goal, what you have, your plan.
+  function goStep(n) {
+    document.querySelectorAll("[data-step]").forEach((el) => el.classList.toggle("cur", +el.dataset.step === n));
+    document.querySelectorAll("#stepBar [data-go]").forEach((b) => {
+      const k = +b.dataset.go;
+      if (k === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      b.classList.toggle("done", k < n);
+    });
+    window.scrollTo({ top: Math.max(0, $("stepBar").getBoundingClientRect().top + window.scrollY - 70), behavior: "smooth" });
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) goStep(+b.dataset.go); });
+  document.body.classList.add("steps");
+  goStep(1); window.scrollTo(0, 0);
+  // Where this event sits in the home page's tier list ($100, saved prices).
+  try {
+    const all = KSTiers.rank(null, null, KSTiers.BUDGET), i = all.findIndex((e) => e.href === "adventurestall.html");
+    if (i >= 0) {
+      const t = all[i], chip = $("tierChip");
+      chip.dataset.t = t.tier; chip.hidden = false;
+      chip.innerHTML = `<b>${t.tier}</b>Tier ${t.tier} · #${i + 1} of ${all.length} events for $${KSTiers.BUDGET}`;
+      chip.title = `$${fmt(t.spent)} on ${t.mix} gets ${fmt(t.ratio, 1)}× its price in value. Tap for the full tier list.`;
+    }
+  } catch (e) { /* tiers not available */ }
   $("qtyDlg").addEventListener("click", (e) => { if (e.target === $("qtyDlg")) $("qtyDlg").close(); });
   $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
 
