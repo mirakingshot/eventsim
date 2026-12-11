@@ -346,6 +346,70 @@
   .ct-cost { margin-top: auto; padding-top: 6px; }
   @media (max-width: 900px) { .grid > div:first-child { grid-template-columns: minmax(0, 1fr); } }
 </style>
+<style>
+  /* ---------- Redesign: answer first, details folded ---------- */
+  .stack { max-width: 980px; display: flex; flex-direction: column; gap: 18px; }
+  .stack > .panel, .inputs > .panel { margin-top: 0; }
+  .inputs { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @media (min-width: 1000px) { .inputs { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+  .sub-head .lede { font-size: 13.5px; color: var(--ink); opacity: .75; }
+  .tier-chip { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 3px 12px 3px 3px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); font-size: 12px; font-weight: 500; color: var(--muted); }
+  .tier-chip b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12.5px; font-weight: 700; background: #b9b8b4; }
+  .tier-chip[data-t="S"] b { background: #f06a6a; } .tier-chip[data-t="A"] b { background: #f2a93b; } .tier-chip[data-t="B"] b { background: #e9c94a; }
+  .tier-chip[data-t="C"] b { background: #74bd4f; } .tier-chip[data-t="D"] b { background: #5aa6c8; }
+  .tier-chip:hover { border-color: var(--ink); color: var(--ink); }
+  details.how { flex-basis: 100%; font-size: 12.5px; color: var(--muted); }
+  details.how summary { cursor: pointer; font-weight: 500; color: var(--accent); width: fit-content; }
+  details.how p { margin: 6px 0 0; max-width: 80ch; }
+
+  /* the answer card */
+  .answer { border: 1.5px solid var(--ev); box-shadow: 0 10px 30px rgba(240, 106, 106, .10); }
+  .answer .panel-head { flex-wrap: wrap; }
+  .luck-wrap { display: flex; align-items: center; gap: 8px; }
+  .luck-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .luck-wrap .luck-seg { margin: 0; }
+  .luck-wrap .luck-seg button { flex: none; padding: 6px 12px; }
+  .answer .goal-box { margin-top: 0; background: var(--ev-soft); border-color: transparent; }
+  .answer .goal-empty { background: transparent; margin: -6px -8px; padding: 6px 8px; }
+  .kpis.mini { margin-top: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .kpis.mini .kpi { padding: 10px 12px; background: var(--pill) !important; border: 1px solid var(--line); }
+  .kpis.mini .kpi .label { color: var(--muted) !important; font-weight: 500; }
+  .kpis.mini .kpi .value { font-size: 19px; margin: 4px 0 4px; }
+  .kpis.mini .kpi .sub { border-top: 0; padding-top: 0; }
+  #luckNote { margin-top: 8px; }
+
+  /* folded sections */
+  details.fold { padding: 0; }
+  details.fold > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 16px 20px; cursor: pointer; border-radius: 18px; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::after { content: ""; width: 9px; height: 9px; flex: none; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 0; transition: transform .15s; }
+  details.fold[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  details.fold > summary:hover { background: var(--pill); }
+  details.fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .fold-title { font-size: 16px; font-weight: 500; margin-right: auto; }
+  details.fold .pill-tag { white-space: normal; text-align: right; }
+  .fold-body { padding: 0 20px 20px; }
+  .fold-body > h3:first-child { margin-top: 0; }
+  .details-kicker { margin: 10px 0 -6px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  details.more-opts { margin-top: 14px; font-size: 13px; }
+  details.more-opts summary { cursor: pointer; color: var(--accent); font-weight: 500; width: fit-content; }
+  .show-all { width: 100%; margin-top: 8px; font-size: 12.5px; }
+  .cart-grid .ctile.extra { display: none; }
+  .cart-grid.all .ctile.extra { display: flex; }
+
+  @media (max-width: 900px) {
+    .sub-head .lede { font-size: 13px; }
+    .kpis.mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panel { padding: 16px; }
+    details.fold > summary { padding: 14px 16px; }
+    .fold-body { padding: 0 16px 16px; }
+    .fold-title { font-size: 15px; }
+    .luck-wrap { width: 100%; }
+    .luck-wrap .luck-seg { flex: 1; }
+    .luck-wrap .luck-seg button { flex: 1; padding: 6px 2px; }
+    .board { padding-bottom: 90px; }
+  }
+</style>
 </head>
 <body>
 <main>
@@ -360,29 +424,33 @@
   <div class="sub-head">
     <h2>Wordle with Jars</h2>
     <span class="tag">3-day event</span>
-    <p class="lede">Pick the shop items or brew milestone you want and see the cheapest packs to get there.
-      Every jar placed costs 1 brew and a wrong color can't be tried again in that slot, so luck decides how many brews each order takes.</p>
+    <a class="tier-chip" id="tierChip" href="index.html#tierTitle" hidden></a>
+    <p class="lede">Pick what you want from the shop or a milestone, and see the cheapest packs to get there.</p>
+    <details class="how">
+      <summary>How this event works</summary>
+      <p>Every jar placed costs 1 brew, and a wrong color can't be tried again in that slot, so luck decides how many brews each order takes. Finished orders pay vouchers to spend in the Brewmaster Stall, and brews used unlock milestone rewards.</p>
+    </details>
   </div>
 
   <div class="board">
-  <div class="grid">
-    <div>
-      <section class="panel">
-        <span class="start-here">start here 😊</span>
-        <h2>Your Brews</h2>
-        <div class="fixed-row"><div>Starting brews <small>Everyone starts with these</small></div><b id="startBrews"></b></div>
-        <div class="fixed-row"><div>Daily missions <small>30 a day for 3 days, assumed done</small></div><b id="missionBrews"></b></div>
-        <h3>Brewtiful Bonanza Path</h3>
-        <div class="path-tiles" id="popupTiles" role="group" aria-label="Brewtiful Bonanza Path"></div>
-        <h3>Daily packs ALREADY bought <span class="note" style="font-size:11px">· 1 of each a day</span></h3>
-        <div id="packs"></div>
-      </section>
+  <div class="stack">
 
-      <section class="panel">
+    <section class="panel answer" id="secPlan" data-jump="Your plan">
+      <div class="panel-head"><h2>Your plan</h2>
+        <div class="luck-wrap"><span class="luck-label">Luck</span><div class="luck-seg" id="luck" role="group" aria-label="Luck"></div></div>
+      </div>
+      <div class="goal-box" id="goalBox" aria-live="polite"></div>
+      <div class="kpis mini" id="kpis"></div>
+      <p class="note" id="luckNote"></p>
+    </section>
+
+    <div class="inputs">
+      <section class="panel" id="secGoal" data-jump="Your goal">
+        <span class="start-here">start here 😊</span>
         <div class="panel-head">
           <h2>Your goal</h2>
           <div class="rank-wrap">
-            <button type="button" class="rank-pill" aria-haspopup="true" aria-describedby="rankPop"><svg class="rank-i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><path d="M8 7.3v4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Best value rankings</button>
+            <button type="button" class="rank-pill" aria-haspopup="true" aria-describedby="rankPop"><svg class="rank-i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><path d="M8 7.3v4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Best value</button>
             <div class="rank-pop" id="rankPop" role="tooltip">
               <div class="rank-card">
                 <div class="rank-title">Best value per 1,000 vouchers</div>
@@ -392,61 +460,80 @@
             </div>
           </div>
         </div>
-        <h3 style="margin-top:0">Shop items you want</h3>
-        <div id="cart" class="cart-grid"></div>
-        <div class="cart-total" id="cartTotal"></div>
-        <h3>Milestone you want</h3>
-        <select id="msGoal" aria-label="Milestone you want"></select>
-        <h3>Luck</h3>
-        <div class="luck-seg" id="luck" role="group" aria-label="Luck"></div>
-        <p class="note" id="luckNote" style="margin-top:4px"></p>
-        <h3>Leftover vouchers go on</h3>
-        <select id="shopItem" aria-label="Leftover vouchers go on"></select>
-        <p class="note" style="margin-top:6px">After your wishlist. Once that item hits its limit, the rest goes on the next-best items.</p>
+        <div class="goal-kind">
+          <h3 style="margin-top:0">Shop items you want <span class="note" style="font-size:11px">· best value first</span></h3>
+          <div id="cart" class="cart-grid"></div>
+          <button type="button" class="ghost show-all" id="cartMore" hidden></button>
+          <div class="cart-total" id="cartTotal"></div>
+        </div>
+        <div class="goal-kind">
+          <h3>Or a milestone you want</h3>
+          <select id="msGoal" aria-label="Milestone you want"></select>
+        </div>
+        <details class="more-opts">
+          <summary>More options</summary>
+          <h3>Leftover vouchers go on</h3>
+          <select id="shopItem" aria-label="Leftover vouchers go on"></select>
+          <p class="note" style="margin-top:6px">After your wishlist. Once that item hits its limit, the rest goes on the next-best items.</p>
+        </details>
         <div class="row" style="margin-top:14px"><button type="button" class="ghost" id="clearGoal2">Clear goal</button></div>
       </section>
+
+      <details class="panel fold" id="secHave" data-jump="What you have">
+        <summary><span class="fold-title">What you already have</span><span class="pill-tag" id="haveTag"></span></summary>
+        <div class="fold-body">
+          <div class="fixed-row"><div>Starting brews <small>Everyone starts with these</small></div><b id="startBrews"></b></div>
+          <div class="fixed-row"><div>Daily missions <small>30 a day for 3 days, assumed done</small></div><b id="missionBrews"></b></div>
+          <h3>Brewtiful Bonanza Path</h3>
+          <div class="path-tiles" id="popupTiles" role="group" aria-label="Brewtiful Bonanza Path"></div>
+          <h3>Daily packs ALREADY bought <span class="note" style="font-size:11px">· 1 of each a day</span></h3>
+          <div id="packs"></div>
+          <p class="note" id="brewBreak"></p>
+        </div>
+      </details>
     </div>
 
-    <div>
-      <section class="panel">
-        <div class="panel-head"><h2>Your run</h2><span class="pill-tag" id="runTag"></span></div>
-        <div class="kpis" id="kpis"></div>
-        <div class="goal-box" id="goalBox" aria-live="polite"></div>
-        <p class="note" id="brewBreak"></p>
-      </section>
+    <p class="details-kicker">The details</p>
 
-      <section class="panel">
-        <div class="panel-head"><h2>Brew milestones</h2><span class="pill-tag" id="msTag"></span></div>
+    <details class="panel fold" id="secMs" data-jump="Milestones">
+      <summary><span class="fold-title">Brew milestones</span><span class="pill-tag" id="msTag"></span></summary>
+      <div class="fold-body">
         <div class="table-wrap"><table id="msTbl"></table></div>
         <p class="note">Brews only count toward milestones once the row of guesses they're in is submitted, so brews in a row you can't finish don't count yet. "Cost to reach" includes finishing the row that crosses the milestone. Tap one to make it your goal milestone; tap it again to clear.</p>
-      </section>
+      </div>
+    </details>
 
-      <section class="panel">
-        <div class="panel-head"><h2>Brewmaster Stall</h2><span class="pill-tag" id="shopTag"></span></div>
+    <details class="panel fold" id="secShop" data-jump="Shop">
+      <summary><span class="fold-title">Brewmaster Stall</span><span class="pill-tag" id="shopTag"></span></summary>
+      <div class="fold-body">
         <div class="table-wrap"><table id="shopTbl"></table></div>
         <p class="note" id="shopNote"></p>
-      </section>
+      </div>
+    </details>
 
-      <div class="pair">
-      <section class="panel">
-        <h2>What you get</h2>
+    <details class="panel fold" id="secGet" data-jump="What you get">
+      <summary><span class="fold-title">What you get</span><span class="pill-tag" id="getTag"></span></summary>
+      <div class="fold-body">
         <div class="table-wrap"><table id="totalTbl"></table></div>
         <p class="note">"Worth" is what that many items cost in regular packs.</p>
-      </section>
+      </div>
+    </details>
 
-      <section class="panel">
-        <div class="panel-head"><h2>Price comparison</h2><span class="pill-tag" id="valueTag"></span></div>
-        <p class="note" style="margin:-6px 0 14px">What everything you get would cost if you bought it through regular packs instead.</p>
+    <details class="panel fold" id="secValue" data-jump="Price comparison">
+      <summary><span class="fold-title">Price comparison</span><span class="pill-tag" id="valueTag"></span></summary>
+      <div class="fold-body">
+        <p class="note" style="margin:0 0 14px">What everything you get would cost if you bought it through regular packs instead.</p>
         <div class="kpis" id="valueKpis"></div>
         <div class="callout" id="goalValue" style="margin:14px 0 0"></div>
         <h3>By item</h3>
         <div class="table-wrap"><table id="valueTbl"></table></div>
         <p class="note" id="valueNote"></p>
-        <div class="row" style="margin-top:12px"><button class="ghost" id="reset">Reset all to defaults</button></div>
-      </section>
       </div>
-    </div>
+    </details>
+
+    <div class="row" style="justify-content:center;margin-top:18px"><button class="ghost" id="reset">Reset all to defaults</button></div>
   </div>
+
 
   <footer class="credits">made with love by <a href="https://mirakingshot.github.io/" target="_blank" rel="noopener">Mira [238339221]</a></footer>
   </div>
@@ -455,6 +542,13 @@
 <script src="nav.js"></script>
 <script src="icons.js"></script>
 <script src="alchemy.js"></script>
+<script src="adventurestall.js"></script>
+<script src="findersfortune.js"></script>
+<script src="mysticdivination.js"></script>
+<script src="voyage.js"></script>
+<script src="buccaneer.js"></script>
+<script src="tiers.js"></script>
+<script src="sections.js"></script>
 <script>
 (function () {
   "use strict";
@@ -538,14 +632,18 @@
   const tileColor = (item) => (/truegold/i.test(item) ? "amber" : /speed/i.test(item) ? "green" : /hero|forge/i.test(item) ? "coral" : "stone");
   function renderCart() {
     const box = $("cart"); box.innerHTML = "";
-    shopSorted().forEach((s) => {
+    const list = shopSorted(), SHOW = 6;
+    list.forEach((s, i) => {
       const n = state.cart[s.item] || 0;
-      const row = document.createElement("div"); row.className = "ctile c-" + tileColor(s.item) + (n ? " picked" : "");
+      const row = document.createElement("div"); row.className = "ctile c-" + tileColor(s.item) + (n ? " picked" : "") + (i >= SHOW && !n ? " extra" : "");
       row.innerHTML = `<span class="ct-top"><span class="ct-qty">${fmt(s.qty)}×</span><button type="button" class="ct-max" aria-pressed="${n >= s.limit}" aria-label="Max ${s.item} (${fmt(s.limit)})" title="Buy the limit: ${fmt(s.limit)}">Max ${fmt(s.limit)}</button></span><span class="ct-name">${itemIcon(s.item, "ct-ic")}<span>${s.item}</span></span><span class="ct-cost" title="${fmt(s.tokens)} vouchers each">${fmt(s.tokens)} vouchers</span>`;
       row.appendChild(stepper(n, s.limit, s.item, (v) => { state.cart[s.item] = v; renderCart(); update(); }));
       row.querySelector(".ct-max").onclick = () => { state.cart[s.item] = n >= s.limit ? 0 : s.limit; renderCart(); update(); };
       box.appendChild(row);
     });
+    const hidden = box.querySelectorAll(".ctile.extra").length, more = $("cartMore");
+    more.hidden = !hidden;
+    more.textContent = box.classList.contains("all") ? "Show fewer items" : `Show all ${list.length} items`;
   }
 
   function fillMsGoal() {
@@ -630,17 +728,18 @@
       kpi("Vouchers", fmt(vouchers), `from ${fmt(L)} orders, ${luck().label.toLowerCase()} luck`) +
       kpi("Milestones", `${msN} / ${cfg.milestones.length}`, msNext ? `${fmt(used)} counted · next at ${fmt(msNext.brews)}` : "all reached") +
       kpi("Spend", usd(spend.usd), spend.usd ? [baseSpend.usd ? `${usd(baseSpend.usd)} bought` : "", buying ? `${usd(plan.buy.price)} for the goal` : ""].filter(Boolean).join(" + ") : "free to play");
-    $("runTag").textContent = luck().label + " luck";
     $("brewBreak").textContent = `Brews: ${fmt(br.start)} to start + ${fmt(br.missions)} from missions (${cfg.missionMaxPerDay} a day × ${cfg.eventDays} days)` +
       (br.popup ? ` + ${fmt(br.popup)} from the Brewtiful Bonanza` : "") + (br.packs ? ` + ${fmt(br.packs)} from daily packs` : "") + ".";
 
-    renderGoal(plan, baseSpend, spend);
+    renderGoal(plan, baseSpend, spend, { vouchers, orders: L, msN, brews: br.total });
+    $("haveTag").textContent = `${fmt(have)} brews` + (baseSpend.usd ? ` · ${usd(baseSpend.usd)} bought` : " · nothing bought");
     renderMilestones(used, pc, have, p);
     const shop = AJ.shopSpend(data.shop, vouchers, state.cart, $("shopItem").value, shopSorted());
     renderShop(vouchers, shop);
     const msItems = AJ.milestoneItems(cfg, used), popItems = AJ.packItems(cfg, u);
     const items = mergeMaps(shop.items, msItems, popItems);
     renderTotals(shop.items, msItems, popItems);
+    $("getTag").textContent = `${items.size} item${items.size === 1 ? "" : "s"} · worth ${usd(AJ.valueItems(items, data.values).total)}`;
     let goalCmp = null;
     if (buying) {
       const bL = AJ.levelsCleared(have, p);
@@ -668,13 +767,18 @@
     return b ? `<b>${usd(b.price)}</b>` : "Out of reach";
   }
 
-  function renderGoal(plan, baseSpend, spend) {
+  function renderGoal(plan, baseSpend, spend, free) {
     const box = $("goalBox");
     $("cartTotal").innerHTML = (() => {
       const c = plan && plan.parts.find((x) => x.kind === "cart");
-      return c ? `<span>${fmt(c.vouchers)} vouchers</span><span>${fmt(c.orders)} orders · ${fmt(c.brews)} brews</span>` : `<span class="note" style="margin:0">Add items to plan for them.</span>`;
+      return c ? `<span>${fmt(c.vouchers)} vouchers</span><span>${fmt(c.orders)} orders · ${fmt(c.brews)} brews</span>` : "";
     })();
-    if (!plan) { box.innerHTML = `<div class="goal-empty">Pick shop items or a milestone under Your goal to see the packs you need.</div>`; return; }
+    if (!plan) {
+      box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">${spend.usd ? `With what you've bought (${usd(spend.usd)})` : "Free to play"}</div>` +
+        `<div class="goal-title">${fmt(free.brews)} brews → ${fmt(free.vouchers)} vouchers and ${free.msN} of ${cfg.milestones.length} milestones</div></div></div>` +
+        `<div class="goal-empty">Pick shop items or a milestone below to see the cheapest packs to get them.</div>`;
+      return;
+    }
     const why = plan.parts.map((x) => x.kind === "cart"
       ? `<div class="goal-sub"><span>Wishlist: ${fmt(x.vouchers)} vouchers = ${fmt(x.orders)} orders</span><span>${fmt(x.brews)} brews</span></div>`
       : `<div class="goal-sub"><span>Milestone: ${msLabel(x.m)}</span><span>${fmt(x.brews)} brews</span></div>`).join("");
@@ -747,7 +851,7 @@
       kpi("Worth in regular packs", usd(v.total), "what these items cost in normal packs") +
       kpi("You spend", usd(spend.usd), spend.usd > 0 ? "on brew packs" : "free to play") +
       kpi("Value", ratio == null ? "Free" : `${fmt(ratio, 1)}×`, ratio == null ? "nothing spent" : ratio >= 1 ? `${usd(v.total - spend.usd)} more than you pay` : `${usd(spend.usd - v.total)} less than you pay`);
-    $("valueTag").textContent = data.live ? "Live prices" : "Saved prices";
+    $("valueTag").textContent = ratio == null ? `Worth ${usd(v.total)} · free` : `Worth ${usd(v.total)} · ${fmt(ratio, 1)}× what you pay`;
     $("goalValue").innerHTML = goalCmp ? `The goal's packs cost <b>${usd(goalCmp.price)}</b> and add items worth <b>${usd(goalCmp.extra)}</b> in regular packs` +
       (goalCmp.price > 0 ? ` (${fmt(goalCmp.extra / goalCmp.price, 1)}× what you pay).` : ".") : "";
     $("goalValue").style.display = goalCmp ? "" : "none";
@@ -766,6 +870,17 @@
   $("shopItem").addEventListener("change", update);
   $("msGoal").addEventListener("change", () => { state.msGoal = $("msGoal").value ? +$("msGoal").value : null; update(); });
   $("clearGoal2").addEventListener("click", clearGoal);
+  $("cartMore").addEventListener("click", () => { $("cart").classList.toggle("all"); renderCart(); });
+  // Where this event sits in the home page's tier list ($100, saved prices).
+  try {
+    const all = KSTiers.rank(null, null, KSTiers.BUDGET), i = all.findIndex((e) => e.href === "alchemy.html");
+    if (i >= 0) {
+      const t = all[i], chip = $("tierChip");
+      chip.dataset.t = t.tier; chip.hidden = false;
+      chip.innerHTML = `<b>${t.tier}</b>Tier ${t.tier} · #${i + 1} of ${all.length} events for $${KSTiers.BUDGET}`;
+      chip.title = `$${fmt(t.spent)} on ${t.mix} gets ${fmt(t.ratio, 1)}× its price in value. Tap for the full tier list.`;
+    }
+  } catch (e) { /* tiers not available */ }
   $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
 
   fixPopup();
