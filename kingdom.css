@@ -181,14 +181,16 @@ input, select { border-radius: 12px; }
 }
 /* "Event Value Simulators" + "made for" sit inside a line-art cloud, like the ones in the sky */
 .kd-home .page-head .kd-brand {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
-  width: 380px; max-width: 94vw; height: 124px; padding: 40px 0 0 6px; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  width: 380px; max-width: 94vw; height: 124px; padding: 34px 0 0 6px; box-sizing: border-box;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 130'%3E%3Cpath d='M42 122C14 122 12 88 40 86C36 62 64 50 84 62C94 34 134 24 154 46C170 14 232 12 250 44C266 24 306 28 316 56C340 46 370 62 362 86C390 86 392 122 362 122Z' fill='%23fff8ee' stroke='%23c4603f' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M6 122H42' stroke='%23c4603f' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
   filter: drop-shadow(0 4px 10px rgba(160, 90, 50, .08)) blur(calc(var(--fade, 0) * 6px));
   opacity: calc(1 - var(--fade, 0) * 1.15); scale: calc(1 + var(--fade, 0) * .18);
   animation: kdFloat 6s ease-in-out infinite;
 }
-.kd-home .page-head h1 { margin: 0; font-size: 14px; font-weight: 700; line-height: 1; letter-spacing: .18em; text-transform: uppercase; color: var(--kd-primary-ink); }
+.kd-home .page-head h1 { display: flex; flex-direction: column; align-items: center; gap: 3px; margin: 0; line-height: 1; text-transform: uppercase; color: var(--kd-primary-ink); }
+.kd-home .page-head h1 .kd-ev { font-size: 10.5px; font-weight: 600; letter-spacing: .26em; padding-left: .26em; color: #b4705a; }
+.kd-home .page-head h1 .kd-sim { font-size: 21px; font-weight: 700; letter-spacing: .14em; padding-left: .14em; }
 .kd-home .page-head .count { padding: 0; border: 0; font-size: 11.5px; letter-spacing: .04em; color: #a3887a; }
 @keyframes kdFloat { 50% { translate: 0 -4px; } }
 @media (prefers-reduced-motion: reduce) { .kd-home .page-head .kd-brand { animation: none; } }
