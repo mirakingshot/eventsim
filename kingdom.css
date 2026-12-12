@@ -5,7 +5,7 @@
    on the home page it is the focal point and the sun rises as you scroll. Warm cream surfaces,
    white tiles, one coral accent and a pale yellow highlight. Phones get a tab bar along the bottom.
    ========================================================================== */
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fredoka:wght@600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fredoka:wght@600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Dancing+Script:wght@600;700&display=swap");
 
 /* Page changes slide the content sheet while the scene stays put (browsers with cross-page view transitions). */
 @view-transition { navigation: auto; }
@@ -184,7 +184,8 @@ input, select { border-radius: 12px; }
 .kd-home .page-head .kd-brand { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .kd-home .page-head h1 { display: flex; flex-direction: column; align-items: center; margin: 0; line-height: 1; }
 /* soft italic serif, in the scene's outline colour */
-.kd-home .page-head h1 .kd-w1 { font: italic 600 clamp(24px, 2.6vw, 32px)/1 "Fraunces", Georgia, serif; font-variation-settings: "SOFT" 100; color: #c4603f; letter-spacing: -.01em; }
+.kd-home .page-head h1 .kd-w1 { display: flex; align-items: center; gap: 12px; font: 600 clamp(30px, 3.2vw, 40px)/1 "Dancing Script", "Fraunces", cursive; color: #c4603f; margin-bottom: -2px; }
+.kd-home .page-head h1 .kd-w1::before, .kd-home .page-head h1 .kd-w1::after { content: ""; width: 26px; height: 7px; background: radial-gradient(circle, #c4603f 2px, transparent 2.5px) center / 7px 7px no-repeat, linear-gradient(#c4603f, #c4603f) center / 100% 1.5px no-repeat; opacity: .7; }
 /* rounded display word: cloud-cream fill with the line-art outline and a little pressed shadow */
 .kd-home .page-head h1 .kd-w2 {
   font: 700 clamp(66px, 9.5vw, 118px)/.95 "Fredoka", "Outfit", sans-serif; letter-spacing: .01em; text-transform: uppercase; margin-top: 4px;
@@ -194,13 +195,18 @@ input, select { border-radius: 12px; }
 .kd-home .page-head .count { padding: 5px 14px; border: 0; border-radius: 999px; font-size: clamp(12.5px, 1.1vw, 14px); font-weight: 500; color: #9a5a44; background: rgba(255, 248, 238, .75); box-shadow: inset 0 0 0 1px rgba(196, 96, 63, .35); }
 .kd-home .page-head .count b { color: #c4603f; font-weight: 600; }
 /* desktop-only extra clouds; they drift apart and fade as you scroll */
-.kd-clouds { display: none; }
-@media (min-width: 900px) {
-  .kd-clouds { display: block; position: absolute; inset: 0; pointer-events: none; }
-  .kd-clouds i { position: absolute; display: block; opacity: calc(.95 - var(--fade, 0) * .9);
-    translate: calc(var(--side) * var(--fade, 0) * 90px) 0; animation: kd-drift var(--d) ease-in-out infinite alternate; }
-  .kd-clouds svg { display: block; width: 100%; height: auto; overflow: visible; }
-}
+.kd-clouds { position: absolute; inset: 0; pointer-events: none; }
+.kd-clouds i { position: absolute; display: block; opacity: calc(.95 - var(--fade, 0) * .9);
+  translate: calc(var(--side, 0) * var(--fade, 0) * 90px) 0; animation: kd-drift var(--d) ease-in-out infinite alternate; }
+.kd-clouds svg { display: block; width: 100%; height: auto; overflow: visible; }
+.kd-clouds .d { display: none; }
+@media (min-width: 900px) { .kd-clouds .d { display: block; } .kd-clouds .m { display: none; } }
+/* birds: wings flap (scaleY) while the bird glides and bobs */
+.kd-clouds .kd-fly { animation: kd-glide var(--g) ease-in-out infinite alternate; }
+.kd-wing { transform-box: fill-box; transform-origin: 50% 100%; animation: kd-flap var(--f) ease-in-out infinite alternate; }
+@keyframes kd-flap { from { transform: scaleY(1); } to { transform: scaleY(-.35) translateY(-2px); } }
+@keyframes kd-glide { 0% { transform: translate(-16px, 0); } 50% { transform: translate(6px, -7px); } 100% { transform: translate(24px, 2px); } }
+@media (prefers-reduced-motion: reduce) { .kd-clouds i, .kd-wing { animation: none; } }
 .kd-hero-title { margin: 14px 0 0; max-width: 17ch; font-size: clamp(30px, 4.4vw, 46px); font-weight: 300; line-height: 1.12; letter-spacing: -.025em; color: var(--ink); }
 .kd-hero-sub { margin: 18px 0 0; max-width: 30ch; font-size: clamp(16px, 1.6vw, 19px); line-height: 1.4; color: #7d665a; }
 .kd-home .board { margin-top: 0; }
