@@ -108,17 +108,66 @@
   .card-head h3 { margin: 0; font-size: 16px; }
   .card-head .chip { flex: none; }
   .card-head .chip[hidden] { display: none; }
-  .evs { list-style: none; margin: 0; padding: 0; }
-  .evs li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
-  .evs li:first-child { border-top: 0; }
-  .evs .dot { flex: none; width: 9px; height: 9px; margin-top: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
-  .evs li.upcoming .dot { background: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); }
-  .evs .ev-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .evs .ev-text b { font-weight: 600; font-size: 14px; }
-  .evs .ev-text span { font-size: 12px; color: var(--muted); }
-  .evs a.go { flex: none; align-self: center; text-decoration: none; font-size: 11.5px; font-weight: 600; padding: 5px 14px; border-radius: 999px; background: var(--stone); }
-  .evs a.go:hover { background: var(--coral-soft); color: var(--coral-ink); }
-  .ev-sub { margin: 12px 0 2px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .live-chip { background: var(--green-soft); color: var(--green-ink); font-weight: 600; }
+  .live-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1.8s ease-out infinite; }
+  .live-chip.none { background: var(--stone); color: var(--muted); }
+  .live-chip.none::before { display: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(116, 189, 79, .55); } 100% { box-shadow: 0 0 0 7px rgba(116, 189, 79, 0); } }
+  @media (prefers-reduced-motion: reduce) { .live-chip::before, .jump .live::before { animation: none; } }
+
+  /* mini calendar */
+  .mcal { margin: 4px 0 14px; padding: 12px 12px 10px; border-radius: 14px; background: var(--stone); }
+  .mcal-head { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 8px; }
+  .mcal-head b { font-size: 13px; font-weight: 600; }
+  .mcal-head button { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: 600 15px/1 inherit; cursor: pointer; }
+  .mcal-head button:hover { background: var(--panel); color: var(--ink); }
+  .mcal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+  .mcal-dow { font-size: 10px; font-weight: 600; color: var(--muted); text-align: center; padding-bottom: 2px; }
+  .mcal-day { position: relative; min-height: 38px; padding: 4px 3px 5px; border-radius: 8px; background: var(--panel); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .mcal-day.out { background: transparent; }
+  .mcal-day.past .n { color: var(--muted); }
+  .mcal-day .n { font-size: 11px; font-weight: 600; line-height: 18px; width: 20px; height: 18px; text-align: center; border-radius: 6px; font-variant-numeric: tabular-nums; }
+  .mcal-day .n.wide { width: auto; padding: 0 5px; white-space: nowrap; }
+  .mcal-day.today .n { background: var(--ink); color: #fff; }
+  .mcal-bars { display: flex; flex-direction: column; gap: 2px; width: calc(100% + 6px); margin: 0 -3px; }
+  .mcal-bars i { display: block; height: 4px; background: var(--ev); }
+  .mcal-bars i.gap { background: transparent; }
+  .mcal-bars i.s { margin-left: 4px; border-top-left-radius: 2px; border-bottom-left-radius: 2px; }
+  .mcal-bars i.e { margin-right: 4px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; }
+  .mcal-day.past .mcal-bars { opacity: .45; }
+  .mcal-more { font-size: 9px; color: var(--muted); line-height: 1; }
+
+  .evs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .evs li { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px 10px 10px; border-radius: 12px; border: 1px solid var(--line); }
+  .evs li.dim { display: block; border: 0; padding: 4px 0; }
+  .evs .sw { align-self: stretch; border-radius: 3px; background: var(--ev); }
+  .evs .ev-text { min-width: 0; display: flex; flex-direction: column; }
+  .evs .ev-text b { font-weight: 600; font-size: 13.5px; }
+  .evs .ev-text span { font-size: 11.5px; color: var(--muted); }
+  .evs .ev-bar { height: 5px; margin-top: 7px; border-radius: 3px; background: var(--stone); overflow: hidden; }
+  .evs .ev-bar i { display: block; height: 100%; border-radius: 3px; background: var(--ev); }
+  .evs .left { color: var(--ink) !important; font-weight: 600; }
+  .evs a.go { text-decoration: none; font-size: 11.5px; font-weight: 600; padding: 5px 14px; border-radius: 999px; background: var(--stone); white-space: nowrap; }
+  .evs a.go:hover { background: var(--ink); color: #fff; }
+  .evs li.upcoming { border-style: dashed; }
+  .ev-sub { margin: 14px 0 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+
+  /* hero shortcuts */
+  .jump-head { display: flex; align-items: baseline; justify-content: space-between; max-width: 520px; margin: 0 0 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .jump-head a { text-decoration: none; color: var(--coral-ink); }
+  .jump-head a:hover { text-decoration: underline; }
+  .jumps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-width: 520px; }
+  .jump { --c: var(--amber); --c-soft: var(--amber-soft); --c-ink: var(--amber-ink);
+    position: relative; display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; text-decoration: none;
+    background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .15s, transform .15s; }
+  .jump:nth-child(3n+2) { --c: var(--green); --c-soft: var(--green-soft); --c-ink: var(--green-ink); }
+  .jump:nth-child(3n+3) { --c: var(--coral); --c-soft: var(--coral-soft); --c-ink: var(--coral-ink); }
+  .jump:hover { box-shadow: inset 0 0 0 1px var(--c), 0 6px 16px rgba(60, 50, 30, .08); transform: translateY(-1px); }
+  .jump .ji { flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--c-soft); color: var(--c-ink); }
+  .jump .ji svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .jump .jl { font-size: 12.5px; font-weight: 600; line-height: 1.2; min-width: 0; }
+  .jump .live { position: absolute; top: -6px; right: 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 700; padding: 1px 7px 1px 6px; border-radius: 999px; background: var(--green); color: #fff; letter-spacing: .02em; }
+  .jump .live::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #fff; animation: pulse 1.8s ease-out infinite; }
   .dim { color: var(--muted); font-size: 13px; }
   .tiers { display: grid; gap: 6px; }
   .tier-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: stretch; }
@@ -182,13 +231,11 @@
       <section class="hero" aria-labelledby="heroTitle">
         <svg class="hero-lines" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#f0cf8f" stroke-width="1" opacity=".8" transform="rotate(-12 860 40)"><ellipse cx="860" cy="40" rx="80" ry="50"/><ellipse cx="860" cy="40" rx="110" ry="70"/><ellipse cx="860" cy="40" rx="140" ry="90"/><ellipse cx="860" cy="40" rx="170" ry="110"/><ellipse cx="860" cy="40" rx="200" ry="130"/><ellipse cx="860" cy="40" rx="230" ry="150"/><ellipse cx="860" cy="40" rx="260" ry="170"/><ellipse cx="860" cy="40" rx="290" ry="190"/><ellipse cx="860" cy="40" rx="320" ry="210"/><ellipse cx="860" cy="40" rx="350" ry="230"/><ellipse cx="860" cy="40" rx="380" ry="250"/><ellipse cx="860" cy="40" rx="410" ry="270"/></g></svg>
         <div>
-          <span class="hero-kicker">Kingshot · free tools</span>
-          <h2 id="heroTitle">Plan every event before you spend a dollar</h2>
-          <p>See which milestones you'll reach, the cheapest packs for the next one, and what your rewards are worth in normal pack value.</p>
-          <div class="hero-actions">
-            <a class="btn" href="voyage.html">Open Voyage Calculator</a>
-            <a class="btn plain" href="#simulators">Explore</a>
-          </div>
+          <span class="hero-kicker">Kingshot · free event planners</span>
+          <h2 id="heroTitle">Know what a pack is worth before you buy it</h2>
+          <p>Pick your goal and each simulator finds the cheapest packs to reach it, then prices everything you get at normal-pack value.</p>
+          <div class="jump-head"><span>Jump to a simulator</span><a href="#simulators">See all ↓</a></div>
+          <nav class="jumps" id="jumps" aria-label="Simulators"></nav>
         </div>
         <div class="hero-art" aria-hidden="true">
           <svg viewBox="0 0 420 240">
@@ -223,7 +270,8 @@
 
       <div class="duo duo-top">
         <section class="card" aria-labelledby="evTitle">
-          <div class="card-head"><h3 id="evTitle">Active events</h3><span class="chip tag" id="evCount"></span></div>
+          <div class="card-head"><h3 id="evTitle">Active events</h3><span class="chip live-chip" id="evCount"></span></div>
+          <div class="mcal" id="mcal" aria-label="Event calendar"></div>
           <ul class="evs" id="evList"><li class="dim">Loading…</li></ul>
           <div id="evSoon"></div>
         </section>
@@ -321,19 +369,94 @@
     </div>`;
   }).join("");
 
+  // ---------- Hero shortcuts: every current simulator, marked Live while its event runs ----------
+  const jumpPages = pages.filter((p) => !p.retired);
+  function drawJumps(live) {
+    document.getElementById("jumps").innerHTML = jumpPages.map((p) =>
+      `<a class="jump" href="${esc(p.href)}"><span class="ji">${nav.icon(p.icon, "")}</span><span class="jl">${esc(p.label)}</span>${live.has(p) ? '<span class="live">Live</span>' : ""}</a>`).join("");
+  }
+  drawJumps(new Set());
+
   // ---------- Active events (from the Value Guide's events tab, via nav.js) ----------
+  // Dates follow the game's UTC reset, so the calendar works in UTC days.
+  const DAY = 86400000;
+  const PALETTE = ["#f06a6a", "#f2a93b", "#74bd4f", "#5aa6c8", "#9b7fd1", "#e9c94a", "#e57fb0", "#4fb3a2"];
+  const dayUTC = (d) => Math.floor(d.getTime() / DAY);
+  const md = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  let calEvents = [], calMonth = null;
+
+  function drawCal() {
+    // Two weeks from the Monday in `calMonth` (a UTC day number).
+    const today = dayUTC(new Date());
+    const first = calMonth, days = 14, lead = 0;
+    // Each event keeps one row (lane) for the whole month, so its days line up as one strip.
+    const vis = calEvents.filter((e) => e.e >= first && e.s < first + days);
+    const ends = [];
+    vis.forEach((e) => { let l = ends.findIndex((x) => x < e.s); if (l < 0) l = ends.length; ends[l] = e.e; e.lane = l; });
+    const lanes = Math.min(3, ends.length);
+    const cells = [];
+    for (let i = 0; i < lead; i++) cells.push(`<div class="mcal-day out"></div>`);
+    for (let i = 0; i < days; i++) {
+      const d = first + i;
+      const on = vis.filter((e) => e.s <= d && d <= e.e);
+      const bars = Array.from({ length: lanes }, (_, l) => {
+        const e = on.find((x) => x.lane === l);
+        return e ? `<i class="${d === e.s ? "s" : ""} ${d === e.e ? "e" : ""}" style="--ev:${e.color}"></i>` : `<i class="gap"></i>`;
+      }).join("");
+      const extra = on.filter((e) => e.lane >= 3).length;
+      const tip = on.length ? `${md(new Date(d * DAY))}: ${on.map((e) => e.name).join(", ")}` : "";
+      const date = new Date(d * DAY).getUTCDate();
+      const num = date === 1 || i === 0 ? new Date(d * DAY).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : date;
+      cells.push(`<div class="mcal-day${d === today ? " today" : d < today ? " past" : ""}"${tip ? ` title="${esc(tip)}"` : ""}><span class="n${typeof num === "string" ? " wide" : ""}">${num}</span>` +
+        `<span class="mcal-bars">${bars}</span>${extra ? `<span class="mcal-more">+${extra}</span>` : ""}</div>`);
+    }
+    const label = `${md(new Date(first * DAY))} – ${md(new Date((first + 13) * DAY))}`;
+    const box = document.getElementById("mcal");
+    box.innerHTML = `<div class="mcal-head"><button type="button" data-step="-1" aria-label="Previous week">‹</button><b>${label}</b><button type="button" data-step="1" aria-label="Next week">›</button></div>` +
+      `<div class="mcal-grid">${["M", "T", "W", "T", "F", "S", "S"].map((d) => `<span class="mcal-dow">${d}</span>`).join("")}${cells.join("")}</div>`;
+    box.querySelectorAll("button").forEach((b) => (b.onclick = () => {
+      calMonth += 7 * Number(b.dataset.step);
+      drawCal();
+    }));
+  }
+
   if (nav && nav.events) {
     nav.events().then((events) => {
+      const today = dayUTC(new Date());
+      // One color per event, kept in calendar order so neighbours differ.
+      calEvents = events.filter((e) => e.st.start).sort((a, b) => a.st.start - b.st.start).map((e, i) => {
+        e.color = PALETTE[i % PALETTE.length];
+        return { name: e.event, s: dayUTC(e.st.start), e: e.st.end ? dayUTC(e.st.end) : dayUTC(e.st.start), color: e.color };
+      });
       const now = events.filter((e) => e.st.state === "active").sort((a, b) => (a.st.end || Infinity) - (b.st.end || Infinity));
       const soon = events.filter((e) => e.st.state === "upcoming").sort((a, b) => a.st.start - b.st.start).slice(0, 4);
-      const row = (e) => `<li class="${e.st.state}"><span class="dot"></span><div class="ev-text"><b>${esc(e.event)}</b><span>${esc(e.st.label)}</span></div>` +
-        (e.view ? `<a class="go" href="${esc(e.view.href)}">Simulator</a>` : "") + `</li>`;
-      document.getElementById("evCount").textContent = now.length ? `${now.length} live` : "none live";
-      document.getElementById("evList").innerHTML = now.length ? now.map(row).join("") : `<li class="dim">No events running right now.</li>`;
-      document.getElementById("evSoon").innerHTML = soon.length ? `<p class="ev-sub">Coming up</p><ul class="evs">${soon.map(row).join("")}</ul>` : "";
+      const go = (e) => (e.view ? `<a class="go" href="${esc(e.view.href)}">Simulator</a>` : "<span></span>");
+      const liveRow = (e) => {
+        const s = dayUTC(e.st.start || new Date()), end = e.st.end ? dayUTC(e.st.end) : today;
+        const len = end - s + 1, dayN = Math.min(len, today - s + 1), left = end - today;
+        const info = e.st.end ? `${left === 0 ? `<span class="left">Last day</span>` : `<span class="left">${plural(left + 1, "day")} left</span>`} · day ${dayN} of ${len} · ends ${md(e.st.end)}` : "Running now";
+        return `<li style="--ev:${e.color || "var(--green)"}"><span class="sw"></span><div class="ev-text"><b>${esc(e.event)}</b><span>${info}</span>` +
+          (e.st.end ? `<div class="ev-bar"><i style="width:${Math.round((dayN / len) * 100)}%"></i></div>` : "") + `</div>${go(e)}</li>`;
+      };
+      const soonRow = (e) => {
+        const n = dayUTC(e.st.start) - today;
+        const len = e.st.end ? dayUTC(e.st.end) - dayUTC(e.st.start) + 1 : 0;
+        return `<li class="upcoming" style="--ev:${e.color}"><span class="sw"></span><div class="ev-text"><b>${esc(e.event)}</b>` +
+          `<span><span class="left">${n === 1 ? "Tomorrow" : `In ${plural(n, "day")}`}</span> · ${md(e.st.start)}${len ? ` · ${plural(len, "day")}` : ""}</span></div>${go(e)}</li>`;
+      };
+      const cnt = document.getElementById("evCount");
+      cnt.textContent = now.length ? `${now.length} live` : "none live";
+      cnt.classList.toggle("none", !now.length);
+      document.getElementById("evList").innerHTML = now.length ? now.map(liveRow).join("") : `<li class="dim">No events running right now.</li>`;
+      document.getElementById("evSoon").innerHTML = soon.length ? `<p class="ev-sub">Coming up</p><ul class="evs">${soon.map(soonRow).join("")}</ul>` : "";
+      calMonth = today - ((new Date(today * DAY).getUTCDay() + 6) % 7); // this week's Monday
+      drawCal();
+      drawJumps(new Set(now.filter((e) => e.view).map((e) => e.view.page)));
     }).catch(() => {
       document.getElementById("evList").innerHTML = `<li class="dim">Couldn't load the event calendar.</li>`;
       document.getElementById("evCount").hidden = true;
+      document.getElementById("mcal").hidden = true;
     });
   }
 
