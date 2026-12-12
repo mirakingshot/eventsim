@@ -166,14 +166,7 @@
     }, { passive: true });
   }
 
-  // Dock / price-icon style being tried out: ?dock=a|b|c (remembered), default "a".
-  function pickStyle() {
-    let v = new URLSearchParams(location.search).get("dock");
-    try { if (v) localStorage.setItem("kd-dock", v); else v = localStorage.getItem("kd-dock"); } catch (e) { /* no storage */ }
-    document.documentElement.dataset.dock = /^[abc]$/.test(v || "") ? v : "a";
-  }
   function mount() {
-    pickStyle();
     if ((location.pathname.split("/").pop() || "index.html") === "index.html") document.body.classList.add("kd-home");
     mountSky();
     mountDock();
