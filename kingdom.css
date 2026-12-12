@@ -180,7 +180,20 @@ input, select { border-radius: 12px; }
   text-align: center; padding-top: 30px;
 }
 .kd-home .page-head .kd-brand { display: flex; align-items: center; gap: 12px; }
-.kd-home .page-head h1 { font-size: 14px; font-weight: 600; letter-spacing: .02em; padding: 5px 14px; border-radius: 999px; background: var(--kd-yellow); color: var(--kd-yellow-ink); }
+.kd-home .page-head .kd-brand { flex-direction: column; gap: 8px; }
+/* "Event Simulators" as a coral ribbon banner with notched tails */
+.kd-home .page-head h1 {
+  position: relative; margin: 0 26px; padding: 8px 22px 9px; font-size: 15px; font-weight: 700; line-height: 1;
+  letter-spacing: .22em; text-transform: uppercase; color: #fff; background: var(--kd-primary);
+  border-radius: 4px; box-shadow: 0 6px 16px rgba(199, 74, 39, .25);
+}
+.kd-home .page-head h1::before, .kd-home .page-head h1::after {
+  content: ""; position: absolute; top: 7px; width: 30px; height: 100%; z-index: -1; background: var(--kd-primary-ink);
+}
+.kd-home .page-head h1::before { left: -22px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 10px 50%); }
+.kd-home .page-head h1::after { right: -22px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%); }
+.kd-home .page-head h1 { isolation: auto; }
+.kd-home .page-head .kd-brand { isolation: isolate; }
 .kd-home .page-head .count { padding-left: 0; border-left: 0; font-size: 13px; }
 .kd-hero-title { margin: 14px 0 0; max-width: 17ch; font-size: clamp(30px, 4.4vw, 46px); font-weight: 300; line-height: 1.12; letter-spacing: -.025em; color: var(--ink); }
 .kd-hero-sub { margin: 4px 0 0; max-width: 42ch; font-size: 14.5px; line-height: 1.5; color: #7d665a; }
@@ -340,3 +353,9 @@ input, select { border-radius: 12px; }
 /* scene sizing: on the home page the drawing sits at the bottom of a tall sticky sky; elsewhere it is a softer backdrop */
 .kd-home .kd-sky svg { top: auto; bottom: 0; height: min(100%, 125vw); }
 body:not(.kd-home) .kd-sky svg { opacity: .55; }
+/* wide screens: give the headline clear sky above the scene */
+@media (min-width: 900px) {
+  .kd-home .kd-sky { height: 100svh; margin-bottom: -100svh; }
+  .kd-home .kd-sky svg { height: min(64svh, 100%); }
+  .kd-home .page-head { min-height: 90svh; }
+}
