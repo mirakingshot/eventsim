@@ -397,3 +397,6 @@ body:not(.kd-home) .kd-sky > svg { opacity: .55; }
   .kd-home .kd-sky > svg { height: min(100%, 125vw, 80svh); }
   .kd-home .page-head { min-height: var(--kd-home-head, 72svh); }
 }
+/* bring the wordmark down into the open sky instead of hugging the top edge */
+.kd-home .page-head { padding-top: clamp(56px, 11svh, 110px); }
+@media (min-width: 900px) { .kd-home .page-head { padding-top: clamp(60px, 12svh, 120px); } }
