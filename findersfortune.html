@@ -325,6 +325,16 @@
   .day-strip { margin: 0 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
   .day-strip h3.first { margin-top: 0; }
   .day-strip .luck-seg { max-width: 520px; }
+  .day-strip .luck-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); }
+  .day-strip .luck-seg button { flex-direction: column; line-height: 1.15; white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+  .day-strip .luck-seg button small { display: block; font-size: 10.5px; font-weight: 500; opacity: .75; margin-top: 2px; }
+  details.have-more { margin-top: 4px; }
+  details.have-more > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); font-weight: 600; font-size: 14px; }
+  details.have-more > summary::-webkit-details-marker { display: none; }
+  details.have-more > summary small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  details.have-more > summary::after { content: "+"; font-size: 20px; color: var(--muted); }
+  details.have-more[open] > summary::after { content: "−"; }
+  details.have-more[open] > summary { margin-bottom: 14px; }
 </style>
 <style>
   /* ---------- Goal-first redesign ---------- */
@@ -588,6 +598,8 @@
         <label class="field" style="margin:0">Which day of the event is it? <small>It's a 3-day event</small>
           <select id="day"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option></select></label>
       </div>
+      <details class="have-more" id="haveMore">
+        <summary><span>Where you are in the event<small>Your chapter, bones, cans and what you've bought</small></span></summary>
       <div class="have-grid">
         <div>
           <label class="field">Current chapter <small>The chapter you're working on</small>
@@ -619,8 +631,9 @@
           <p class="note" id="packSrc">More packs coming soon.</p>
         </div>
       </div>
+      </details>
       <div class="row goal-foot">
-        <span class="note">New to the event? Skip this: it starts at day 1 with nothing bought.</span>
+        <span class="note">New to the event? Just tap Next.</span>
         <button type="button" class="next-btn" data-go="2">Next: your goal →</button>
       </div>
     </section>
@@ -1288,6 +1301,21 @@
   renderPacks();
   update();
   loadData();
+  // While the event is live, show each day's date in the day picker.
+  if (window.KSNav && KSNav.events) KSNav.events().then((rows) => {
+    const e = (rows || []).find((x) => x.view && /findersfortune/i.test(x.view.page.href) && x.st.state === "active" && x.st.start);
+    if (!e) return;
+    const t0 = e.st.start.getTime();
+    [...$("day").options].forEach((o) => { const t = new Date(t0 + (+o.value - 1) * 86400000 + 60000); o.textContent = `Day ${o.value} · ${t.toLocaleDateString("en-US", { weekday: "short" })} ${t.getMonth() + 1}/${t.getDate()}`; });
+  }).catch(() => {});
+  // Open "Already playing?" when something in it is already filled in.
+  setTimeout(() => {
+    const box = document.getElementById("haveMore"); if (!box) return;
+    const st = typeof state === "object" ? state : {};
+    const anyNum = [...box.querySelectorAll('input[type="number"]')].some((x) => x.value !== x.defaultValue);
+    const anyBought = Object.values(st.bought || {}).some((n) => n > 0);
+    if (anyNum || anyBought || st.spent || st.team4 || st.tome || st.minstrel) box.open = true;
+  }, 0);
 })();
 </script>
 </body>

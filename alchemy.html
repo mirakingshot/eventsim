@@ -329,6 +329,16 @@
   .day-strip { margin: 0 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
   .day-strip h3.first { margin-top: 0; }
   .day-strip .luck-seg { max-width: 520px; }
+  .day-strip .luck-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); }
+  .day-strip .luck-seg button { flex-direction: column; line-height: 1.15; white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+  .day-strip .luck-seg button small { display: block; font-size: 10.5px; font-weight: 500; opacity: .75; margin-top: 2px; }
+  details.have-more { margin-top: 4px; }
+  details.have-more > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); font-weight: 600; font-size: 14px; }
+  details.have-more > summary::-webkit-details-marker { display: none; }
+  details.have-more > summary small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  details.have-more > summary::after { content: "+"; font-size: 20px; color: var(--muted); }
+  details.have-more[open] > summary::after { content: "−"; }
+  details.have-more[open] > summary { margin-bottom: 14px; }
 </style>
 <style>
   /* left-column panels become an equal-width top row; results go full width below */
@@ -580,6 +590,8 @@
         <div class="luck-seg" id="daySeg" role="group" aria-label="Event day"></div>
         <p class="note" id="dayNote" style="margin:0"></p>
       </div>
+      <details class="have-more" id="haveMore">
+        <summary><span>Already playing?<small>Popup paths and daily packs you've bought</small></span></summary>
       <div class="have-grid">
         <div>
           <div class="fixed-row"><div>Starting brews <small>Everyone starts with these</small></div><b id="startBrews"></b></div>
@@ -593,8 +605,9 @@
         </div>
       </div>
       <p class="note" id="brewBreak"></p>
+      </details>
       <div class="row goal-foot">
-        <span class="note">New to the event? Skip this: it starts at day 1 with nothing bought.</span>
+        <span class="note">New to the event? Just tap Next.</span>
         <button type="button" class="next-btn" data-go="2">Next: your goal →</button>
       </div>
     </section>
@@ -752,11 +765,14 @@
   const daysLeft = () => EV_DAYS - evDay() + 1;
   // Most of a daily pack you can still end up with: the days you skipped are gone.
   const capFor = (perDay, limit, had) => Math.min(limit, Math.min(had, perDay * (evDay() - 1)) + perDay * daysLeft());
+  // The calendar date of each event day, while the event is live (local date when that day starts).
+  let evStart = null;
+  const dayDate = (d) => { if (!evStart) return ""; const t = new Date(evStart + (d - 1) * 86400000 + 60000); return t.toLocaleDateString("en-US", { weekday: "short" }) + " " + (t.getMonth() + 1) + "/" + t.getDate(); };
   function renderDays() {
     const box = $("daySeg"); box.innerHTML = "";
     for (let d = 1; d <= EV_DAYS; d++) {
       const b = document.createElement("button");
-      b.type = "button"; b.textContent = "Day " + d; b.setAttribute("aria-pressed", String(d === evDay()));
+      b.type = "button"; b.innerHTML = "Day " + d + (evStart ? `<small>${dayDate(d)}</small>` : ""); b.setAttribute("aria-pressed", String(d === evDay()));
       b.onclick = () => { state.day = d; state.dayPicked = true; renderDays(); renderPacks(); update(); };
       box.appendChild(b);
     }
@@ -764,11 +780,12 @@
     $("dayNote").textContent = (state.dayAuto && !state.dayPicked ? "Set from the event dates. " : "") + (left === EV_DAYS ? "All the daily packs are still ahead." : `Pack suggestions only use the ${left} day${left > 1 ? "s" : ""} left (today included), 1 of each daily pack a day.`);
   }
   function autoDay() {
-    if (state.dayPicked || !window.KSNav || !KSNav.events) return;
+    if (!window.KSNav || !KSNav.events) return;
     KSNav.events().then((rows) => {
       const e = (rows || []).find((x) => x.view && ((h) => /alchemy/i.test(h))(x.view.page.href) && x.st.state === "active" && x.st.start);
-      if (!e || state.dayPicked) return;
-      state.day = Math.min(EV_DAYS, Math.max(1, Math.floor((Date.now() - e.st.start.getTime()) / 86400000) + 1)); state.dayAuto = true;
+      if (!e) return;
+      evStart = e.st.start.getTime();
+      if (!state.dayPicked) { state.day = Math.min(EV_DAYS, Math.max(1, Math.floor((Date.now() - evStart) / 86400000) + 1)); state.dayAuto = true; }
       renderDays(); renderPacks(); update();
     }).catch(() => {});
   }
@@ -1296,6 +1313,14 @@
   fillShop();
   update();
   loadData();
+  // Open "Already playing?" when something in it is already filled in.
+  setTimeout(() => {
+    const box = document.getElementById("haveMore"); if (!box) return;
+    const st = typeof state === "object" ? state : {};
+    const anyNum = [...box.querySelectorAll('input[type="number"]')].some((x) => x.value !== x.defaultValue);
+    const anyBought = Object.values(st.bought || {}).some((n) => n > 0);
+    if (anyNum || anyBought || st.spent || st.team4 || st.tome || st.minstrel) box.open = true;
+  }, 0);
 })();
 </script>
 </body>
