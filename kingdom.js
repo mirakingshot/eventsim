@@ -62,11 +62,26 @@
       <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-opacity=".5" fill="none"/>
     </g></svg>`;
   }
+  // Event pages: a low band of rolling line-art hills with small pines and a far-off castle, calm behind the titles.
+  function hillsSVG() {
+    const L = 'stroke="#c4603f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"';
+    const pine = (x, y, h) => `<path d="M${x} ${y - h}l${-h * 0.32} ${h * 0.55}h${h * 0.16}l${-h * 0.22} ${h * 0.45}h${h * 0.76}l${-h * 0.22} ${-h * 0.45}h${h * 0.16}z" fill="#fde7d0"/>`;
+    const pines = (list) => list.map(([x, y, h]) => pine(x, y, h)).join("");
+    return `<svg class="kd-hills" viewBox="0 0 1600 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g ${L}>
+      <path d="M0 120C160 70 300 80 420 104S700 60 860 84 1160 50 1300 78 1520 70 1600 86V220H0z" fill="#fde3c9"/>
+      <g transform="translate(1180 46)"><rect x="0" y="22" width="44" height="20" fill="#fff6ea"/><rect x="6" y="6" width="9" height="36" fill="#fff6ea"/><rect x="29" y="6" width="9" height="36" fill="#fff6ea"/><path d="M3 7l7-14 7 14zM26 7l7-14 7 14z" fill="#f7a77f"/><path d="M33-7v-8"/><path class="kd-flag" d="M33-15h8l-2 2.5 2 2.5h-8z" fill="#ee6c4d"/></g>
+      <path d="M0 150C200 110 380 120 560 142S900 112 1080 130 1400 108 1600 128V220H0z" fill="#fbd6b6"/>
+      <path d="M0 186C240 160 480 168 720 182S1180 160 1600 176V220H0z" fill="#feead6"/>
+      ${pines([[90, 152, 34], [118, 148, 44], [146, 154, 30], [470, 142, 32], [498, 138, 42], [980, 132, 30], [1008, 128, 40], [1036, 134, 28], [1380, 120, 34], [1408, 116, 44], [1436, 122, 30]])}
+      ${pines([[300, 182, 30], [326, 178, 38], [760, 184, 28], [1220, 170, 34], [1248, 166, 42], [1540, 176, 30]])}
+    </g></svg>`;
+  }
   function mountSky() {
     const main = document.querySelector("main"), board = document.querySelector(".board");
     if (!main || !board || main.querySelector(".kd-sky")) return;
     const sky = document.createElement("div");
-    sky.className = "kd-sky"; sky.setAttribute("aria-hidden", "true"); sky.innerHTML = skySVG();
+    sky.className = "kd-sky"; sky.setAttribute("aria-hidden", "true");
+    sky.innerHTML = document.body.classList.contains("kd-home") ? skySVG() : hillsSVG();
     main.prepend(sky);
     const home = document.body.classList.contains("kd-home");
     if (home) {
@@ -111,6 +126,17 @@
       };
       fit(); addEventListener("resize", fit);
       return;
+    }
+    // Event pages: a few drifting clouds and flapping birds up in the sky, clear of the title on the left.
+    {
+      const puff = '<svg viewBox="0 0 92 30"><path d="M10 27h70c8 0 12-6 8-12-3-5-10-6-14-3-2-8-12-12-20-8-4-6-14-7-19-1-5-1-12 2-12 8-6 0-9 4-7 9 1 4 4 7 8 7z" fill="#fff8ee" stroke="#c4603f" stroke-width="1.3" stroke-linejoin="round"/><path d="M2 27h8" stroke="#c4603f" stroke-width="1.3" stroke-linecap="round"/></svg>';
+      const wing = '<svg viewBox="0 0 24 12"><path class="kd-wing" d="M1 8q5.5-7 11 0q5.5-7 11 0" fill="none" stroke="#c4603f" stroke-width="1.5" stroke-linecap="round"/></svg>';
+      const layer = document.createElement("div"); layer.className = "kd-clouds kd-ev-sky";
+      // Clouds and birds float in the strip just above the hills (measured from the bottom), plus one up in the corner.
+      const at = (x, y) => (y < 0 ? `left:${x}%;top:${-y}%;` : `left:${x}%;bottom:${y}px;`);
+      [[56, 166, 76], [84, 142, 52], [86, -4, 44]].forEach(([x, y, w], i) => { const c = document.createElement("i"); c.innerHTML = puff; c.style.cssText = `${at(x, y)}width:${w}px;--d:${20 + i * 5}s`; layer.appendChild(c); });
+      [[52, 150, 14], [57, 157, 10], [77, 186, 12]].forEach(([x, y, w], i) => { const b = document.createElement("i"); b.className = "kd-fly"; b.innerHTML = wing; b.style.cssText = `${at(x, y)}width:${w}px;--f:${(0.5 + i * 0.1).toFixed(2)}s;--g:${15 + i * 4}s;animation-delay:${-i * 2}s`; layer.appendChild(b); });
+      sky.appendChild(layer);
     }
     const size = () => {
       const h = board.getBoundingClientRect().top - main.getBoundingClientRect().top + 60;
