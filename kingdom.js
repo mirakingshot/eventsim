@@ -29,8 +29,8 @@
         <circle cx="545" cy="262" r="105" fill="#fff1d6" fill-opacity=".6" stroke-opacity=".3"/>
         <circle cx="545" cy="262" r="70" fill="#ffd98a" stroke="none"/>
       </g>
-      ${cloud(120, 170, 1.1)}${cloud(560, 120, 0.9)}${cloud(470, 215, 0.65)}
-      ${bird(250, 150, 1)}${bird(276, 140, 0.8)}${bird(585, 205, 0.9)}
+      ${cloud(90, 215, 1.1)}${cloud(600, 196, 0.9)}${cloud(462, 240, 0.65)}
+      ${bird(250, 222, 1)}${bird(276, 212, 0.8)}${bird(560, 172, 0.9)}
       <path d="M0 430L55 360 95 395 150 320 200 375 240 345 300 400 360 360 400 395 450 350 510 400 560 330 620 385 670 340 720 380 765 335 800 360V600H0z" fill="#fde3c9"/>
       <path d="M150 320l-12 30M560 330l14 32M670 340l-10 26M55 360l10 22" stroke-opacity=".55"/>
       <path d="M0 600V385L70 300 115 345 185 245 250 350 300 320 375 460V600z" fill="#fbd6b6"/>
@@ -91,6 +91,16 @@
         main.style.setProperty("--fade", Math.min(1, Math.max(0, scrollY / (innerHeight * 0.28))).toFixed(3)); };
       addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(rise); }, { passive: true });
       rise();
+      // Phones: keep the scene below the headline text, so short screens get a taller sky instead of overlap.
+      const fit = () => {
+        if (innerWidth >= 900) { main.style.removeProperty("--kd-home-sky"); main.style.removeProperty("--kd-home-head"); return; }
+        const last = head.querySelector(".kd-hero-sub") || head; const top = main.getBoundingClientRect().top;
+        const text = last.getBoundingClientRect().bottom - top, base = innerHeight * 0.8;
+        const svgH = Math.min(base, innerWidth * 1.25), sky = Math.max(base, text + svgH * 0.72 + 12);
+        main.style.setProperty("--kd-home-sky", Math.round(sky) + "px");
+        main.style.setProperty("--kd-home-head", Math.round(sky - innerHeight * 0.08) + "px");
+      };
+      fit(); addEventListener("resize", fit);
       return;
     }
     const size = () => {

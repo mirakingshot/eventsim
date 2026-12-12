@@ -380,3 +380,9 @@ body:not(.kd-home) .kd-sky > svg { opacity: .55; }
   .kd-shield .kd-dome { animation: none; opacity: 1; transform: none; }
   .kd-shield .kd-dome *, .kd-shield-off .kd-dome { animation: none; }
 }
+/* phones: sky height set by kingdom.js so the scene never sits under the headline */
+@media (max-width: 899px) {
+  .kd-home .kd-sky { height: var(--kd-home-sky, 80svh); margin-bottom: calc(var(--kd-home-sky, 80svh) * -1); }
+  .kd-home .kd-sky > svg { height: min(100%, 125vw, 80svh); }
+  .kd-home .page-head { min-height: var(--kd-home-head, 72svh); }
+}
