@@ -1,0 +1,278 @@
+// Dusk Kingdom theme: the moving parts that go with kingdom.css.
+// Include after nav.js: <script src="kingdom.js"></script>. It only adds decoration and motion:
+//  - a castle-at-dusk sky behind each page's title (sized to end just under the board's battlements),
+//  - a bottom dock on phones (Home, Tiers, the menu, the events calendar, the Value Guide),
+//  - a slide between steps on the step-by-step pages (watches the pages' own .cur class),
+//  - a small sparkle where buttons are tapped.
+// Nothing here changes what a page calculates.
+(function () {
+  "use strict";
+  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = "cubic-bezier(0.23, 1, 0.32, 1)";
+
+  // ---------- the scene: line-art castle among mountains at sunrise ----------
+  // Drawn in an 800×600 box anchored bottom-centre. The sun group (.kd-sun) sits behind the mountains;
+  // CSS moves it down by (1 - --sun), so it rises as --sun goes from 0 to 1.
+  function skySVG() {
+    const L = 'stroke="#c4603f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"';
+    const pine = (x, y, h) => `<path d="M${x} ${y - h}l${-h * 0.32} ${h * 0.55}h${h * 0.16}l${-h * 0.22} ${h * 0.45}h${h * 0.76}l${-h * 0.22} ${-h * 0.45}h${h * 0.16}z" fill="#fde7d0"/>`;
+    const pines = (list) => list.map(([x, y, h]) => pine(x, y, h)).join("");
+    const merlons = (x, y, n, w) => Array.from({ length: n }, (_, i) => `<rect x="${x + i * w * 2}" y="${y - w}" width="${w}" height="${w}" fill="#fff6ea"/>`).join("");
+    const win = (x, y) => `<path d="M${x} ${y + 9}v-6a3 3 0 016 0v6z" fill="#ffd98a"/>`;
+    const flag = (x, y) => `<path d="M${x} ${y}v-16"/><path class="kd-flag" d="M${x} ${y - 16}h14l-3.5 4 3.5 4H${x}z" fill="#ee6c4d"/>`;
+    const cloud = (x, y, s) => `<g class="kd-cloud"><path transform="translate(${x} ${y}) scale(${s})" d="M0 20h70c8 0 12-6 8-12-3-5-10-6-14-3-2-8-12-12-20-8-4-6-14-7-19-1-5-1-12 2-12 8-6 0-9 4-7 9 1 4 4 7 8 7z" fill="#fff8ee"/></g>`;
+    const bird = (x, y, s) => `<path class="kd-bird" d="M${x - 7 * s} ${y}q${3.5 * s} ${-4 * s} ${7 * s} 0q${3.5 * s} ${-4 * s} ${7 * s} 0" fill="none"/>`;
+    return `<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="kdDomeFill" cx=".5" cy="1" r="1"><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset=".92" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></radialGradient></defs><g ${L}>
+      <g class="kd-sun">
+        <circle cx="545" cy="262" r="205" fill="none" stroke-opacity=".18"/>
+        <circle cx="545" cy="262" r="150" fill="none" stroke-opacity=".25"/>
+        <circle cx="545" cy="262" r="105" fill="#fff1d6" fill-opacity=".6" stroke-opacity=".3"/>
+        <circle cx="545" cy="262" r="70" fill="#ffd98a" stroke="none"/>
+      </g>
+      ${cloud(90, 215, 1.1)}${cloud(600, 196, 0.9)}${cloud(462, 240, 0.65)}
+      ${bird(250, 222, 1)}${bird(276, 212, 0.8)}${bird(560, 172, 0.9)}
+      <path d="M0 430L55 360 95 395 150 320 200 375 240 345 300 400 360 360 400 395 450 350 510 400 560 330 620 385 670 340 720 380 765 335 800 360V600H0z" fill="#fde3c9"/>
+      <path d="M150 320l-12 30M560 330l14 32M670 340l-10 26M55 360l10 22" stroke-opacity=".55"/>
+      <path d="M0 600V385L70 300 115 345 185 245 250 350 300 320 375 460V600z" fill="#fbd6b6"/>
+      <path d="M185 245l-22 52 18-8-8 40M185 245l20 60-14-6 6 34M70 300l-14 40 12-6M300 320l-10 30" stroke-opacity=".6" fill="none"/>
+      <path d="M800 600V370L735 290 690 330 615 235 550 345 500 320 425 460V600z" fill="#fbd6b6"/>
+      <path d="M615 235l-20 58 15-7-6 38M615 235l24 54-15-5 8 36M735 290l12 42-12-6M500 320l8 28" stroke-opacity=".6" fill="none"/>
+      <path d="M230 600C280 480 520 480 570 600z" fill="#feead6"/>
+      <g class="kd-keep">
+        <rect x="320" y="430" width="160" height="62" fill="#fff6ea"/>${merlons(320, 430, 9, 9)}
+        <rect x="365" y="372" width="70" height="66" fill="#fff6ea"/>${merlons(365, 372, 4, 9)}
+        <rect x="330" y="382" width="26" height="110" fill="#fff6ea"/><path d="M323 384l20-50 20 50z" fill="#f7a77f"/>
+        <rect x="444" y="382" width="26" height="110" fill="#fff6ea"/><path d="M437 384l20-50 20 50z" fill="#f7a77f"/>
+        <rect x="388" y="322" width="24" height="52" fill="#fff6ea"/><path d="M381 324l19-54 19 54z" fill="#f7a77f"/>
+        ${flag(343, 334)}${flag(457, 334)}${flag(400, 270)}
+        ${win(340, 400)}${win(340, 440)}${win(454, 400)}${win(454, 440)}${win(397, 336)}${win(378, 392)}${win(416, 392)}
+        <path d="M388 492v-20a12 12 0 0124 0v20z" fill="#f7a77f"/>
+        <path d="M320 452h160M320 472h160" stroke-opacity=".35"/>
+      </g>
+      <g class="kd-dome" stroke="#fff">
+        <path d="M258 506A142 266 0 0 1 542 506Z" fill="url(#kdDomeFill)" stroke-width="2.5"/>
+        <path class="kd-dome-glint" d="M292 470A112 226 0 0 1 380 268" fill="none" stroke-width="3" stroke-opacity=".9"/>
+        <path d="M280 506A120 150 0 0 1 520 506M300 506A100 60 0 0 1 500 506" fill="none" stroke-opacity=".45" stroke-dasharray="3 7"/>
+        <path class="kd-dome-ring" d="M258 506A142 266 0 0 1 542 506" fill="none" stroke-width="2"/>
+      </g>
+      ${pines([[180, 512, 34], [208, 506, 40], [238, 498, 48], [266, 490, 58], [292, 500, 44]])}${pines([[508, 500, 44], [534, 490, 58], [562, 498, 48], [592, 506, 40], [620, 512, 34]])}
+      ${pines([[24, 542, 30], [62, 538, 36], [150, 534, 40], [178, 526, 52], [206, 538, 36], [234, 522, 58], [264, 532, 46], [292, 524, 50], [318, 538, 34]])}
+      ${pines([[482, 538, 34], [508, 524, 50], [536, 532, 46], [566, 522, 58], [594, 538, 36], [622, 526, 52], [650, 534, 40], [738, 538, 36], [776, 542, 30]])}
+      <path d="M0 600V552C130 530 250 570 400 556S650 528 800 550V600z" fill="#fdf1e4"/>
+      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-opacity=".5" fill="none"/>
+    </g></svg>`;
+  }
+  // Event pages: a low band of rolling line-art hills with small pines and a far-off castle, calm behind the titles.
+  function hillsSVG() {
+    const L = 'stroke="#c4603f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"';
+    const pine = (x, y, h) => `<path d="M${x} ${y - h}l${-h * 0.32} ${h * 0.55}h${h * 0.16}l${-h * 0.22} ${h * 0.45}h${h * 0.76}l${-h * 0.22} ${-h * 0.45}h${h * 0.16}z" fill="#fde7d0"/>`;
+    const pines = (list) => list.map(([x, y, h]) => pine(x, y, h)).join("");
+    return `<svg class="kd-hills" viewBox="0 0 1600 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g ${L}>
+      <path d="M0 120C160 70 300 80 420 104S700 60 860 84 1160 50 1300 78 1520 70 1600 86V220H0z" fill="#fde3c9"/>
+      <g transform="translate(1180 46)"><rect x="0" y="22" width="44" height="20" fill="#fff6ea"/><rect x="6" y="6" width="9" height="36" fill="#fff6ea"/><rect x="29" y="6" width="9" height="36" fill="#fff6ea"/><path d="M3 7l7-14 7 14zM26 7l7-14 7 14z" fill="#f7a77f"/><path d="M33-7v-8"/><path class="kd-flag" d="M33-15h8l-2 2.5 2 2.5h-8z" fill="#ee6c4d"/></g>
+      <path d="M0 150C200 110 380 120 560 142S900 112 1080 130 1400 108 1600 128V220H0z" fill="#fbd6b6"/>
+      <path d="M0 186C240 160 480 168 720 182S1180 160 1600 176V220H0z" fill="#feead6"/>
+      ${pines([[90, 152, 34], [118, 148, 44], [146, 154, 30], [470, 142, 32], [498, 138, 42], [980, 132, 30], [1008, 128, 40], [1036, 134, 28], [1380, 120, 34], [1408, 116, 44], [1436, 122, 30]])}
+      ${pines([[300, 182, 30], [326, 178, 38], [760, 184, 28], [1220, 170, 34], [1248, 166, 42], [1540, 176, 30]])}
+    </g></svg>`;
+  }
+  function mountSky() {
+    const main = document.querySelector("main"), board = document.querySelector(".board");
+    if (!main || !board || main.querySelector(".kd-sky")) return;
+    const sky = document.createElement("div");
+    sky.className = "kd-sky"; sky.setAttribute("aria-hidden", "true");
+    sky.innerHTML = document.body.classList.contains("kd-home") ? skySVG() : hillsSVG();
+    main.prepend(sky);
+    const home = document.body.classList.contains("kd-home");
+    if (home) {
+      // The home page's headline moves up into the scene; the hero card keeps the shortcuts.
+      const head = document.querySelector(".page-head"), h2 = document.querySelector(".hero h2"), p = document.querySelector(".hero > div > p");
+      const brand = document.createElement("div"); brand.className = "kd-brand";
+      head.querySelectorAll("h1, .count").forEach((el) => brand.appendChild(el));
+      head.appendChild(brand);
+      // Third line of the wordmark: "made for #1584 · today's date" (UTC, the game's server time).
+      const count = brand.querySelector(".count");
+      if (count) { const d = document.createElement("span"); d.className = "kd-date"; d.textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).replace(",", ""); count.append(" · ", d); }
+      if (h2) { h2.closest(".hero").setAttribute("aria-label", "Simulators"); h2.hidden = true; }
+      const k = document.querySelector(".hero-kicker"); if (k) k.style.display = "none";
+      // Extra drifting clouds fill the wide sky on desktop (CSS hides them on phones).
+      const puff = '<svg viewBox="0 0 92 30"><path d="M10 27h70c8 0 12-6 8-12-3-5-10-6-14-3-2-8-12-12-20-8-4-6-14-7-19-1-5-1-12 2-12 8-6 0-9 4-7 9 1 4 4 7 8 7z" fill="#fff8ee" stroke="#c4603f" stroke-width="1.3" stroke-linejoin="round"/><path d="M2 27h8" stroke="#c4603f" stroke-width="1.3" stroke-linecap="round"/></svg>';
+      const clouds = document.createElement("div"); clouds.className = "kd-clouds";
+      [[3, 9, 130, -1], [8, 28, 84, -1], [13, 5, 70, -1], [6, 40, 96, -1], [79, 9, 90, 1], [83, 23, 136, 1], [93, 14, 66, 1], [88, 39, 84, 1]]
+        .forEach(([x, y, w, side], i) => { const c = document.createElement("i"); c.className = "d"; c.innerHTML = puff; c.style.cssText = `left:${x}%;top:${y}%;width:${w}px;--side:${side};--d:${22 + i * 3}s`; clouds.appendChild(c); });
+      // Phones get their own set, filling the sky between the wordmark and the castle.
+      [[-6, 40, 104, -1], [74, 42, 92, 1], [36, 49, 62, 1], [86, 53, 66, 1], [4, 52, 58, -1], [6, 6, 84, -1], [68, 4.5, 100, 1], [20, 10, 50, -1]]
+        .forEach(([x, y, w, side], i) => { const c = document.createElement("i"); c.className = "m"; c.innerHTML = puff; c.style.cssText = `left:${x}%;top:${y}%;width:${w}px;--side:${side};--d:${18 + i * 4}s`; clouds.appendChild(c); });
+      // Flapping birds glide slowly across, on every screen size.
+      const wing = '<svg viewBox="0 0 24 12"><path class="kd-wing" d="M1 8q5.5-7 11 0q5.5-7 11 0" fill="none" stroke="#c4603f" stroke-width="1.5" stroke-linecap="round"/></svg>';
+      [[22, 44, 20], [29, 42.5, 15], [60, 49, 18], [66, 47.5, 13], [46, 55, 14], [80, 37, 12], [30, 8.5, 16], [36, 7, 12], [86, 10, 13]]
+        .forEach(([x, y, w], i) => { const b = document.createElement("i"); b.className = "kd-fly"; b.innerHTML = wing; b.style.cssText = `left:${x}%;top:${y}%;width:${w}px;--f:${(0.5 + (i % 3) * 0.12).toFixed(2)}s;--g:${14 + i * 3}s;animation-delay:${-i * 2.3}s`; clouds.appendChild(b); });
+      sky.appendChild(clouds);
+      // The sun starts low and rises as the page scrolls up.
+      let raf = 0;
+      const rise = () => { raf = 0; const v = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.36))); sky.style.setProperty("--sun", reduce() ? 1 : v.toFixed(3));
+        // The title cloud dissipates as you scroll down.
+        main.style.setProperty("--fade", Math.min(1, Math.max(0, scrollY / (innerHeight * 0.28))).toFixed(3)); };
+      addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(rise); }, { passive: true });
+      rise();
+      // Phones: keep the scene below the headline text, so short screens get a taller sky instead of overlap.
+      const fit = () => {
+        if (innerWidth >= 900) { main.style.removeProperty("--kd-home-sky"); main.style.removeProperty("--kd-home-head"); return; }
+        const last = head.querySelector(".kd-brand") || head; const top = main.getBoundingClientRect().top;
+        const text = last.getBoundingClientRect().bottom - top, base = innerHeight * 0.8;
+        const svgH = Math.min(base, innerWidth * 1.25), sky = Math.max(base, text + svgH * 0.72 + 12);
+        main.style.setProperty("--kd-home-sky", Math.round(sky) + "px");
+        main.style.setProperty("--kd-home-head", Math.round(sky - innerHeight * 0.08) + "px");
+      };
+      fit(); addEventListener("resize", fit);
+      return;
+    }
+    // Event pages: a few drifting clouds and flapping birds up in the sky, clear of the title on the left.
+    {
+      const puff = '<svg viewBox="0 0 92 30"><path d="M10 27h70c8 0 12-6 8-12-3-5-10-6-14-3-2-8-12-12-20-8-4-6-14-7-19-1-5-1-12 2-12 8-6 0-9 4-7 9 1 4 4 7 8 7z" fill="#fff8ee" stroke="#c4603f" stroke-width="1.3" stroke-linejoin="round"/><path d="M2 27h8" stroke="#c4603f" stroke-width="1.3" stroke-linecap="round"/></svg>';
+      const wing = '<svg viewBox="0 0 24 12"><path class="kd-wing" d="M1 8q5.5-7 11 0q5.5-7 11 0" fill="none" stroke="#c4603f" stroke-width="1.5" stroke-linecap="round"/></svg>';
+      const layer = document.createElement("div"); layer.className = "kd-clouds kd-ev-sky";
+      // Clouds and birds float in the strip just above the hills (measured from the bottom), plus one up in the corner.
+      const at = (x, y) => (y < 0 ? `left:${x}%;top:${-y}%;` : `left:${x}%;bottom:${y}px;`);
+      [[56, 166, 76], [84, 142, 52], [86, -4, 44]].forEach(([x, y, w], i) => { const c = document.createElement("i"); c.innerHTML = puff; c.style.cssText = `${at(x, y)}width:${w}px;--d:${20 + i * 5}s`; layer.appendChild(c); });
+      [[52, 150, 14], [57, 157, 10], [77, 186, 12]].forEach(([x, y, w], i) => { const b = document.createElement("i"); b.className = "kd-fly"; b.innerHTML = wing; b.style.cssText = `${at(x, y)}width:${w}px;--f:${(0.5 + i * 0.1).toFixed(2)}s;--g:${15 + i * 4}s;animation-delay:${-i * 2}s`; layer.appendChild(b); });
+      sky.appendChild(layer);
+    }
+    const size = () => {
+      const h = board.getBoundingClientRect().top - main.getBoundingClientRect().top + 60;
+      sky.style.setProperty("--kd-sky-h", Math.max(160, Math.round(h)) + "px");
+    };
+    size();
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(size);
+      document.querySelectorAll(".page-head, .sub-head").forEach((el) => ro.observe(el));
+      ro.observe(main);
+    }
+    addEventListener("resize", size);
+    addEventListener("load", size);
+    if (document.fonts) document.fonts.ready.then(size);
+  }
+
+  // ---------- phone dock ----------
+  const ICON = {
+    home: '<path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/>',
+    shield: '<path d="M12 3l7 2.6v5.6c0 4.6-3 7.9-7 9.8-4-1.9-7-5.2-7-9.8V5.6z"/><path d="M9 11.5l2 2 4-4"/>',
+    castle: '<path d="M4 21V9h3V6h2v3h2V4h2v5h2V6h2v3h3v12z"/><path d="M10 21v-4a2 2 0 014 0v4"/><path d="M4 12h16"/>',
+    cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    scroll: '<path d="M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H8"/><path d="M7 4a2 2 0 00-2 2v1h4V6a2 2 0 00-2-2z"/><path d="M9 7v11a2 2 0 11-4 0v-1"/><path d="M12 9h4M12 13h4"/>',
+  };
+  const ico = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+  function mountDock() {
+    if (document.querySelector(".kd-dock")) return;
+    const file = location.pathname.split("/").pop() || "index.html";
+    const home = file === "index.html";
+    const guide = (window.KSNav && window.KSNav.guide && window.KSNav.guide.href) || "https://mirakingshot.github.io/ks-value-guide/";
+    const dock = document.createElement("nav");
+    dock.className = "kd-dock"; dock.setAttribute("aria-label", "Quick links");
+    dock.innerHTML =
+      `<a href="index.html"${home ? ' class="on" aria-current="page"' : ""}>${ico("home")}<span>Home</span></a>` +
+      `<a href="index.html#tierTitle">${ico("shield")}<span>Tiers</span></a>` +
+      `<button type="button" class="kd-castle" aria-label="All simulators" aria-controls="ksn">${ico("castle")}<span>Events</span></button>` +
+      `<button type="button" class="kd-calbtn" aria-label="Active events">${ico("cal")}<span>Calendar</span><b class="kd-badge" hidden></b></button>` +
+      `<a href="${guide}" target="_blank" rel="noopener">${ico("scroll")}<span>Values</span></a>`;
+    document.body.appendChild(dock);
+    dock.querySelector(".kd-castle").addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.body.classList.add("ksn-open");
+    });
+    dock.querySelector(".kd-calbtn").addEventListener("click", (e) => {
+      e.stopPropagation(); // the calendar closes on outside clicks; this one opens it
+      const bell = document.querySelector(".ksn-bell");
+      if (bell) bell.click();
+    });
+    // Tiers on the home page: scroll there instead of reloading.
+    if (home) dock.children[1].addEventListener("click", (e) => {
+      const t = document.getElementById("tierTitle");
+      if (!t) return;
+      e.preventDefault();
+      window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 20, behavior: reduce() ? "auto" : "smooth" });
+    });
+    if (window.KSNav && window.KSNav.events) {
+      window.KSNav.events().then((rows) => {
+        const n = rows.filter((r) => r.st.state === "active").length, b = dock.querySelector(".kd-badge");
+        b.textContent = n; b.hidden = !n;
+      }).catch(() => {});
+    }
+  }
+
+  // ---------- step-by-step pages: slide between steps ----------
+  function mountSteps() {
+    const bar = document.getElementById("stepBar");
+    const steps = [...document.querySelectorAll("[data-step]")];
+    if (!bar || !steps.length) return;
+    let cur = Math.max(1, ...steps.filter((s) => s.classList.contains("cur")).map((s) => +s.dataset.step));
+    const progress = () => bar.style.setProperty("--kd-progress", ((cur - 1) / 2).toFixed(3));
+    progress();
+    let pending = null;
+    const mo = new MutationObserver((recs) => {
+      const shown = recs.map((r) => r.target).filter((el, i, a) => a.indexOf(el) === i && el.classList.contains("cur") && +el.dataset.step !== cur);
+      if (!shown.length) return;
+      const n = +shown[0].dataset.step, dir = n > cur ? 1 : -1;
+      cur = n; progress();
+      if (pending) cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => {
+        if (!document.body.classList.contains("steps")) return;
+        steps.filter((s) => +s.dataset.step === n).forEach((el, i) => {
+          el.animate(reduce() ? [{ opacity: 0 }, { opacity: 1 }]
+            : [{ opacity: 0, transform: `translateX(${dir * 36}px)` }, { opacity: 1, transform: "none" }],
+            { duration: 420, delay: i * 70, easing: ease, fill: "backwards" });
+        });
+        const crest = bar.querySelector('[aria-current="step"] span');
+        if (crest && !reduce()) crest.animate([{ transform: "scale(.7) rotate(-8deg)" }, { transform: "scale(1.2) rotate(4deg)" }, { transform: "scale(1.12)" }], { duration: 480, easing: ease });
+      });
+    });
+    steps.forEach((s) => mo.observe(s, { attributes: true, attributeFilter: ["class"] }));
+  }
+
+  // ---------- tap sparkles ----------
+  function mountSparkles() {
+    document.addEventListener("pointerdown", (e) => {
+      if (reduce() || e.button > 0) return;
+      const t = e.target.closest("button, a, summary, [role='tab'], .ctile, .ptile");
+      if (!t || t.disabled) return;
+      const s = document.createElement("span");
+      s.className = "kd-spark"; s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px";
+      let html = "";
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2 + Math.random() * 0.5, d = 16 + Math.random() * 14;
+        html += `<i style="--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d).toFixed(1)}px"></i>`;
+      }
+      s.innerHTML = html;
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 600);
+    }, { passive: true });
+  }
+
+  // Easter egg: tap the castle and a white half-dome force field rises around it. Tap again to drop it.
+  function mountShield() {
+    const skip = "a, button, input, select, textarea, label, summary, [role=button], .board, .wish-pill, .kd-dock, .ksn, .ksn-evpop, .kd-brand";
+    let timer = 0;
+    document.addEventListener("click", (e) => {
+      const keep = document.querySelector(".kd-keep"), sky = document.querySelector(".kd-sky");
+      if (!keep || !sky || e.target.closest(skip)) return;
+      const r = keep.getBoundingClientRect();
+      if (e.clientX < r.left - 8 || e.clientX > r.right + 8 || e.clientY < r.top - 8 || e.clientY > r.bottom + 8) return;
+      const on = !sky.classList.contains("kd-shield");
+      sky.classList.remove("kd-shield", "kd-shield-off"); void sky.offsetWidth;
+      sky.classList.add(on ? "kd-shield" : "kd-shield-off");
+      clearTimeout(timer);
+      if (on) timer = setTimeout(() => { sky.classList.remove("kd-shield"); sky.classList.add("kd-shield-off"); }, 6000);
+    });
+  }
+
+  function mount() {
+    if ((location.pathname.split("/").pop() || "index.html") === "index.html") document.body.classList.add("kd-home");
+    mountSky();
+    mountDock();
+    mountSteps();
+    mountSparkles();
+    mountShield();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+  else mount();
+})();
