@@ -339,6 +339,9 @@ input, select { border-radius: 12px; }
 }
 .wp-coin { display: none; }
 .wp-head b { display: inline-block; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.wp-txt { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.wp-sub { font-size: 11px; font-weight: 600; color: var(--muted, #9a9a9f); letter-spacing: .02em; margin-top: 1px; }
+.wp-sub[hidden] { display: none; }
 .wp-chev { width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: .55; transform: rotate(45deg); margin: -3px 2px 0 2px; transition: transform .3s var(--kd-spring); }
 .wp-head[aria-expanded="true"] .wp-chev { transform: rotate(-135deg); margin-top: 3px; }
 .wp-more {

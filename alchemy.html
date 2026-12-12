@@ -742,7 +742,7 @@
   </div>
 
   <div class="wish-pill" id="wishPill" hidden>
-    <button type="button" class="wp-head" id="wpToggle" aria-expanded="false" aria-controls="wpMore"><span class="wp-coin" aria-hidden="true">$</span><b id="wpMain"></b><span class="wp-chev" aria-hidden="true"></span></button>
+    <button type="button" class="wp-head" id="wpToggle" aria-expanded="false" aria-controls="wpMore"><span class="wp-coin" aria-hidden="true">$</span><span class="wp-txt"><b id="wpMain"></b><small id="wpSub" class="wp-sub" hidden></small></span><span class="wp-chev" aria-hidden="true"></span></button>
     <div class="wp-more" id="wpMore" hidden></div>
   </div>
   <button type="button" class="planbar" id="planBar" hidden><span class="pb-text"><small id="pbKicker"></small><b id="pbMain"></b></span><span class="pb-go">See plan</span></button>
@@ -1196,6 +1196,7 @@
 
   // The worth of everything in the plan, shown right in Your plan.
   function renderPlanValue(v, pay, ratio, goalCmp) {
+    if ($("wpSub")) { $("wpSub").hidden = ratio == null; $("wpSub").textContent = ratio == null ? "" : `${fmt(ratio, 1)}× value`; }
     const top = Math.max(v.total, pay, 0.01);
     const w = (x) => `${Math.round((x / top) * 100)}%`;
     const shown = v.rows.slice(0, 5);
