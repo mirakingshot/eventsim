@@ -1254,7 +1254,10 @@
     const paid = baseSpend.usd;
     if (!pick) body = `<div class="goal-line">${state.mode === "budget" && paid > state.budget + 0.005 ? `You've already spent ${usd(paid)}, more than this budget.` : state.mode === "budget" && paid ? `Nothing more to buy: the ${usd(paid)} you've already spent is the best use of this budget.` : !state.budget ? "No packs: your free and banked Compasses, sailed out." : state.budget < 4.99 ? "The cheapest pack is $4.99, so this budget buys nothing." : "Every pack is already bought."}</div>`;
     else {
-      const lines = cfg.packs.map((k, i) => (pick.counts[i] ? `<li><span>${pick.counts[i]}× ${k.name} <span class="pk-note">${fmt(k.compasses * pick.counts[i])} Compasses</span></span><span>${usd(k.priceUSD * pick.counts[i])}</span></li>` : "")).join("") +
+      const own = boughtNow();
+      const owned = (state.team4 ? KSNav.ownedRow(cfg.voyagerPack.name, usd(cfg.voyagerPack.priceUSD)) : "") +
+        cfg.packs.map((k) => (own[k.key] ? KSNav.ownedRow(`${own[k.key]}× ${k.name} <span class="pk-note">${fmt(k.compasses * own[k.key])} Compasses</span>`, usd(k.priceUSD * own[k.key])) : "")).join("");
+      const lines = owned + cfg.packs.map((k, i) => (pick.counts[i] ? `<li><span>${pick.counts[i]}× ${k.name} <span class="pk-note">${fmt(k.compasses * pick.counts[i])} Compasses</span></span><span>${usd(k.priceUSD * pick.counts[i])}</span></li>` : "")).join("") +
         (pick.voyager ? `<li><span>${cfg.voyagerPack.name} <span class="pk-note">Team 4 + ${fmt(cfg.voyagerPack.compasses)} Compasses · buy it on day 1</span></span><span>${usd(cfg.voyagerPack.priceUSD)}</span></li>` : "");
       body = `<ul class="buy-list">${lines}</ul><div class="goal-total"><span>To buy</span><b>${usd(pick.price)}</b></div>` +
         (paid ? `<div class="goal-sub"><span>Already bought</span><span>${usd(paid)}</span></div><div class="goal-sub"><span>Total spend</span><span>${usd(paid + pick.price)}</span></div>` : "") +

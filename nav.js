@@ -241,6 +241,28 @@
   .ksn-evstat.active::before { background: #5bb36a; box-shadow: 0 0 0 3px #e3f3e5; }
   .ksn-evstat.upcoming::before { background: #e9b949; }
   @media (max-width: 900px) { .ksn-cal { position: fixed; top: 11px; right: 14px; z-index: 35; } }
+
+  /* ---------- shared motion for the simulator pages ----------
+     Panels rise in once on load, staggered by --ksn-i (set in mount). Fill mode is "backwards" so no
+     transform is left on a panel afterwards: a leftover one would trap popovers under the next panel.
+     Values that change on every click (KPIs, tables) don't move on purpose. */
+  @keyframes ksn-rise { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes ksn-fade { from { opacity: 0; } }
+  @keyframes ksn-pop { from { opacity: 0; transform: scale(.96) translateY(6px); } }
+  .sub-head, .board .panel { animation: ksn-rise 460ms cubic-bezier(0.23, 1, 0.32, 1) backwards; animation-delay: calc(var(--ksn-i, 0) * 60ms); }
+  .board button { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
+  .board button:not(:disabled):active { transform: scale(.97); transition-duration: 100ms; }
+  .board .ctile, .board .pack, .board .fixed-row { transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
+  .board dialog[open] { animation: ksn-pop 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .board dialog[open]::backdrop { animation: ksn-fade 220ms ease-out; }
+  /* Packs already bought, listed in a plan above the ones still to buy (KSNav.ownedRow). */
+  .buy-list li.owned { opacity: .55; }
+  .buy-list li.owned > span:last-child { text-decoration: line-through; }
+  .ksn-owned-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #efeee9; color: #6b6b70; font-size: 10.5px; font-weight: 600; white-space: nowrap; vertical-align: 1px; }
+  @media (prefers-reduced-motion: reduce) {
+    .sub-head, .board .panel, .board dialog[open] { animation-name: ksn-fade; }
+    .board button:not(:disabled):active { transform: none; }
+  }
   `;
 
   // Each copy needs its own gradient id: the phone bar's copy is hidden on desktop,
@@ -304,6 +326,8 @@
     const style = document.createElement("style");
     style.textContent = CSS;
     document.head.appendChild(style);
+    // Entrance order for the page's panels: top to bottom, capped so lower ones don't wait long.
+    document.querySelectorAll(".board .panel").forEach((p, i) => p.style.setProperty("--ksn-i", Math.min(i + 1, 7)));
     const aside = document.createElement("aside");
     aside.className = "ksn"; aside.id = "ksn"; aside.setAttribute("aria-label", "Site");
     aside.innerHTML = render();
@@ -459,6 +483,8 @@
     icon: svg,
     events: getEvents, // Promise of event rows: { event, start, end, simulator, st: { state, label, start, end }, view }
     shortDate,
+    // A plan line for a pack already bought: greyed out, tagged, its price struck through (it's paid).
+    ownedRow: (labelHTML, priceText) => `<li class="owned"><span>${labelHTML} <span class="ksn-owned-tag">Already bought</span></span><span>${priceText}</span></li>`,
     // Pages that change their URL without reloading (e.g. switching voyage) call this.
     refresh() {
       const a = document.getElementById("ksn");

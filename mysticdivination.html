@@ -1142,7 +1142,8 @@
     else if (!pick) body = `<div class="goal-line">${goal.over ? `You've already spent ${usd(boughtUSD)}, more than this budget.` : boughtUSD && state.mode === "budget" ? `Nothing more to buy: the ${usd(boughtUSD)} you've already spent is the best use of this budget.` : state.budget < MD.PACKS[0].priceUSD ? `The cheapest pack is ${usd(MD.PACKS[0].priceUSD)}, so this budget buys nothing.` : "Every pack is already bought."}</div>`;
     else {
       const two = MD.PACKS.filter((p) => pick.add[p.key] === 2).length;
-      body = `<ul class="buy-list">${MD.PACKS.filter((p) => pick.add[p.key]).map((p) => `<li><span>${pick.add[p.key]}× ${p.name} <span class="pk-note">${fmt(p.tokens)} tokens${pick.add[p.key] === 2 ? " · one each day" : ""}</span></span><span>${usd(p.priceUSD * pick.add[p.key])}</span></li>`).join("")}</ul>
+      const owned = MD.PACKS.filter((p) => boughtNow()[p.key]).map((p) => KSNav.ownedRow(`${boughtNow()[p.key]}× ${p.name} <span class="pk-note">${fmt(p.tokens)} tokens</span>`, usd(p.priceUSD * boughtNow()[p.key]))).join("");
+      body = `<ul class="buy-list">${owned}${MD.PACKS.filter((p) => pick.add[p.key]).map((p) => `<li><span>${pick.add[p.key]}× ${p.name} <span class="pk-note">${fmt(p.tokens)} tokens${pick.add[p.key] === 2 ? " · one each day" : ""}</span></span><span>${usd(p.priceUSD * pick.add[p.key])}</span></li>`).join("")}</ul>
         <div class="goal-total"><span>To buy</span><b>${usd(pick.price)}</b></div>
         ${boughtUSD > 0 ? `<div class="goal-sub"><span>Already bought</span><span>${usd(boughtUSD)}</span></div><div class="goal-sub"><span>Total spend</span><span>${usd(boughtUSD + pick.price)}</span></div>` : ""}
         <div class="note">+${fmt(pick.tokens)} tokens, about ${fmt1(sim.wish)} Wish Rewards in all.${two ? " Each pack can be bought once a day, so buy one on each day." : ""}</div>`;

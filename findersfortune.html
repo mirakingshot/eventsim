@@ -1145,7 +1145,8 @@
       else if (!G.combo.price) body = `<div class="goal-line"><span class="ok">✓ No need to buy.</span> ${G.goal.cans ? `Open <b>${fmt(G.goal.cans)} Royal Can${G.goal.cans === 1 ? "" : "s"}</b> and your free bones clear it.` : "Your free bones clear it."}${claimedTxt}</div>`;
       else {
         const bought = FF.PACKS.reduce((a, p) => a + p.priceUSD * (boughtNow()[p.key] || 0), 0);
-        body = `<ul class="buy-list">${G.combo.add.map((a) => { const p = FF.PACKS.find((x) => x.key === a.key); return `<li><span>${a.n > 1 ? a.n + "× " : ""}${p.name} <small class="note">${fmt(p.cans * a.n)} cans</small></span><span>${usd(p.priceUSD * a.n)}</span></li>`; }).join("")}</ul>
+        const owned = FF.PACKS.filter((p) => boughtNow()[p.key]).map((p) => { const n = boughtNow()[p.key]; return KSNav.ownedRow(`${n > 1 ? n + "× " : ""}${p.name} <small class="note">${fmt(p.cans * n)} cans</small>`, usd(p.priceUSD * n)); }).join("");
+        body = `<ul class="buy-list">${owned}${G.combo.add.map((a) => { const p = FF.PACKS.find((x) => x.key === a.key); return `<li><span>${a.n > 1 ? a.n + "× " : ""}${p.name} <small class="note">${fmt(p.cans * a.n)} cans</small></span><span>${usd(p.priceUSD * a.n)}</span></li>`; }).join("")}</ul>
           <div class="goal-total"><span>To buy</span><b>${usd(G.combo.price)}</b></div>
           ${bought > 0 ? `<div class="goal-sub"><span>Already bought</span><span>${usd(bought)}</span></div>` : ""}
           <div class="note" style="padding:0 12px">Open <b>${fmt(G.goal.cans)} Royal Cans</b> in all to clear chapter ${ch.n}.${G.combo.cans > G.goal.short ? ` ${fmt(G.combo.cans - G.goal.short)} left over carry into next event.` : ""}</div>`;

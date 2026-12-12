@@ -198,6 +198,35 @@
   .tier-note p:last-child { margin: 0; }
   .tier-info:hover .tier-note, .tier-info:focus-within .tier-note { opacity: 1; visibility: visible; transform: none; }
   @media (max-width: 900px) { .duo-top { grid-template-columns: minmax(0, 1fr); } }
+  /* ---------- motion ----------
+     Entrances play once as content arrives (page load, data load, a new budget). Staggered by --i. */
+  :root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes grow { from { transform: scaleX(0); } }
+  .hero, .duo-top > .card, .sim, .duo:not(.duo-top) > .card { animation: rise 480ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+  .hero { --i: 0; } .duo-top > .card:nth-child(1) { --i: 2; } .duo-top > .card:nth-child(2) { --i: 3; }
+  .jump { animation: rise 360ms var(--ease-out) backwards; animation-delay: calc(160ms + var(--i, 0) * 40ms); }
+  .evs li:not(.dim) { animation: rise 320ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
+  .evs .ev-bar i { transform-origin: left; animation: grow 700ms var(--ease-out) backwards; animation-delay: calc(120ms + var(--i, 0) * 50ms); }
+  .mcal:not(.nav) .mcal-grid { animation: fade 240ms var(--ease-out) backwards; }
+  .duo:not(.duo-top) > .card { --i: 6; }
+  .mcal:not(.nav) .mcal-bars i:not(.gap) { transform-origin: left; animation: grow 420ms var(--ease-out) backwards; animation-delay: calc(var(--d, 0) * 22ms); }
+  .tier-ev { animation: rise 260ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 25ms); }
+  .tiers.busy { transition: opacity 150ms ease; }
+  .jump, .sim, .tier-ev { transition: box-shadow 150ms ease, transform 150ms var(--ease-out); }
+  .jump:hover { transform: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .jump:hover { transform: translateY(-2px); }
+    .sim:hover { transform: translateY(-2px); }
+    .tier-ev:hover { transform: translateY(-1px); }
+  }
+  .jump:active, .sim:active, .tier-ev:active { transform: scale(0.98); transition-duration: 100ms; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero, .duo-top > .card, .sim, .duo:not(.duo-top) > .card, .jump, .evs li:not(.dim), .tier-ev { animation-name: fade; }
+    .evs .ev-bar i, .mcal:not(.nav) .mcal-bars i:not(.gap) { animation: none; }
+    .jump:hover, .sim:hover, .tier-ev:hover, .jump:active, .sim:active, .tier-ev:active { transform: none; }
+  }
   .credits a { color: var(--coral); font-weight: 600; text-decoration: none; }
   .credits a:hover { text-decoration: underline; }
 
@@ -354,11 +383,11 @@
   document.getElementById("simCount").textContent = `${pages.length} simulator${pages.length === 1 ? "" : "s"}`;
   // Each simulator row is a block of links; the whole row opens the page, chips open a sub-view.
   // Recurring events first, then seasonal ones (retired ones stay listed, marked as retired).
-  document.getElementById("simList").innerHTML = [...pages.filter((p) => !p.seasonal), ...pages.filter((p) => p.seasonal)].map((p) => {
+  document.getElementById("simList").innerHTML = [...pages.filter((p) => !p.seasonal), ...pages.filter((p) => p.seasonal)].map((p, i) => {
     const subs = (p.children || []).map((c) => `<a class="chip" href="${esc(c.href)}">${esc(c.label)}${c.sub ? " · " + esc(c.sub) : ""}</a>`).join("");
     const season = p.seasonal ? `<span class="chip tag">${p.retired ? "Retired · " : ""}${esc(p.seasonal)}</span>` : "";
     const tags = season + (p.tags || []).map((t) => `<span class="chip tag">${esc(t)}</span>`).join("");
-    return `<div class="sim" role="group" aria-label="${esc(p.label)}">
+    return `<div class="sim" role="group" aria-label="${esc(p.label)}" style="--i:${4 + Math.min(i, 5)}">
       <a class="sim-icon" href="${esc(p.href)}" aria-hidden="true" tabindex="-1">${nav.icon(p.icon, "")}</a>
       <div>
         <a class="sim-name" href="${esc(p.href)}" style="text-decoration:none">${esc(p.label)}</a>
@@ -371,11 +400,14 @@
 
   // ---------- Hero shortcuts: every current simulator, marked Live while its event runs ----------
   const jumpPages = pages.filter((p) => !p.retired);
+  document.getElementById("jumps").innerHTML = jumpPages.map((p, i) =>
+    `<a class="jump" style="--i:${i}" href="${esc(p.href)}"><span class="ji">${nav.icon(p.icon, "")}</span><span class="jl">${esc(p.label)}</span></a>`).join("");
+  // Live badges are added in place once the calendar loads, so the tiles don't replay their entrance.
   function drawJumps(live) {
-    document.getElementById("jumps").innerHTML = jumpPages.map((p) =>
-      `<a class="jump" href="${esc(p.href)}"><span class="ji">${nav.icon(p.icon, "")}</span><span class="jl">${esc(p.label)}</span>${live.has(p) ? '<span class="live">Live</span>' : ""}</a>`).join("");
+    document.querySelectorAll("#jumps .jump").forEach((a, i) => {
+      if (live.has(jumpPages[i]) && !a.querySelector(".live")) a.insertAdjacentHTML("beforeend", '<span class="live">Live</span>');
+    });
   }
-  drawJumps(new Set());
 
   // ---------- Active events (from the Value Guide's events tab, via nav.js) ----------
   // Dates follow the game's UTC reset, so the calendar works in UTC days.
@@ -402,7 +434,7 @@
       const on = vis.filter((e) => e.s <= d && d <= e.e);
       const bars = Array.from({ length: lanes }, (_, l) => {
         const e = on.find((x) => x.lane === l);
-        return e ? `<i class="${d === e.s ? "s" : ""} ${d === e.e ? "e" : ""}" style="--ev:${e.color}"></i>` : `<i class="gap"></i>`;
+        return e ? `<i class="${d === e.s ? "s" : ""} ${d === e.e ? "e" : ""}" style="--ev:${e.color};--d:${i}"></i>` : `<i class="gap"></i>`;
       }).join("");
       const extra = on.filter((e) => e.lane >= 3).length;
       const tip = on.length ? `${md(new Date(d * DAY))}: ${on.map((e) => e.name).join(", ")}` : "";
@@ -416,8 +448,15 @@
     box.innerHTML = `<div class="mcal-head"><button type="button" data-step="-1" aria-label="Previous week">‹</button><b>${label}</b><button type="button" data-step="1" aria-label="Next week">›</button></div>` +
       `<div class="mcal-grid">${["M", "T", "W", "T", "F", "S", "S"].map((d) => `<span class="mcal-dow">${d}</span>`).join("")}${cells.join("")}</div>`;
     box.querySelectorAll("button").forEach((b) => (b.onclick = () => {
-      calMonth += 7 * Number(b.dataset.step);
+      const step = Number(b.dataset.step);
+      calMonth += 7 * step;
+      box.classList.add("nav"); // strips don't redraw on navigation; the grid slides instead
       drawCal();
+      const grid = box.querySelector(".mcal-grid");
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      grid.animate(reduce ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${step * 14}px)` }, { opacity: 1, transform: "none" }],
+        { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+      box.querySelector(`button[data-step="${step}"]`).focus();
     }));
   }
 
@@ -432,17 +471,17 @@
       const now = events.filter((e) => e.st.state === "active").sort((a, b) => (a.st.end || Infinity) - (b.st.end || Infinity));
       const soon = events.filter((e) => e.st.state === "upcoming").sort((a, b) => a.st.start - b.st.start).slice(0, 4);
       const go = (e) => (e.view ? `<a class="go" href="${esc(e.view.href)}">Simulator</a>` : "<span></span>");
-      const liveRow = (e) => {
+      const liveRow = (e, i) => {
         const s = dayUTC(e.st.start || new Date()), end = e.st.end ? dayUTC(e.st.end) : today;
         const len = end - s + 1, dayN = Math.min(len, today - s + 1), left = end - today;
         const info = e.st.end ? `${left === 0 ? `<span class="left">Last day</span>` : `<span class="left">${plural(left + 1, "day")} left</span>`} · day ${dayN} of ${len} · ends ${md(e.st.end)}` : "Running now";
-        return `<li style="--ev:${e.color || "var(--green)"}"><span class="sw"></span><div class="ev-text"><b>${esc(e.event)}</b><span>${info}</span>` +
+        return `<li style="--ev:${e.color || "var(--green)"};--i:${i}"><span class="sw"></span><div class="ev-text"><b>${esc(e.event)}</b><span>${info}</span>` +
           (e.st.end ? `<div class="ev-bar"><i style="width:${Math.round((dayN / len) * 100)}%"></i></div>` : "") + `</div>${go(e)}</li>`;
       };
-      const soonRow = (e) => {
+      const soonRow = (e, i) => {
         const n = dayUTC(e.st.start) - today;
         const len = e.st.end ? dayUTC(e.st.end) - dayUTC(e.st.start) + 1 : 0;
-        return `<li class="upcoming" style="--ev:${e.color}"><span class="sw"></span><div class="ev-text"><b>${esc(e.event)}</b>` +
+        return `<li class="upcoming" style="--ev:${e.color};--i:${now.length + i}"><span class="sw"></span><div class="ev-text"><b>${esc(e.event)}</b>` +
           `<span><span class="left">${n === 1 ? "Tomorrow" : `In ${plural(n, "day")}`}</span> · ${md(e.st.start)}${len ? ` · ${plural(len, "day")}` : ""}</span></div>${go(e)}</li>`;
       };
       const cnt = document.getElementById("evCount");
@@ -504,10 +543,11 @@
     document.getElementById("tierList").classList.remove("busy");
     const x = (n) => (Math.floor(n * 100 + 1e-9) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "×";
     const usd = (n) => "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    let k = 0; // stagger order, top tier first
     document.getElementById("tierList").innerHTML = T.TIERS.map((t) => {
       const evs = list.filter((e) => e.tier === t.tier);
       return `<div class="tier-row" data-t="${t.tier}"><div class="tier-badge" aria-label="${t.tier} tier">${t.tier}</div><div class="tier-items">` +
-        (evs.length ? evs.map((e) => `<a class="tier-ev" href="${esc(e.href)}" title="${esc(e.mix)}"><b>${esc(e.label)}</b><span>${x(e.ratio)} · ${usd(e.spent)} → ${usd(e.value)}</span></a>`).join("")
+        (evs.length ? evs.map((e) => `<a class="tier-ev" style="--i:${k++}" href="${esc(e.href)}" title="${esc(e.mix)}"><b>${esc(e.label)}</b><span>${x(e.ratio)} · ${usd(e.spent)} → ${usd(e.value)}</span></a>`).join("")
           : `<span class="tier-empty">—</span>`) + `</div></div>`;
     }).join("");
     const cut = T.TIERS.filter((t) => t.min > 0).map((t) => `${t.tier} ${x(t.min)}`).join(", ");

@@ -1109,7 +1109,8 @@
     else if (!plan.buy) body = `<div class="goal-line">Out of reach: every coin pack still on sale${base.day > 1 ? ` from day ${base.day}` : ""} isn't enough for ${fmt(need)} Adventure Coins.</div>`;
     else {
       const days = AS.planDays(base, plan.buy);
-      body = `<ul class="buy-list">${plan.buy.add.map((a) => `<li><span>${a.n}× ${a.name}</span><span>${usd(a.price * a.n)}</span></li>`).join("")}</ul>
+      const owned = AS.PACKS.filter((p) => base.bought[p.key]).map((p) => KSNav.ownedRow(`${p.pass ? "" : base.bought[p.key] + "× "}${p.name}`, usd(p.priceUSD * base.bought[p.key]))).join("");
+      body = `<ul class="buy-list">${owned}${plan.buy.add.map((a) => `<li><span>${a.n}× ${a.name}</span><span>${usd(a.price * a.n)}</span></li>`).join("")}</ul>
       <div class="goal-total"><span>To buy</span><b>${usd(plan.buy.price)}</b></div>
       ${baseSpend > 0 ? `<div class="goal-sub"><span>Already bought</span><span>${usd(baseSpend)}</span></div><div class="goal-sub"><span>Total spend</span><span>${usd(spend)}</span></div>` : ""}
       ${days.length ? `<h3 style="margin:14px 0 6px">Day by day</h3><ul class="buy-list">${days.map((d) => `<li><span><b>Day ${d.day}${d.day === base.day ? " (today)" : ""}</b> · ${d.packs.map((x) => `${x.n > 1 ? x.n + "× " : ""}${x.name.replace(/ Adventure Coin Pack/, "")}`).join(", ")}</span><span>${usd(d.price)}</span></li>`).join("")}</ul>` : ""}

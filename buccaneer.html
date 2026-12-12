@@ -1234,7 +1234,9 @@
       const have = PACKSarr(boughtNow());
       const tiers = BB.PACKS.map((pk, i) => ({ pk, n: p.add[i] })).filter((x) => x.n > 0);
       const tomeLi = state.planTome ? `<li><span>Harbor Tome <span class="pk-note">doubles Harbor Drill keys · day 1</span></span><span>${usd(BB.TOME.priceUSD)}</span></li>` : "";
-      body = `<ul class="buy-list">${tomeLi}${tiers.map((x) => `<li><span>${x.n}× ${x.pk.name} <span class="pk-note">${fmt(x.pk.keys)} keys</span></span><span>${usd(x.pk.priceUSD * x.n)}</span></li>`).join("")}</ul>
+      const owned = (state.tome ? KSNav.ownedRow("Harbor Tome", usd(BB.TOME.priceUSD)) : "") +
+        BB.PACKS.map((pk, i) => (have[i] ? KSNav.ownedRow(`${have[i]}× ${pk.name} <span class="pk-note">${fmt(pk.keys)} keys</span>`, usd(pk.priceUSD * have[i])) : "")).join("");
+      body = `<ul class="buy-list">${owned}${tomeLi}${tiers.map((x) => `<li><span>${x.n}× ${x.pk.name} <span class="pk-note">${fmt(x.pk.keys)} keys</span></span><span>${usd(x.pk.priceUSD * x.n)}</span></li>`).join("")}</ul>
         <div class="goal-total"><span>To buy</span><b>${usd(p.addUSD + (state.planTome ? BB.TOME.priceUSD : 0))}</b></div>
         ${boughtUSD > 0 ? `<div class="goal-sub"><span>Already bought</span><span>${usd(boughtUSD)}</span></div><div class="goal-sub"><span>Total spend</span><span>${usd(spend)}</span></div>` : ""}
         <h3 style="margin:14px 0 0">Day by day${have.some((n) => n) ? " (including packs you've bought)" : ""}</h3>

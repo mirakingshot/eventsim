@@ -996,6 +996,11 @@
       return `<li><span>${label}</span><span>${usd(a.price * a.n)}</span></li>`;
     }).join("");
   }
+  // Packs and paid Brewtiful Bonanza paths already bought, shown greyed out above the plan's buys.
+  function ownedLines() {
+    return cfg.popup.filter((x) => x.priceUSD && state.popup[x.key]).map((x) => KSNav.ownedRow(`Brewtiful Bonanza: ${x.name}`, usd(x.priceUSD))).join("") +
+      cfg.packs.filter((p) => state.bought[p.key]).map((p) => KSNav.ownedRow(`${state.bought[p.key]}× ${packName(p)}`, usd(p.priceUSD * state.bought[p.key]))).join("");
+  }
   function costCell(pc, have, need) {
     if (need <= have) return `<span class="covered">Covered</span>`;
     const b = AJ.cheapest(pc, need - have);
@@ -1021,7 +1026,7 @@
     let body;
     if (plan.short <= 0) body = `<div class="goal-line"><span class="ok">✓ Already covered</span> with your ${fmt(plan.need - plan.short)} brews. Nothing more to buy.</div>`;
     else if (!plan.buy) body = `<div class="goal-line">Out of reach: you'd need ${fmt(plan.short)} more brews, more than every pack still on sale gives.</div>`;
-    else body = `<ul class="buy-list">${buyLines(plan.buy)}</ul>
+    else body = `<ul class="buy-list">${ownedLines()}${buyLines(plan.buy)}</ul>
       <div class="goal-total"><span>To buy</span><b>${usd(plan.buy.price)}</b></div>
       ${baseSpend.usd > 0 ? `<div class="goal-sub"><span>Already bought</span><span>${usd(baseSpend.usd)}</span></div><div class="goal-sub"><span>Total spend</span><span>${usd(spend.usd)}</span></div>` : ""}
       <div class="note">You have ${fmt(plan.need - plan.short)} brews; these packs leave ${fmt(plan.buy.brews - plan.short)} spare.</div>`;
