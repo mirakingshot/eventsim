@@ -71,9 +71,17 @@
       if (h2) { const t = document.createElement("p"); t.className = "kd-hero-title"; t.textContent = h2.textContent; head.appendChild(t); h2.closest(".hero").setAttribute("aria-label", "Simulators"); h2.hidden = true; }
       if (p) { const t = document.createElement("p"); t.className = "kd-hero-sub"; t.textContent = p.textContent; head.appendChild(t); p.hidden = true; }
       const k = document.querySelector(".hero-kicker"); if (k) k.style.display = "none";
+      // Extra drifting clouds fill the wide sky on desktop (CSS hides them on phones).
+      const puff = '<svg viewBox="0 0 92 30"><path d="M10 27h70c8 0 12-6 8-12-3-5-10-6-14-3-2-8-12-12-20-8-4-6-14-7-19-1-5-1-12 2-12 8-6 0-9 4-7 9 1 4 4 7 8 7z" fill="#fff8ee" stroke="#c4603f" stroke-width="1.3" stroke-linejoin="round"/><path d="M2 27h8" stroke="#c4603f" stroke-width="1.3" stroke-linecap="round"/></svg>';
+      const clouds = document.createElement("div"); clouds.className = "kd-clouds";
+      [[3, 9, 130, -1], [17, 27, 84, -1], [27, 5, 70, -1], [6, 40, 96, -1], [69, 6, 96, 1], [83, 23, 136, 1], [93, 14, 66, 1], [88, 39, 84, 1]]
+        .forEach(([x, y, w, side], i) => { const c = document.createElement("i"); c.innerHTML = puff; c.style.cssText = `left:${x}%;top:${y}%;width:${w}px;--side:${side};--d:${22 + i * 3}s`; clouds.appendChild(c); });
+      sky.appendChild(clouds);
       // The sun starts low and rises as the page scrolls up.
       let raf = 0;
-      const rise = () => { raf = 0; const v = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.36))); sky.style.setProperty("--sun", reduce() ? 1 : v.toFixed(3)); };
+      const rise = () => { raf = 0; const v = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.36))); sky.style.setProperty("--sun", reduce() ? 1 : v.toFixed(3));
+        // The title cloud dissipates as you scroll down.
+        main.style.setProperty("--fade", Math.min(1, Math.max(0, scrollY / (innerHeight * 0.28))).toFixed(3)); };
       addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(rise); }, { passive: true });
       rise();
       return;
