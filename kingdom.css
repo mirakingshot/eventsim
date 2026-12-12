@@ -375,7 +375,7 @@ body:not(.kd-home) .kd-sky > svg { opacity: .55; }
 /* wide screens: give the headline clear sky above the scene */
 @media (min-width: 900px) {
   .kd-home .kd-sky { height: 100svh; margin-bottom: -100svh; }
-  .kd-home .kd-sky > svg { height: min(58svh, 100%); }
+  .kd-home .kd-sky > svg { height: min(72svh, 46vw, 100%); }
   .kd-home .page-head { min-height: 90svh; }
 }
 /* easter egg: the castle's force field */

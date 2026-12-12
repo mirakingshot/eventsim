@@ -22,7 +22,19 @@
     const flag = (x, y) => `<path d="M${x} ${y}v-16"/><path class="kd-flag" d="M${x} ${y - 16}h14l-3.5 4 3.5 4H${x}z" fill="#ee6c4d"/>`;
     const cloud = (x, y, s) => `<g class="kd-cloud"><path transform="translate(${x} ${y}) scale(${s})" d="M0 20h70c8 0 12-6 8-12-3-5-10-6-14-3-2-8-12-12-20-8-4-6-14-7-19-1-5-1-12 2-12 8-6 0-9 4-7 9 1 4 4 7 8 7z" fill="#fff8ee"/></g>`;
     const bird = (x, y, s) => `<path class="kd-bird" d="M${x - 7 * s} ${y}q${3.5 * s} ${-4 * s} ${7 * s} 0q${3.5 * s} ${-4 * s} ${7 * s} 0" fill="none"/>`;
-    return `<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="kdDomeFill" cx=".5" cy="1" r="1"><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset=".92" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></radialGradient></defs><g ${L}>
+    // Wide screens see past the 800-wide centre: mirrored copies of the ranges, pines and ground fill x -800..1600.
+    const ridge = `      <path d="M0 430L55 360 95 395 150 320 200 375 240 345 300 400 360 360 400 395 450 350 510 400 560 330 620 385 670 340 720 380 765 335 800 360V600H0z" fill="#fde3c9" stroke="none"/><path d="M0 430L55 360 95 395 150 320 200 375 240 345 300 400 360 360 400 395 450 350 510 400 560 330 620 385 670 340 720 380 765 335 800 360" fill="none"/>
+      <path d="M150 320l-12 30M560 330l14 32M670 340l-10 26M55 360l10 22" stroke-opacity=".55"/>
+      <path d="M0 600V385L70 300 115 345 185 245 250 350 300 320 375 460V600z" fill="#fbd6b6" stroke="none"/><path d="M0 385L70 300 115 345 185 245 250 350 300 320 375 460" fill="none"/>
+      <path d="M185 245l-22 52 18-8-8 40M185 245l20 60-14-6 6 34M70 300l-14 40 12-6M300 320l-10 30" stroke-opacity=".6" fill="none"/>
+      <path d="M800 600V370L735 290 690 330 615 235 550 345 500 320 425 460V600z" fill="#fbd6b6" stroke="none"/><path d="M800 370L735 290 690 330 615 235 550 345 500 320 425 460" fill="none"/>
+      <path d="M615 235l-20 58 15-7-6 38M615 235l24 54-15-5 8 36M735 290l12 42-12-6M500 320l8 28" stroke-opacity=".6" fill="none"/>
+`, front = `      ${pines([[180, 512, 34], [208, 506, 40], [238, 498, 48], [266, 490, 58], [292, 500, 44]])}${pines([[508, 500, 44], [534, 490, 58], [562, 498, 48], [592, 506, 40], [620, 512, 34]])}
+      ${pines([[24, 542, 30], [62, 538, 36], [150, 534, 40], [178, 526, 52], [206, 538, 36], [234, 522, 58], [264, 532, 46], [292, 524, 50], [318, 538, 34]])}
+      ${pines([[482, 538, 34], [508, 524, 50], [536, 532, 46], [566, 522, 58], [594, 538, 36], [622, 526, 52], [650, 534, 40], [738, 538, 36], [776, 542, 30]])}
+      <path d="M0 600V552C130 530 250 570 400 556S650 528 800 550V600z" fill="#fdf1e4" stroke="none"/><path d="M0 552C130 530 250 570 400 556S650 528 800 550" fill="none"/>
+`;
+    return `<svg viewBox="-800 0 2400 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="kdDomeFill" cx=".5" cy="1" r="1"><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset=".92" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></radialGradient></defs><g ${L}>
       <g class="kd-sun">
         <circle cx="545" cy="262" r="205" fill="none" stroke-opacity=".18"/>
         <circle cx="545" cy="262" r="150" fill="none" stroke-opacity=".25"/>
@@ -31,13 +43,8 @@
       </g>
       ${cloud(90, 215, 1.1)}${cloud(600, 196, 0.9)}${cloud(462, 240, 0.65)}
       ${bird(250, 222, 1)}${bird(276, 212, 0.8)}${bird(560, 172, 0.9)}
-      <path d="M0 430L55 360 95 395 150 320 200 375 240 345 300 400 360 360 400 395 450 350 510 400 560 330 620 385 670 340 720 380 765 335 800 360V600H0z" fill="#fde3c9"/>
-      <path d="M150 320l-12 30M560 330l14 32M670 340l-10 26M55 360l10 22" stroke-opacity=".55"/>
-      <path d="M0 600V385L70 300 115 345 185 245 250 350 300 320 375 460V600z" fill="#fbd6b6"/>
-      <path d="M185 245l-22 52 18-8-8 40M185 245l20 60-14-6 6 34M70 300l-14 40 12-6M300 320l-10 30" stroke-opacity=".6" fill="none"/>
-      <path d="M800 600V370L735 290 690 330 615 235 550 345 500 320 425 460V600z" fill="#fbd6b6"/>
-      <path d="M615 235l-20 58 15-7-6 38M615 235l24 54-15-5 8 36M735 290l12 42-12-6M500 320l8 28" stroke-opacity=".6" fill="none"/>
-      <path d="M230 600C280 480 520 480 570 600z" fill="#feead6"/>
+      <g transform="matrix(-1 0 0 1 0 0)">${ridge}${front}</g><g transform="matrix(-1 0 0 1 1600 0)">${ridge}${front}</g>
+${ridge}      <path d="M230 600C280 480 520 480 570 600z" fill="#feead6"/>
       <g class="kd-keep">
         <rect x="320" y="430" width="160" height="62" fill="#fff6ea"/>${merlons(320, 430, 9, 9)}
         <rect x="365" y="372" width="70" height="66" fill="#fff6ea"/>${merlons(365, 372, 4, 9)}
@@ -55,11 +62,7 @@
         <path d="M280 506A120 150 0 0 1 520 506M300 506A100 60 0 0 1 500 506" fill="none" stroke-opacity=".45" stroke-dasharray="3 7"/>
         <path class="kd-dome-ring" d="M258 506A142 266 0 0 1 542 506" fill="none" stroke-width="2"/>
       </g>
-      ${pines([[180, 512, 34], [208, 506, 40], [238, 498, 48], [266, 490, 58], [292, 500, 44]])}${pines([[508, 500, 44], [534, 490, 58], [562, 498, 48], [592, 506, 40], [620, 512, 34]])}
-      ${pines([[24, 542, 30], [62, 538, 36], [150, 534, 40], [178, 526, 52], [206, 538, 36], [234, 522, 58], [264, 532, 46], [292, 524, 50], [318, 538, 34]])}
-      ${pines([[482, 538, 34], [508, 524, 50], [536, 532, 46], [566, 522, 58], [594, 538, 36], [622, 526, 52], [650, 534, 40], [738, 538, 36], [776, 542, 30]])}
-      <path d="M0 600V552C130 530 250 570 400 556S650 528 800 550V600z" fill="#fdf1e4"/>
-      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-opacity=".5" fill="none"/>
+${front}      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-opacity=".5" fill="none"/>
     </g></svg>`;
   }
   // Event pages: a low band of rolling line-art hills with small pines and a far-off castle, calm behind the titles.
