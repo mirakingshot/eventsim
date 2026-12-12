@@ -316,6 +316,8 @@
   .ctile .stepper span { width: auto; flex: 1; font-size: 13px; }
   .ctile.picked { background: var(--c-soft); border-color: var(--c); }
   .ctile.picked .ct-qty { background: var(--c); color: #fff; }
+  .custom-grid .pt-rank { font-size: 10.5px; font-weight: 500; color: var(--muted); }
+  .custom-grid .ctile { gap: 4px; }
   @media (max-width: 420px) { .cart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .cart-total { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 4px; padding: 0 4px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .cart-total span:last-child { color: var(--green-ink); }
@@ -589,7 +591,8 @@
         </div>
       </div>
       <div class="goal-tabs" role="tablist" aria-label="Kind of goal">
-        <button type="button" role="tab" id="tabShop" aria-controls="paneShop" aria-selected="true">Shop items <b id="tabShopN"></b></button>
+        <button type="button" role="tab" id="tabShop" aria-controls="paneShop" aria-selected="true">Budget <b id="tabShopN"></b></button>
+        <button type="button" role="tab" id="tabCustom" aria-controls="paneCustom" aria-selected="false">Custom <b id="tabCustomN"></b></button>
         <button type="button" role="tab" id="tabMs" aria-controls="paneMs" aria-selected="false">Milestone <b id="tabMsN"></b></button>
       </div>
       <div id="paneShop" role="tabpanel" aria-labelledby="tabShop">
@@ -607,6 +610,11 @@
           <select id="shopItem" aria-label="Leftover vouchers go on"></select>
           <p class="note" style="margin-top:6px">After your wishlist. Once that item hits its limit, the rest goes on the next-best items.</p>
         </details>
+      </div>
+      <div id="paneCustom" role="tabpanel" aria-labelledby="tabCustom" hidden>
+        <p class="pane-hint">Pick exactly how many of each shop item you want. Best value first. The pill at the bottom shows what your picks cost in packs.</p>
+        <div id="customGrid" class="cart-grid custom-grid"></div>
+        <div class="cart-total" id="customTotal"></div>
       </div>
       <div id="paneMs" role="tabpanel" aria-labelledby="tabMs" hidden>
         <p class="pane-hint">Brews you use unlock these. Tap one to aim for it.</p>
@@ -700,6 +708,7 @@
     </div>
   </div>
 
+  <button type="button" class="wish-pill" id="wishPill" data-go="3" hidden><span class="wp-coin" aria-hidden="true">$</span><span class="wp-text"><small id="wpKicker"></small><b id="wpMain"></b></span><span class="wp-go" aria-hidden="true">Plan →</span></button>
   <button type="button" class="planbar" id="planBar" hidden><span class="pb-text"><small id="pbKicker"></small><b id="pbMain"></b></span><span class="pb-go">See plan</span></button>
 
 
@@ -734,7 +743,7 @@
     { key: "worst", label: "Worst", p: 1, note: "Every guess wrong until the last color: you can never need more." },
   ];
 
-  let state = { popup: { free: true }, bought: {}, luck: "typical", cart: {}, msGoal: null, prefs: {}, budget: null };
+  let state = { popup: { free: true }, bought: {}, luck: "typical", cart: {}, msGoal: null, prefs: {}, budget: null, mode: "budget", custom: {} };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) {
@@ -814,7 +823,7 @@
         `<span class="ct-name">${itemIcon(s.item, "ct-ic")}<span>${s.item}</span></span>` +
         `<span class="pt-rank">#${i + 1} value · ${fmt(s.tokens)} vouchers</span>` +
         (on ? `<span class="pt-get${n ? "" : " none"}">${n ? `You get ${fmt(n * s.qty)}${n >= s.limit ? " (max)" : ""}` : state.budget == null ? "Pick a budget" : "Not enough vouchers"}</span>` : "");
-      b.onclick = () => { if (on) delete state.prefs[s.item]; else state.prefs[s.item] = true; update(); };
+      b.onclick = () => { if (on) delete state.prefs[s.item]; else state.prefs[s.item] = true; if (state.mode === "custom") { state.mode = "budget"; state.cart = {}; } update(); };
       box.appendChild(b);
     });
     const hidden = box.querySelectorAll(".ctile.extra").length, more = $("cartMore");
@@ -867,8 +876,29 @@
         `<span class="b-val">${o.ratio ? `${fmt(o.ratio, 1)}× value${o === best ? '<span class="b-best">best</span>' : ""}<span class="b-bar" style="width:${Math.max(8, Math.round((o.ratio / maxR) * 64))}px"></span>` : `<small>no spend</small>`}</span></button>`;
     }).join("");
   }
-  // A chosen budget sets how many of each picked item go on the wishlist.
+  // Custom picks: exact amounts of each shop item, set with steppers.
+  function renderCustom() {
+    const box = $("customGrid"); box.innerHTML = "";
+    shopSorted().forEach((s, i) => {
+      const n = state.custom[s.item] || 0;
+      const t = document.createElement("div");
+      t.className = "ctile c-" + tileColor(s.item) + (n ? " picked" : "");
+      t.innerHTML = `<span class="ct-top"><span class="ct-qty">${fmt(s.qty)}×</span><span class="pt-rank">#${i + 1} value</span></span>` +
+        `<span class="ct-name">${itemIcon(s.item, "ct-ic")}<span>${s.item}</span></span>` +
+        `<span class="ct-cost">${fmt(s.tokens)} vouchers · up to ${fmt(s.limit)}</span>`;
+      t.appendChild(stepper(n, s.limit, s.item, (v) => {
+        if (v) state.custom[s.item] = v; else delete state.custom[s.item];
+        state.mode = "custom"; state.budget = null; $("budgetOther").value = "";
+        update();
+      }));
+      box.appendChild(t);
+    });
+    const v = AJ.cartVouchers(data.shop, state.custom);
+    $("customTotal").innerHTML = v ? `<span>${fmt(v)} vouchers</span><span>${fmt(AJ.ordersForVouchers(v))} orders</span>` : "";
+  }
+  // A chosen budget sets how many of each picked item go on the wishlist; custom picks set them directly.
   function syncBudget() {
+    if (state.mode === "custom") { state.cart = { ...state.custom }; return; }
     if (state.budget == null) return;
     const o = budgetOutcome(state.budget, AJ.packCombos(cfg, user()));
     state.cart = o ? { ...o.got } : {};
@@ -961,9 +991,21 @@
       (br.popup ? ` + ${fmt(br.popup)} from the Brewtiful Bonanza` : "") + (br.packs ? ` + ${fmt(br.packs)} from daily packs` : "") + ".";
 
     renderGoal(plan, baseSpend, spend, { vouchers, orders: L, msN, brews: br.total });
-    renderCart(); renderBudgets();
-    const nCart = Object.values(state.cart).filter((n) => n > 0).length;
-    $("tabShopN").textContent = nCart || ""; $("tabMsN").textContent = state.msGoal ? "1" : "";
+    renderCart(); renderBudgets(); renderCustom();
+    const nCart = Object.values(state.cart).filter((n) => n > 0).length, custom = state.mode === "custom";
+    $("tabShopN").textContent = (!custom && nCart) || ""; $("tabCustomN").textContent = (custom && nCart) || "";
+    // Floating pill: what the custom picks cost in packs (on top of what you have).
+    const cp = custom && plan && plan.parts.find((x) => x.kind === "cart"), pill = $("wishPill");
+    pill.hidden = !cp;
+    if (cp) {
+      const buy = cp.brews > have ? AJ.cheapest(pc, cp.brews - have) : null;
+      const main = cp.brews <= have ? "Free with what you have" : buy ? `≈ ${usd(buy.price)}` : "Out of reach";
+      $("wpKicker").textContent = `Your ${nCart} pick${nCart === 1 ? "" : "s"} · ${fmt(cp.vouchers)} vouchers`;
+      if ($("wpMain").textContent !== main) {
+        $("wpMain").textContent = main;
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) $("wpMain").animate([{ transform: "scale(1.18)", color: "#f5c35a" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+      }
+    } $("tabMsN").textContent = state.msGoal ? "1" : "";
     if (!plan) { $("pbKicker").textContent = spend.usd ? "With what you've bought" : "Free to play"; $("pbMain").textContent = `${fmt(vouchers)} vouchers · ${msN}/${cfg.milestones.length} milestones`; }
     else if (plan.short <= 0) { $("pbKicker").textContent = "Your goal"; $("pbMain").textContent = "✓ Covered, nothing to buy"; }
     else if (!plan.buy) { $("pbKicker").textContent = "Your goal"; $("pbMain").textContent = "Out of reach"; }
@@ -1024,7 +1066,7 @@
     const why = plan.parts.map((x) => x.kind === "cart"
       ? `<div class="goal-sub"><span>Wishlist: ${fmt(x.vouchers)} vouchers = ${fmt(x.orders)} orders</span><span>${fmt(x.brews)} brews</span></div>`
       : `<div class="goal-sub"><span>Milestone: ${msLabel(x.m)}</span><span>${fmt(x.brews)} brews</span></div>`).join("");
-    const title = plan.parts.map((x) => (x.kind === "cart" ? (state.budget != null ? `Your items on a ${state.budget ? usd(state.budget) : "free"} budget` : "Shop wishlist") : `${fmt(x.brews)} brews milestone`)).join(" + ");
+    const title = plan.parts.map((x) => (x.kind === "cart" ? (state.mode === "custom" ? "Your custom picks" : state.budget != null ? `Your items on a ${state.budget ? usd(state.budget) : "free"} budget` : "Shop wishlist") : `${fmt(x.brews)} brews milestone`)).join(" + ");
     let body;
     if (plan.short <= 0) body = `<div class="goal-line"><span class="ok">✓ Already covered</span> with your ${fmt(plan.need - plan.short)} brews. Nothing more to buy.</div>`;
     else if (!plan.buy) body = `<div class="goal-line">Out of reach: you'd need ${fmt(plan.short)} more brews, more than every pack still on sale gives.</div>`;
@@ -1036,7 +1078,7 @@
       `<div style="margin:-4px 0 8px">${why}</div>${body}`;
     $("clearGoal").onclick = clearGoal;
   }
-  function clearGoal() { state.cart = {}; state.prefs = {}; state.budget = null; $("budgetOther").value = ""; state.msGoal = null; fillMsGoal(); update(); }
+  function clearGoal() { state.cart = {}; state.prefs = {}; state.custom = {}; state.mode = "budget"; state.budget = null; $("budgetOther").value = ""; state.msGoal = null; fillMsGoal(); update(); }
 
   function msCost(pc, have, m, p) {
     const need = AJ.brewsForMilestone(m.brews, p);
@@ -1179,26 +1221,30 @@
   $("cartMore").addEventListener("click", () => { $("cart").classList.toggle("all"); renderCart(); });
   $("budgets").addEventListener("click", (e) => {
     const b = e.target.closest("[data-b]"); if (!b) return;
-    const v = +b.dataset.b; state.budget = state.budget === v ? null : v; $("budgetOther").value = "";
+    const v = +b.dataset.b; state.mode = "budget"; state.budget = state.budget === v ? null : v; $("budgetOther").value = "";
     if (state.budget == null) state.cart = {};
     update();
   });
   $("budgetOther").addEventListener("input", () => {
     const v = parseFloat($("budgetOther").value);
-    state.budget = isFinite(v) && v >= 0 ? v : null; if (state.budget == null) state.cart = {};
+    state.mode = "budget"; state.budget = isFinite(v) && v >= 0 ? v : null; if (state.budget == null) state.cart = {};
     update();
   });
   $("msPick").addEventListener("click", (e) => {
     const b = e.target.closest("[data-ms]"); if (!b) return;
     const v = +b.dataset.ms; state.msGoal = state.msGoal === v ? null : v; fillMsGoal(); update();
   });
-  // Goal tabs: shop items or a milestone.
-  function showTab(ms) {
-    $("tabShop").setAttribute("aria-selected", String(!ms)); $("tabMs").setAttribute("aria-selected", String(ms));
-    $("paneShop").hidden = ms; $("paneMs").hidden = !ms;
+  // Goal tabs: shop items by budget, custom shop picks, or a milestone.
+  function showTab(k) {
+    if (k === true) k = "ms"; else if (k === false) k = "shop";
+    [["shop", "tabShop", "paneShop"], ["custom", "tabCustom", "paneCustom"], ["ms", "tabMs", "paneMs"]].forEach(([key, tab, pane]) => {
+      $(tab).setAttribute("aria-selected", String(key === k)); $(pane).hidden = key !== k;
+    });
   }
-  $("tabShop").onclick = () => showTab(false);
-  $("tabMs").onclick = () => showTab(true);
+  $("tabShop").onclick = () => showTab("shop");
+  $("tabCustom").onclick = () => showTab("custom");
+  $("tabMs").onclick = () => showTab("ms");
+  if (state.mode === "custom" && Object.keys(state.custom).length) showTab("custom");
   if (state.msGoal && !Object.values(state.cart).some((n) => n > 0)) showTab(true);
 
   // Design B: one step at a time (?layout=steps).
