@@ -66,10 +66,10 @@
       // The home page's headline moves up into the scene; the hero card keeps the shortcuts.
       const head = document.querySelector(".page-head"), h2 = document.querySelector(".hero h2"), p = document.querySelector(".hero > div > p");
       const brand = document.createElement("div"); brand.className = "kd-brand";
-      head.querySelectorAll(".count").forEach((el) => brand.appendChild(el));
+      head.querySelectorAll("h1, .count").forEach((el) => brand.appendChild(el));
       head.appendChild(brand);
-      if (h2) { const t = document.createElement("p"); t.className = "kd-hero-sub"; t.textContent = h2.textContent; head.appendChild(t); h2.closest(".hero").setAttribute("aria-label", "Simulators"); h2.hidden = true; }
-      // The long description stays in the card below; the scene keeps the wordmark and the tagline.
+      if (h2) { const t = document.createElement("p"); t.className = "kd-hero-title"; t.textContent = h2.textContent; head.appendChild(t); h2.closest(".hero").setAttribute("aria-label", "Simulators"); h2.hidden = true; }
+      if (p) { const t = document.createElement("p"); t.className = "kd-hero-sub"; t.textContent = p.textContent; head.appendChild(t); p.hidden = true; }
       const k = document.querySelector(".hero-kicker"); if (k) k.style.display = "none";
       // The sun starts low and rises as the page scrolls up.
       let raf = 0;
