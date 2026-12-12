@@ -5,7 +5,7 @@
    on the home page it is the focal point and the sun rises as you scroll. Warm cream surfaces,
    white tiles, one coral accent and a pale yellow highlight. Phones get a tab bar along the bottom.
    ========================================================================== */
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fredoka:wght@600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&display=swap");
 
 /* Page changes slide the content sheet while the scene stays put (browsers with cross-page view transitions). */
 @view-transition { navigation: auto; }
@@ -181,12 +181,18 @@ input, select { border-radius: 12px; }
 }
 /* "Event Value Simulators" + "made for" sit inside a line-art cloud, like the ones in the sky */
 /* lock-screen style wordmark: a small line, one huge main word, a tiny date line, all in one dusty ink */
-.kd-home .page-head .kd-brand { display: flex; flex-direction: column; align-items: center; gap: 10px; color: #6e4b40; }
-.kd-home .page-head h1 { display: flex; flex-direction: column; align-items: center; margin: 0; line-height: 1; color: inherit; }
-.kd-home .page-head h1 .kd-w1 { font-size: clamp(20px, 2.2vw, 26px); font-weight: 600; letter-spacing: -.005em; }
-.kd-home .page-head h1 .kd-w2 { font-size: clamp(64px, 9vw, 112px); font-weight: 700; letter-spacing: -.035em; line-height: .92; margin-top: 2px; text-transform: uppercase; }
-.kd-home .page-head .count { padding: 0; border: 0; font-size: clamp(13px, 1.2vw, 15px); font-weight: 500; color: #8f6f63; }
-.kd-home .page-head .count b { color: inherit; font-weight: 600; }
+.kd-home .page-head .kd-brand { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.kd-home .page-head h1 { display: flex; flex-direction: column; align-items: center; margin: 0; line-height: 1; }
+/* soft italic serif, in the scene's outline colour */
+.kd-home .page-head h1 .kd-w1 { font: italic 600 clamp(24px, 2.6vw, 32px)/1 "Fraunces", Georgia, serif; font-variation-settings: "SOFT" 100; color: #c4603f; letter-spacing: -.01em; }
+/* rounded display word: cloud-cream fill with the line-art outline and a little pressed shadow */
+.kd-home .page-head h1 .kd-w2 {
+  font: 700 clamp(66px, 9.5vw, 118px)/.95 "Fredoka", "Outfit", sans-serif; letter-spacing: .01em; text-transform: uppercase; margin-top: 4px;
+  color: #fff8ee; -webkit-text-stroke: 2.5px #c4603f; paint-order: stroke fill;
+  text-shadow: 0 5px 0 #f4bfa3, 0 10px 24px rgba(196, 96, 63, .18);
+}
+.kd-home .page-head .count { padding: 5px 14px; border: 0; border-radius: 999px; font-size: clamp(12.5px, 1.1vw, 14px); font-weight: 500; color: #9a5a44; background: rgba(255, 248, 238, .75); box-shadow: inset 0 0 0 1px rgba(196, 96, 63, .35); }
+.kd-home .page-head .count b { color: #c4603f; font-weight: 600; }
 /* desktop-only extra clouds; they drift apart and fade as you scroll */
 .kd-clouds { display: none; }
 @media (min-width: 900px) {
