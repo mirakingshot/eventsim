@@ -359,3 +359,70 @@ input, select { border-radius: 12px; }
 @keyframes kd-pop-tr { from { opacity: 0; transform: scale(.85) translateY(-6px); } }
 @media (max-width: 380px) { .goal-tabs button { padding: 10px 4px; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .wish-pill, .wp-more { animation: kd-fade .2s ease; } }
+
+/* ==========================================================================
+   Dock + price-icon styles on trial (html[data-dock], set by kingdom.js from ?dock=a|b|c)
+   ========================================================================== */
+/* price icons */
+:root[data-dock] .wp-coin { font-size: 0; background-size: 100% 100%; box-shadow: none; border-radius: 0; width: 32px; height: 32px; }
+:root[data-dock="a"] .wp-coin { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M11 7c1.5 2 8.5 2 10 0l-2.2 4.2h-5.6z' fill='%23d99a28'/%3E%3Cpath d='M13 11h6c5.5 3 8 7.5 8 11.5 0 4-3.6 6.5-11 6.5S5 26.5 5 22.5c0-4 2.5-8.5 8-11.5z' fill='%23f5c35a'/%3E%3Cpath d='M12.5 11.2h7' stroke='%23b0711a' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9 20c1-3 3-5 5-6' stroke='%23ffe7a3' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3Ctext x='16' y='25' font-family='Georgia' font-weight='700' font-size='9' text-anchor='middle' fill='%237a4c00'%3E%24%3C/text%3E%3C/svg%3E"); }
+:root[data-dock="b"] .wp-coin { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d99a28'/%3E%3Ccircle cx='16' cy='15' r='13' fill='%23f5c35a'/%3E%3Ccircle cx='16' cy='15' r='10' fill='none' stroke='%23d99a28' stroke-width='1.2' stroke-dasharray='2 2'/%3E%3Cpath d='M10 19l-1-8 4 3 3-5 3 5 4-3-1 8z' fill='%23b0711a'/%3E%3Ccircle cx='9' cy='10.5' r='1.3' fill='%23b0711a'/%3E%3Ccircle cx='16' cy='8.5' r='1.3' fill='%23b0711a'/%3E%3Ccircle cx='23' cy='10.5' r='1.3' fill='%23b0711a'/%3E%3C/svg%3E"); }
+:root[data-dock="c"] .wp-coin { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 5h14l6 8-13 15L3 13z' fill='%23f2836b'/%3E%3Cpath d='M3 13h26L16 28z' fill='%23d9604d'/%3E%3Cpath d='M9 5l3 8 4-8 4 8 3-8' fill='none' stroke='%23ffd0c2' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M12 13l4 15 4-15' fill='none' stroke='%23ffb09e' stroke-width='1.2'/%3E%3Cpath d='M10 7.5l1.5 3' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+
+@media (max-width: 900px) {
+  /* A · Parchment ribbon: cream bar with a gold trim, a red wax-seal castle button, a little banner over the page you're on */
+  :root[data-dock="a"] .kd-dock {
+    background: linear-gradient(180deg, #fff9ee, #fbecd2); border: 1.5px solid #ecc98a;
+    box-shadow: 0 12px 30px rgba(120, 80, 20, .22), inset 0 0 0 3px #fff9ee, inset 0 0 0 4px rgba(236, 201, 138, .6);
+    border-radius: 18px; backdrop-filter: none;
+  }
+  :root[data-dock="a"] .kd-dock a, :root[data-dock="a"] .kd-dock button { color: #8a6a8f; }
+  :root[data-dock="a"] .kd-dock .on { color: var(--kd-plum); }
+  :root[data-dock="a"] .kd-dock .on::after {
+    content: ""; position: absolute; top: -2px; bottom: auto; width: 16px; height: 9px; border-radius: 0; box-shadow: none; background: var(--kd-sunset);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 60%, 0 100%);
+  }
+  :root[data-dock="a"] .kd-dock .kd-castle {
+    border-radius: 50%; width: 60px; height: 60px; margin-top: -24px;
+    background: radial-gradient(circle at 38% 32%, #e8776c, #c2453f 60%, #9e3330); color: #ffe7c7;
+    box-shadow: 0 8px 18px rgba(158, 51, 48, .45), 0 0 0 4px #fff9ee, 0 0 0 5.5px #ecc98a;
+  }
+  :root[data-dock="a"] .kd-dock .kd-castle::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 1.5px dashed rgba(255, 231, 199, .55); }
+  :root[data-dock="a"] .kd-dock .kd-badge { box-shadow: 0 0 0 2px #fff9ee; }
+
+  /* B · Frosted glass: a light bar, icons only, the page you're on becomes a sunset pill with its name */
+  :root[data-dock="b"] .kd-dock {
+    display: flex; justify-content: space-between; gap: 4px; height: 60px; padding: 0 8px; border-radius: 999px;
+    background: rgba(255, 255, 255, .78); border: 1px solid rgba(255, 255, 255, .9);
+    box-shadow: 0 12px 32px rgba(58, 42, 110, .22);
+  }
+  :root[data-dock="b"] .kd-dock a, :root[data-dock="b"] .kd-dock button { flex: 1 1 0; flex-direction: row; height: 44px; border-radius: 999px; color: #7d739b; gap: 6px; font-size: 12px; }
+  :root[data-dock="b"] .kd-dock span { display: none; }
+  :root[data-dock="b"] .kd-dock .on { flex: 1.8 1 0; color: #fff; background: var(--grad); box-shadow: var(--kd-glow); }
+  :root[data-dock="b"] .kd-dock .on span { display: inline; }
+  :root[data-dock="b"] .kd-dock .on::after { display: none; }
+  :root[data-dock="b"] .kd-dock .kd-castle { width: auto; height: 44px; margin: 0; border-radius: 999px; box-shadow: none; color: #fff; background: linear-gradient(160deg, var(--kd-violet), var(--kd-plum)); }
+  :root[data-dock="b"] .kd-dock .kd-castle svg { width: 22px; height: 22px; }
+  :root[data-dock="b"] .kd-dock .kd-badge { top: 4px; left: calc(50% + 6px); }
+
+  /* C · Castle wall: edge-to-edge stone wall with battlements, the menu is the gate in the middle */
+  :root[data-dock="c"] { --kd-dock: 68px; }
+  :root[data-dock="c"] .kd-dock {
+    left: 0; right: 0; bottom: 0; height: calc(64px + env(safe-area-inset-bottom)); padding: 4px 8px env(safe-area-inset-bottom); border-radius: 0;
+    background: linear-gradient(180deg, #3d2d74, #2a1f52); box-shadow: 0 -8px 24px rgba(20, 10, 50, .25);
+  }
+  :root[data-dock="c"] .kd-dock::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 11px; background: #3d2d74;
+    -webkit-mask: repeating-linear-gradient(90deg, #000 0 18px, transparent 18px 30px); mask: repeating-linear-gradient(90deg, #000 0 18px, transparent 18px 30px);
+  }
+  :root[data-dock="c"] .kd-dock a, :root[data-dock="c"] .kd-dock button { color: rgba(255, 231, 199, .6); }
+  :root[data-dock="c"] .kd-dock .on { color: var(--kd-gold); }
+  :root[data-dock="c"] .kd-dock .on::after { bottom: auto; top: -4px; width: 22px; height: 3px; border-radius: 2px; }
+  :root[data-dock="c"] .kd-dock .kd-castle {
+    width: 62px; height: 70px; margin: -22px auto 0; border-radius: 31px 31px 6px 6px; color: var(--kd-gold);
+    background: linear-gradient(180deg, #5a4499, #2a1f52); box-shadow: inset 0 0 0 3px #6b55b0, 0 -6px 18px rgba(20, 10, 50, .3);
+  }
+  :root[data-dock="c"] .kd-dock .kd-castle::after { content: ""; position: absolute; bottom: 8px; left: 50%; width: 22px; height: 2px; margin-left: -11px; background: rgba(245, 195, 90, .5); border-radius: 1px; }
+  :root[data-dock="c"] .kd-dock .kd-castle span { display: block; color: rgba(255, 231, 199, .7); font-size: 9.5px; }
+  :root[data-dock="c"] .kd-dock .kd-badge { box-shadow: 0 0 0 2px #2a1f52; }
+}
