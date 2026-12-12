@@ -184,11 +184,11 @@ input, select { border-radius: 12px; }
 /* "Event Simulators" as a coral ribbon banner with notched tails */
 .kd-home .page-head h1 {
   position: relative; margin: 0 26px; padding: 8px 22px 9px; font-size: 15px; font-weight: 700; line-height: 1;
-  letter-spacing: .22em; text-transform: uppercase; color: #fff; background: var(--kd-primary);
-  border-radius: 4px; box-shadow: 0 6px 16px rgba(199, 74, 39, .25);
+  letter-spacing: .22em; text-transform: uppercase; color: var(--kd-primary-ink); background: #ffe9dc;
+  border-radius: 4px; box-shadow: 0 4px 12px rgba(160, 90, 50, .1);
 }
 .kd-home .page-head h1::before, .kd-home .page-head h1::after {
-  content: ""; position: absolute; top: 7px; width: 30px; height: 100%; z-index: -1; background: var(--kd-primary-ink);
+  content: ""; position: absolute; top: 7px; width: 30px; height: 100%; z-index: -1; background: #eebda2;
 }
 .kd-home .page-head h1::before { left: -22px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 10px 50%); }
 .kd-home .page-head h1::after { right: -22px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%); }
