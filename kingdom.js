@@ -78,7 +78,7 @@
       // Third line of the wordmark: "made for #1584 · today's date" (UTC, the game's server time).
       const count = brand.querySelector(".count");
       if (count) { const d = document.createElement("span"); d.className = "kd-date"; d.textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).replace(",", ""); count.append(" · ", d); }
-      if (h2) { const t = document.createElement("p"); t.className = "kd-hero-sub"; t.textContent = h2.textContent; head.appendChild(t); h2.closest(".hero").setAttribute("aria-label", "Simulators"); h2.hidden = true; }
+      if (h2) { h2.closest(".hero").setAttribute("aria-label", "Simulators"); h2.hidden = true; }
       const k = document.querySelector(".hero-kicker"); if (k) k.style.display = "none";
       // Extra drifting clouds fill the wide sky on desktop (CSS hides them on phones).
       const puff = '<svg viewBox="0 0 92 30"><path d="M10 27h70c8 0 12-6 8-12-3-5-10-6-14-3-2-8-12-12-20-8-4-6-14-7-19-1-5-1-12 2-12 8-6 0-9 4-7 9 1 4 4 7 8 7z" fill="#fff8ee" stroke="#c4603f" stroke-width="1.3" stroke-linejoin="round"/><path d="M2 27h8" stroke="#c4603f" stroke-width="1.3" stroke-linecap="round"/></svg>';
@@ -96,7 +96,7 @@
       // Phones: keep the scene below the headline text, so short screens get a taller sky instead of overlap.
       const fit = () => {
         if (innerWidth >= 900) { main.style.removeProperty("--kd-home-sky"); main.style.removeProperty("--kd-home-head"); return; }
-        const last = head.querySelector(".kd-hero-sub") || head; const top = main.getBoundingClientRect().top;
+        const last = head.querySelector(".kd-brand") || head; const top = main.getBoundingClientRect().top;
         const text = last.getBoundingClientRect().bottom - top, base = innerHeight * 0.8;
         const svgH = Math.min(base, innerWidth * 1.25), sky = Math.max(base, text + svgH * 0.72 + 12);
         main.style.setProperty("--kd-home-sky", Math.round(sky) + "px");
