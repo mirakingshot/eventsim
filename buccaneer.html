@@ -693,7 +693,7 @@
       </div>
       <div class="goal-tabs" role="tablist" aria-label="Kind of goal">
         <button type="button" role="tab" id="tabShop" aria-controls="paneShop" aria-selected="true">Budget <b id="tabShopN"></b></button>
-        <button type="button" role="tab" id="tabCustom" aria-controls="paneCustom" aria-selected="false">Custom <b id="tabCustomN"></b></button>
+        <button type="button" role="tab" id="tabCustom" aria-controls="paneCustom" aria-selected="false">Shop <b id="tabCustomN"></b></button>
       </div>
       <div id="paneShop" role="tabpanel" aria-labelledby="tabShop">
         <div class="cart-head">
@@ -732,6 +732,7 @@
       </div>
       <div id="paneCustom" role="tabpanel" aria-labelledby="tabCustom" hidden>
         <p class="pane-hint">Pick exactly how many of each Emporium item you want. Best value first. The price pill at the top right shows what your picks cost in Corsair Key Packs, on average with your luck. Tap it for details.</p>
+        <div class="custom-tools" role="group" aria-label="Shop tools"><button type="button" class="ghost" id="customMax">Max all</button><button type="button" class="ghost" id="customClear">Clear</button><button type="button" class="ghost" id="customEdit" aria-haspopup="dialog">Edit shop</button></div>
         <div id="customGrid" class="cart-grid custom-grid"></div>
         <div class="cart-total" id="customTotal"></div>
       </div>
@@ -991,14 +992,14 @@
     pill.hidden = !on;
     if (!on) return;
     const main = !p.reachable ? "Out of reach" : p.addUSD ? `≈ ${usd(p.addUSD)}` : "Free with your keys";
-    $("wpToggle").setAttribute("aria-label", `Your custom picks: ${main}. Tap for details`);
+    $("wpToggle").setAttribute("aria-label", `Your shop picks: ${main}. Tap for details`);
     if ($("wpMain").textContent !== main) {
       $("wpMain").textContent = main;
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) $("wpMain").animate([{ transform: "scale(1.18)", color: "#f5c35a" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
     }
     const picks = shop().filter((s) => Math.min(state.cart[s.key] || 0, s.limit) > 0);
     const tiers = p.reachable ? BB.PACKS.map((pk, i) => ({ pk, n: p.add[i] })).filter((x) => x.n > 0) : [];
-    $("wpMore").innerHTML = `<p class="wp-k">Your custom picks</p><ul class="wp-list">` +
+    $("wpMore").innerHTML = `<p class="wp-k">Your shop picks</p><ul class="wp-list">` +
       picks.map((s) => { const n = Math.min(state.cart[s.key], s.limit); return `<li>${itemIcon(s.item)}<span>${fmt(n * s.qty)} ${s.item}</span><small>${fmt(n * s.price)}</small></li>`; }).join("") + `</ul>` +
       `<div class="wp-row"><span>Pearls needed</span><b>${fmt(need)}</b></div>` +
       (p.reachable && p.addKeys ? `<div class="wp-row"><span>Keys to buy</span><b>${fmt(p.addKeys)}</b></div>` : "") +
@@ -1307,7 +1308,7 @@
         <div class="days">${days.map((d, i) => `<div class="day${d.keys ? "" : " none"}"><b>Day ${i + 1}</b><span class="tiers">${d.keys ? tierList(d.n) : "—"}</span><small>${d.keys ? usd(d.price) : ""}</small></div>`).join("")}</div>
         <div class="note">${fmt(p.addKeys)} keys; about ${fmt(Math.floor(out.pearls - need))} Pearls to spare on average.</div>`;
     }
-    box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">Goal · needs ${fmt(need)} Pearls · ${p.rule.label} · ${BB.luck(state.luck).label.toLowerCase()} luck</div><div class="goal-title">${state.mode === "custom" ? "Your custom picks" : state.budget != null ? `Your items on a ${state.budget ? usd(state.budget) : "free"} budget` : "Emporium wishlist"}</div></div><button class="ghost" type="button" id="clearGoal">Clear</button></div>${body}`;
+    box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">Goal · needs ${fmt(need)} Pearls · ${p.rule.label} · ${BB.luck(state.luck).label.toLowerCase()} luck</div><div class="goal-title">${state.mode === "custom" ? "Your shop picks" : state.budget != null ? `Your items on a ${state.budget ? usd(state.budget) : "free"} budget` : "Emporium wishlist"}</div></div><button class="ghost" type="button" id="clearGoal">Clear</button></div>${body}`;
     $("clearGoal").onclick = clearGoal;
   }
   // "Tiers 1–4", "Tiers 1, 3, 4" or "Tier 2", plus tier 7's count.
@@ -1462,6 +1463,10 @@
   $("bankedPearls").addEventListener("input", update);
   $("clearGoal2").addEventListener("click", clearGoal);
   $("editQty").addEventListener("click", openQty);
+  // Shop tab tools: fill every item to its limit, empty the picks, or edit the shop.
+  $("customMax").addEventListener("click", () => { shop().filter((s) => !s.filler).forEach((s) => { state.custom[s.key] = s.limit; }); state.mode = "custom"; state.budget = null; $("budgetOther").value = ""; update(); });
+  $("customClear").addEventListener("click", () => { state.custom = {}; update(); });
+  $("customEdit").addEventListener("click", openQty);
   $("qtySave").addEventListener("click", saveQty);
   $("qtyCancel").addEventListener("click", () => $("qtyDlg").close());
   $("qtyClose").addEventListener("click", () => $("qtyDlg").close());

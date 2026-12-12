@@ -656,7 +656,7 @@
       </div>
       <div class="goal-tabs" role="tablist" aria-label="Kind of goal">
         <button type="button" role="tab" id="tabShop" aria-controls="paneShop" aria-selected="true">Budget <b id="tabShopN"></b></button>
-        <button type="button" role="tab" id="tabCustom" aria-controls="paneCustom" aria-selected="false">Custom <b id="tabCustomN"></b></button>
+        <button type="button" role="tab" id="tabCustom" aria-controls="paneCustom" aria-selected="false">Shop <b id="tabCustomN"></b></button>
       </div>
       <div id="paneShop" role="tabpanel" aria-labelledby="tabShop">
         <div class="cart-head">
@@ -690,6 +690,7 @@
       </div>
       <div id="paneCustom" role="tabpanel" aria-labelledby="tabCustom" hidden>
         <p class="pane-hint">Pick exactly how many of each shop item you want. Best value first. The price pill at the top right shows what your picks cost in coin packs. Tap it for details.</p>
+        <div class="custom-tools" role="group" aria-label="Shop tools"><button type="button" class="ghost" id="customMax">Max all</button><button type="button" class="ghost" id="customClear">Clear</button><button type="button" class="ghost" id="customEdit" aria-haspopup="dialog">Edit shop</button></div>
         <div id="customGrid" class="cart-grid custom-grid"></div>
         <div class="cart-total" id="customTotal"></div>
       </div>
@@ -995,13 +996,13 @@
     pill.hidden = !on;
     if (!on) return;
     const main = plan.have >= plan.need ? "Free with what you have" : plan.buy ? `≈ ${usd(plan.buy.price)}` : "Out of reach";
-    $("wpToggle").setAttribute("aria-label", `Your custom picks: ${main}. Tap for details`);
+    $("wpToggle").setAttribute("aria-label", `Your shop picks: ${main}. Tap for details`);
     if ($("wpMain").textContent !== main) {
       $("wpMain").textContent = main;
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) $("wpMain").animate([{ transform: "scale(1.18)", color: "#f5c35a" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
     }
     const picks = shopSorted().filter((s) => state.cart[s.id] > 0), buy = plan.have < plan.need && plan.buy;
-    $("wpMore").innerHTML = `<p class="wp-k">Your custom picks</p><ul class="wp-list">` +
+    $("wpMore").innerHTML = `<p class="wp-k">Your shop picks</p><ul class="wp-list">` +
       picks.map((s) => `<li>${itemIcon(s.item)}<span>${fmt(state.cart[s.id] * s.qty)} ${s.item}</span><small>${fmt(state.cart[s.id] * s.coins)}</small></li>`).join("") + `</ul>` +
       `<div class="wp-row"><span>Coins needed</span><b>${fmt(plan.need)}</b></div>` +
       `<div class="wp-row"><span>You have</span><b>${fmt(plan.have)}</b></div>` +
@@ -1066,6 +1067,7 @@
     state.preset = presetOf(list);
     state.shop = state.preset === "default" ? null : AS.plainShop(AS.SHOP);
     Object.keys(state.cart).forEach((id) => { const s = AS.SHOP.find((x) => x.id === id); if (!s) delete state.cart[id]; else state.cart[id] = Math.min(state.cart[id], s.limit); });
+    Object.keys(state.custom).forEach((id) => { const s = AS.SHOP.find((x) => x.id === id); if (!s) delete state.custom[id]; else state.custom[id] = Math.min(state.custom[id], s.limit); });
     $("qtyDlg").close();
     shopLabel(); renderCart(); fillShop(); update();
   }
@@ -1179,7 +1181,7 @@
       ${days.length ? `<h3 style="margin:14px 0 6px">Day by day</h3><ul class="buy-list">${days.map((d) => `<li><span><b>Day ${d.day}${d.day === base.day ? " (today)" : ""}</b> · ${d.packs.map((x) => `${x.n > 1 ? x.n + "× " : ""}${x.name.replace(/ Adventure Coin Pack/, "")}`).join(", ")}</span><span>${usd(d.price)}</span></li>`).join("")}</ul>` : ""}
       <div class="note">These packs add ${fmt(plan.buy.coins)} coins and ${fmt(plan.buy.coins)} points; the points can unlock milestone coins too.</div>`;
     }
-    box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">Goal · needs ${fmt(need)} Adventure Coins</div><div class="goal-title">${state.mode === "custom" ? "Your custom picks" : state.budget != null ? `Your items on a ${state.budget ? usd(state.budget) : "free"} budget` : "Shop wishlist"}</div></div><button class="ghost" type="button" id="clearGoal">Clear</button></div>${body}`;
+    box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">Goal · needs ${fmt(need)} Adventure Coins</div><div class="goal-title">${state.mode === "custom" ? "Your shop picks" : state.budget != null ? `Your items on a ${state.budget ? usd(state.budget) : "free"} budget` : "Shop wishlist"}</div></div><button class="ghost" type="button" id="clearGoal">Clear</button></div>${body}`;
     $("clearGoal").onclick = clearGoal;
   }
   function clearGoal() { state.cart = {}; state.prefs = {}; state.custom = {}; state.mode = "budget"; state.budget = null; $("budgetOther").value = ""; update(); }
@@ -1303,6 +1305,10 @@
   $("shopItem").addEventListener("change", update);
   $("clearGoal2").addEventListener("click", clearGoal);
   $("editQty").addEventListener("click", openQty);
+  // Shop tab tools: fill every item to its limit, empty the picks, or edit the shop.
+  $("customMax").addEventListener("click", () => { AS.SHOP.forEach((s) => { state.custom[s.id] = s.limit; }); state.mode = "custom"; state.budget = null; $("budgetOther").value = ""; update(); });
+  $("customClear").addEventListener("click", () => { state.custom = {}; update(); });
+  $("customEdit").addEventListener("click", openQty);
   $("qtySave").addEventListener("click", saveQty);
   $("qtyCancel").addEventListener("click", () => $("qtyDlg").close());
   $("qtyClose").addEventListener("click", () => $("qtyDlg").close());

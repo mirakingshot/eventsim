@@ -328,6 +328,28 @@
   .ci-name .item-ic { width: 26px; height: 26px; margin: 0; flex: none; }
   .ct-name { display: flex; align-items: center; gap: 6px; }
   .ct-ic { width: 26px; height: 26px; object-fit: contain; flex: none; }
+  .qty-dlg { width: min(520px, 92vw); max-height: 86vh; padding: 0; border: 0; border-radius: 18px; background: var(--panel, #fff); color: var(--ink); box-shadow: 0 24px 60px rgba(40, 30, 10, .3); }
+  .qty-dlg[open] { display: flex; flex-direction: column; }
+  .qty-dlg::backdrop { background: rgba(30, 25, 15, .45); }
+  .qty-dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px 0; }
+  .qty-dlg-head h2 { margin: 0; font-size: 18px; }
+  .qty-dlg > .note { margin: 6px 20px 10px; }
+  .qty-x { font-size: 22px; line-height: 1; width: 32px; height: 32px; padding: 0; border-radius: 50%; background: transparent; color: var(--muted); border: 0; box-shadow: none; }
+  .qty-x:hover { background: var(--stone); color: var(--ink); }
+  .qty-rows { overflow-y: auto; padding: 0 20px; display: grid; gap: 4px; }
+  .qty-row, .qty-cols { display: grid; grid-template-columns: 26px minmax(0, 1fr) 76px 64px 76px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .qty-cols { margin: 0 20px; padding: 0 0 4px; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .qty-cols span:nth-child(n+3) { text-align: right; }
+  .qty-lim { display: flex; align-items: center; gap: 3px; }
+  .qty-lim small { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .cart-tools { display: flex; align-items: center; gap: 8px; }
+  .cart-tools .note { margin: 0; font-size: 11.5px; }
+  .qty-ic { width: 26px; height: 26px; display: grid; place-items: center; }
+  .qty-name { font-size: 13px; font-weight: 600; display: flex; flex-direction: column; }
+  .qty-name small { font-size: 11px; font-weight: 400; color: var(--muted); }
+  .qty-row input { width: 100%; font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); text-align: right; }
+  .qty-dlg-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 20px 18px; }
+
 </style>
 <style>
   /* left-column panels become an equal-width top row; results go full width below */
@@ -592,7 +614,7 @@
       </div>
       <div class="goal-tabs" role="tablist" aria-label="Kind of goal">
         <button type="button" role="tab" id="tabShop" aria-controls="paneShop" aria-selected="true">Budget <b id="tabShopN"></b></button>
-        <button type="button" role="tab" id="tabCustom" aria-controls="paneCustom" aria-selected="false">Custom <b id="tabCustomN"></b></button>
+        <button type="button" role="tab" id="tabCustom" aria-controls="paneCustom" aria-selected="false">Shop <b id="tabCustomN"></b></button>
         <button type="button" role="tab" id="tabMs" aria-controls="paneMs" aria-selected="false">Milestone <b id="tabMsN"></b></button>
       </div>
       <div id="paneShop" role="tabpanel" aria-labelledby="tabShop">
@@ -613,6 +635,17 @@
       </div>
       <div id="paneCustom" role="tabpanel" aria-labelledby="tabCustom" hidden>
         <p class="pane-hint">Pick exactly how many of each shop item you want. Best value first. The price pill at the top right shows what your picks cost in packs. Tap it for details.</p>
+        <div class="custom-tools" role="group" aria-label="Shop tools"><button type="button" class="ghost" id="customMax">Max all</button><button type="button" class="ghost" id="customClear">Clear</button><button type="button" class="ghost" id="customEdit" aria-haspopup="dialog">Edit shop</button></div>
+        <dialog id="qtyDlg" class="qty-dlg" aria-labelledby="qtyTitle">
+          <div class="qty-dlg-head"><h2 id="qtyTitle">Edit shop</h2><button type="button" class="qty-x" id="qtyClose" aria-label="Close">×</button></div>
+          <p class="note">Shops differ by server. Change any amount, cost or limit; it's saved on this device.</p>
+          <div class="qty-cols" aria-hidden="true"><span></span><span>Item</span><span>Per buy</span><span>Vouchers</span><span>Limit</span></div>
+          <div class="qty-rows" id="qtyRows"></div>
+          <div class="qty-dlg-foot">
+            <button type="button" class="ghost" id="qtyReset">Reset to default</button>
+            <span><button type="button" class="ghost" id="qtyCancel">Cancel</button> <button type="button" id="qtySave">Save</button></span>
+          </div>
+        </dialog>
         <div id="customGrid" class="cart-grid custom-grid"></div>
         <div class="cart-total" id="customTotal"></div>
       </div>
@@ -925,7 +958,13 @@
   }
 
   // ---------- data from the value guide ----------
-  const data = { values: AJ.VALUES_SNAPSHOT, shop: AJ.SHOP_SNAPSHOT, live: false, error: null };
+  const data = { values: AJ.VALUES_SNAPSHOT, shop: AJ.SHOP_SNAPSHOT, base: AJ.SHOP_SNAPSHOT, live: false, error: null };
+  // The player's own shop edits (amount, cost, limit per item) sit on top of the sheet's shop.
+  function applyShopEdits() {
+    const ed = state.shopEdits || {};
+    data.shop = data.base.map((s) => (ed[s.item] ? { ...s, ...ed[s.item] } : s));
+  }
+  applyShopEdits();
   const perVoucher = (s) => { const v = data.values[s.item]; return v ? (v.unit * s.qty) / s.tokens : 0; };
   const shopSorted = () => data.shop.slice().sort((a, b) => perVoucher(b) - perVoucher(a));
   function fillShop() {
@@ -947,7 +986,7 @@
       }));
       const vm = AJ.parseValues(v), sh = AJ.parseShop(s);
       if (!Object.keys(vm).length) throw new Error("empty sheet");
-      data.values = vm; if (sh.length) data.shop = sh; data.live = true;
+      data.values = vm; if (sh.length) data.base = sh; applyShopEdits(); data.live = true;
     } catch (e) { data.error = e.message || String(e); }
     fillShop(); update();
   }
@@ -1003,9 +1042,9 @@
     if (cp) {
       const buy = cp.brews > have ? AJ.cheapest(pc, cp.brews - have) : null;
       const main = cp.brews <= have ? "Free with what you have" : buy ? `≈ ${usd(buy.price)}` : "Out of reach";
-      $("wpToggle").setAttribute("aria-label", `Your custom picks: ${main}. Tap for details`);
+      $("wpToggle").setAttribute("aria-label", `Your shop picks: ${main}. Tap for details`);
       const picks = shopSorted().filter((s) => state.cart[s.item] > 0);
-      $("wpMore").innerHTML = `<p class="wp-k">Your custom picks</p><ul class="wp-list">` +
+      $("wpMore").innerHTML = `<p class="wp-k">Your shop picks</p><ul class="wp-list">` +
         picks.map((s) => `<li>${itemIcon(s.item)}<span>${fmt(state.cart[s.item] * s.qty)} ${s.item}</span><small>${fmt(state.cart[s.item] * s.tokens)}</small></li>`).join("") + `</ul>` +
         `<div class="wp-row"><span>Vouchers</span><b>${fmt(cp.vouchers)}</b></div>` +
         `<div class="wp-row"><span>Brews needed</span><b>${fmt(cp.brews)}</b></div>` +
@@ -1078,7 +1117,7 @@
     const why = plan.parts.map((x) => x.kind === "cart"
       ? `<div class="goal-sub"><span>Wishlist: ${fmt(x.vouchers)} vouchers = ${fmt(x.orders)} orders</span><span>${fmt(x.brews)} brews</span></div>`
       : `<div class="goal-sub"><span>Milestone: ${msLabel(x.m)}</span><span>${fmt(x.brews)} brews</span></div>`).join("");
-    const title = plan.parts.map((x) => (x.kind === "cart" ? (state.mode === "custom" ? "Your custom picks" : state.budget != null ? `Your items on a ${state.budget ? usd(state.budget) : "free"} budget` : "Shop wishlist") : `${fmt(x.brews)} brews milestone`)).join(" + ");
+    const title = plan.parts.map((x) => (x.kind === "cart" ? (state.mode === "custom" ? "Your shop picks" : state.budget != null ? `Your items on a ${state.budget ? usd(state.budget) : "free"} budget` : "Shop wishlist") : `${fmt(x.brews)} brews milestone`)).join(" + ");
     let body;
     if (plan.short <= 0) body = `<div class="goal-line"><span class="ok">✓ Already covered</span> with your ${fmt(plan.need - plan.short)} brews. Nothing more to buy.</div>`;
     else if (!plan.buy) body = `<div class="goal-line">Out of reach: you'd need ${fmt(plan.short)} more brews, more than every pack still on sale gives.</div>`;
@@ -1257,6 +1296,33 @@
   document.addEventListener("click", (e) => { if (!$("wpMore").hidden && !$("wishPill").contains(e.target)) { $("wpMore").hidden = true; $("wpToggle").setAttribute("aria-expanded", "false"); } });
   $("tabShop").onclick = () => showTab("shop");
   $("tabCustom").onclick = () => showTab("custom");
+  // Shop tab tools: fill every item to its limit, empty the picks, or edit the shop.
+  $("customMax").addEventListener("click", () => { data.shop.forEach((s) => { state.custom[s.item] = s.limit; }); state.mode = "custom"; state.budget = null; $("budgetOther").value = ""; update(); });
+  $("customClear").addEventListener("click", () => { state.custom = {}; update(); });
+  function drawShopRows(list) {
+    const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    const num = (v, k, label) => `<input type="number" min="1" step="1" value="${v}" data-k="${k}" aria-label="${esc(label)}">`;
+    $("qtyRows").innerHTML = list.map((s) =>
+      `<div class="qty-row" data-item="${esc(s.item)}"><span class="qty-ic">${itemIcon(s.item, "ct-ic")}</span><span class="qty-name">${esc(s.item)}</span>` +
+      num(s.qty, "qty", s.item + " per purchase") + num(s.tokens, "tokens", s.item + " cost in vouchers") + num(s.limit, "limit", s.item + " limit") + `</div>`).join("");
+  }
+  $("customEdit").addEventListener("click", () => { drawShopRows(data.shop); $("qtyDlg").showModal(); $("qtyRows").scrollTop = 0; });
+  $("qtyReset").addEventListener("click", () => drawShopRows(data.base));
+  $("qtySave").addEventListener("click", () => {
+    const ed = {};
+    $("qtyRows").querySelectorAll(".qty-row").forEach((r) => {
+      const item = r.dataset.item, base = data.base.find((x) => x.item === item); if (!base) return;
+      const v = (k) => Math.max(1, Math.floor(+r.querySelector(`[data-k="${k}"]`).value) || 1);
+      const row = { qty: v("qty"), tokens: v("tokens"), limit: v("limit") };
+      if (row.qty !== base.qty || row.tokens !== base.tokens || row.limit !== base.limit) ed[item] = row;
+    });
+    state.shopEdits = ed; applyShopEdits();
+    [state.custom, state.cart].forEach((m) => Object.keys(m).forEach((k) => { const s = data.shop.find((x) => x.item === k); if (!s) delete m[k]; else m[k] = Math.min(m[k], s.limit); }));
+    $("qtyDlg").close(); fillShop(); update();
+  });
+  $("qtyCancel").addEventListener("click", () => $("qtyDlg").close());
+  $("qtyClose").addEventListener("click", () => $("qtyDlg").close());
+  $("qtyDlg").addEventListener("click", (e) => { if (e.target === $("qtyDlg")) $("qtyDlg").close(); });
   $("tabMs").onclick = () => showTab("ms");
   if (state.mode === "custom" && Object.keys(state.custom).length) showTab("custom");
   if (state.msGoal && !Object.values(state.cart).some((n) => n > 0)) showTab(true);

@@ -413,3 +413,7 @@ body:not(.kd-home) .page-title .count { display: none; }
 /* event pills ("5-day event", "Hero Gear"): the cream pill with a coral edge */
 body:not(.kd-home) .sub-head .tag { background: rgba(255, 248, 238, .85); color: #9a5a44; font-weight: 500; box-shadow: inset 0 0 0 1px rgba(196, 96, 63, .35); }
 body:not(.kd-home) .sub-head h2 { font-family: "Fredoka", "Outfit", sans-serif; font-weight: 600; color: #6e4b40; letter-spacing: .005em; }
+/* Shop tab tools: Max all · Clear · Edit shop */
+.custom-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.custom-tools button { font-size: 13px; padding: 7px 14px; min-height: 36px; }
+.custom-tools #customEdit { margin-left: auto; }
