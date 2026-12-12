@@ -86,11 +86,11 @@
       [[3, 9, 130, -1], [8, 28, 84, -1], [13, 2, 70, -1], [6, 40, 96, -1], [79, 9, 90, 1], [83, 23, 136, 1], [93, 14, 66, 1], [88, 39, 84, 1]]
         .forEach(([x, y, w, side], i) => { const c = document.createElement("i"); c.className = "d"; c.innerHTML = puff; c.style.cssText = `left:${x}%;top:${y}%;width:${w}px;--side:${side};--d:${22 + i * 3}s`; clouds.appendChild(c); });
       // Phones get their own set, filling the sky between the wordmark and the castle.
-      [[-6, 40, 104, -1], [74, 42, 92, 1], [36, 49, 62, 1], [86, 53, 66, 1], [4, 52, 58, -1]]
+      [[-6, 40, 104, -1], [74, 42, 92, 1], [36, 49, 62, 1], [86, 53, 66, 1], [4, 52, 58, -1], [6, 3, 84, -1], [68, 1.5, 104, 1], [20, 10, 50, -1]]
         .forEach(([x, y, w, side], i) => { const c = document.createElement("i"); c.className = "m"; c.innerHTML = puff; c.style.cssText = `left:${x}%;top:${y}%;width:${w}px;--side:${side};--d:${18 + i * 4}s`; clouds.appendChild(c); });
       // Flapping birds glide slowly across, on every screen size.
       const wing = '<svg viewBox="0 0 24 12"><path class="kd-wing" d="M1 8q5.5-7 11 0q5.5-7 11 0" fill="none" stroke="#c4603f" stroke-width="1.5" stroke-linecap="round"/></svg>';
-      [[22, 44, 20], [29, 42.5, 15], [60, 49, 18], [66, 47.5, 13], [46, 55, 14], [80, 37, 12]]
+      [[22, 44, 20], [29, 42.5, 15], [60, 49, 18], [66, 47.5, 13], [46, 55, 14], [80, 37, 12], [30, 6, 16], [36, 4.5, 12], [86, 10, 13]]
         .forEach(([x, y, w], i) => { const b = document.createElement("i"); b.className = "kd-fly"; b.innerHTML = wing; b.style.cssText = `left:${x}%;top:${y}%;width:${w}px;--f:${(0.5 + (i % 3) * 0.12).toFixed(2)}s;--g:${14 + i * 3}s;animation-delay:${-i * 2.3}s`; clouds.appendChild(b); });
       sky.appendChild(clouds);
       // The sun starts low and rises as the page scrolls up.
