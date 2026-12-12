@@ -635,7 +635,7 @@
       </div>
       <div id="paneCustom" role="tabpanel" aria-labelledby="tabCustom" hidden>
         <p class="pane-hint">Pick exactly how many of each shop item you want. Best value first. The price pill at the top right shows what your picks cost in packs. Tap it for details.</p>
-        <div class="custom-tools" role="group" aria-label="Shop tools"><button type="button" class="ghost" id="customMax">Max all</button><button type="button" class="ghost" id="customClear">Clear</button><button type="button" class="ghost" id="customEdit" aria-haspopup="dialog">Edit shop</button></div>
+        <div class="custom-tools" role="group" aria-label="Shop tools"><button type="button" class="ghost" id="customClear">Clear</button><button type="button" class="ghost" id="customEdit" aria-haspopup="dialog">Edit shop</button></div>
         <dialog id="qtyDlg" class="qty-dlg" aria-labelledby="qtyTitle">
           <div class="qty-dlg-head"><h2 id="qtyTitle">Edit shop</h2><button type="button" class="qty-x" id="qtyClose" aria-label="Close">×</button></div>
           <p class="note">Shops differ by server. Change any amount, cost or limit; it's saved on this device.</p>
@@ -927,6 +927,10 @@
         state.mode = "custom"; state.budget = null; $("budgetOther").value = "";
         update();
       }));
+      const mx = document.createElement("button"); mx.type = "button"; mx.className = "ct-max"; mx.textContent = "Max";
+      mx.setAttribute("aria-label", "Max " + s.item); mx.disabled = n >= s.limit;
+      mx.onclick = () => { state.custom[s.item] = s.limit; state.mode = "custom"; state.budget = null; $("budgetOther").value = ""; update(); };
+      t.querySelector(".stepper").append(mx);
       box.appendChild(t);
     });
     const v = AJ.cartVouchers(data.shop, state.custom);
@@ -1297,7 +1301,6 @@
   $("tabShop").onclick = () => showTab("shop");
   $("tabCustom").onclick = () => showTab("custom");
   // Shop tab tools: fill every item to its limit, empty the picks, or edit the shop.
-  $("customMax").addEventListener("click", () => { data.shop.forEach((s) => { state.custom[s.item] = s.limit; }); state.mode = "custom"; state.budget = null; $("budgetOther").value = ""; update(); });
   $("customClear").addEventListener("click", () => { state.custom = {}; update(); });
   function drawShopRows(list) {
     const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
