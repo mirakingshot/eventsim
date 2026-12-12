@@ -10,45 +10,50 @@
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ease = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-  // ---------- the sky ----------
-  // Fixed-seed random so the stars sit in the same place on every page (no jump between pages).
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  // ---------- the scene: line-art castle among mountains at sunrise ----------
+  // Drawn in an 800×600 box anchored bottom-centre. The sun group (.kd-sun) sits behind the mountains;
+  // CSS moves it down by (1 - --sun), so it rises as --sun goes from 0 to 1.
   function skySVG() {
-    let stars = "";
-    for (let i = 0; i < 46; i++) {
-      const x = (rnd() * 1200).toFixed(0), y = (6 + rnd() * 190).toFixed(0), r = (0.6 + rnd() * 0.9).toFixed(1);
-      stars += `<circle class="kd-star" cx="${x}" cy="${y}" r="${r}" style="animation-delay:${(rnd() * 3.6).toFixed(2)}s"/>`;
-    }
-    const lantern = (x, y, s, d) => `<g class="kd-lantern" style="animation-delay:${d}s"><g transform="translate(${x} ${y}) scale(${s})">
-      <circle r="17" fill="url(#kdGlow)"/><rect x="-6" y="-8" width="12" height="15" rx="4.5" fill="#ffb65c"/>
-      <rect x="-6" y="-8" width="12" height="4" rx="2" fill="#ff9a4a"/><rect x="-2.5" y="7" width="5" height="2" rx="1" fill="#e0703a"/></g></g>`;
-    const flag = (x, y, c) => `<path d="M${x} ${y + 18}V${y}" stroke="#2a1f57" stroke-width="2"/><path class="kd-flag" d="M${x} ${y}h16l-4 4.5 4 4.5H${x}z" fill="${c}"/>`;
-    const win = (x, y) => `<path d="M${x} ${y + 9}v-5a3 3 0 016 0v5z" fill="#ffd27a"/>`;
-    const merlons = (x, y, n, w) => Array.from({ length: n }, (_, i) => `<rect x="${x + i * w * 2}" y="${y}" width="${w}" height="${w}" />`).join("");
-    return `<svg class="kd-stars" viewBox="0 0 1200 200" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">${stars}</svg>
-      <svg class="kd-land" viewBox="0 0 1200 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-      <defs>
-        <radialGradient id="kdGlow"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb65c" stop-opacity="0"/></radialGradient>
-        <mask id="kdMoon"><rect width="1200" height="300" fill="#fff"/><circle cx="992" cy="40" r="20" fill="#000"/></mask>
-      </defs>
-      <circle cx="980" cy="48" r="22" fill="#fff1cf" mask="url(#kdMoon)"/>
-      <circle cx="980" cy="48" r="38" fill="#fff1cf" opacity=".08" mask="url(#kdMoon)"/>
-      ${lantern(640, 70, 0.8, 0)}${lantern(735, 128, 1, 1.6)}${lantern(820, 62, 0.7, 3.1)}${lantern(1170, 132, 0.9, 2.2)}${lantern(540, 120, 0.6, 4)}${lantern(410, 64, 0.55, 5.2)}
-      <path d="M0 238c90-30 170-34 260-16s170 12 260-10 190-28 290-6 170 16 240 0 110-10 150-4v98H0z" fill="#6c52a8" opacity=".55"/>
-      <path d="M560 300c60-44 140-70 250-72 90-2 150 8 220 26 70 18 130 12 170 2v44z" fill="#4b3889"/>
-      <g fill="#30235f">
-        <rect x="905" y="208" width="250" height="92"/>${merlons(905, 200, 13, 10)}
-        <rect x="968" y="160" width="96" height="80"/>${merlons(968, 152, 5, 10)}
-        <rect x="922" y="150" width="34" height="150"/><path d="M915 152l24-46 24 46z"/>
-        <rect x="1080" y="140" width="38" height="160"/><path d="M1073 142l26-50 26 50z"/>
-        <rect x="1002" y="112" width="30" height="60"/><path d="M996 114l21-48 21 48z"/>
+    const L = 'stroke="#c4603f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"';
+    const pine = (x, y, h) => `<path d="M${x} ${y - h}l${-h * 0.32} ${h * 0.55}h${h * 0.16}l${-h * 0.22} ${h * 0.45}h${h * 0.76}l${-h * 0.22} ${-h * 0.45}h${h * 0.16}z" fill="#fde7d0"/>`;
+    const pines = (list) => list.map(([x, y, h]) => pine(x, y, h)).join("");
+    const merlons = (x, y, n, w) => Array.from({ length: n }, (_, i) => `<rect x="${x + i * w * 2}" y="${y - w}" width="${w}" height="${w}" fill="#fff6ea"/>`).join("");
+    const win = (x, y) => `<path d="M${x} ${y + 9}v-6a3 3 0 016 0v6z" fill="#ffd98a"/>`;
+    const flag = (x, y) => `<path d="M${x} ${y}v-16"/><path class="kd-flag" d="M${x} ${y - 16}h14l-3.5 4 3.5 4H${x}z" fill="#ee6c4d"/>`;
+    const cloud = (x, y, s) => `<g class="kd-cloud"><path transform="translate(${x} ${y}) scale(${s})" d="M0 20h70c8 0 12-6 8-12-3-5-10-6-14-3-2-8-12-12-20-8-4-6-14-7-19-1-5-1-12 2-12 8-6 0-9 4-7 9 1 4 4 7 8 7z" fill="#fff8ee"/></g>`;
+    const bird = (x, y, s) => `<path class="kd-bird" d="M${x - 7 * s} ${y}q${3.5 * s} ${-4 * s} ${7 * s} 0q${3.5 * s} ${-4 * s} ${7 * s} 0" fill="none"/>`;
+    return `<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g ${L}>
+      <g class="kd-sun">
+        <circle cx="545" cy="262" r="205" fill="none" stroke-opacity=".18"/>
+        <circle cx="545" cy="262" r="150" fill="none" stroke-opacity=".25"/>
+        <circle cx="545" cy="262" r="105" fill="#fff1d6" fill-opacity=".6" stroke-opacity=".3"/>
+        <circle cx="545" cy="262" r="70" fill="#ffd98a" stroke="none"/>
       </g>
-      ${flag(939, 88, "#f2836b")}${flag(1099, 74, "#f5c35a")}${flag(1017, 48, "#f2836b")}
-      ${win(936, 175)}${win(936, 205)}${win(1096, 165)}${win(1096, 200)}${win(1014, 132)}${win(990, 182)}${win(1036, 182)}
-      <path d="M1000 300v-34a16 16 0 0132 0v34z" fill="#1d1542"/>
-      <path d="M0 300c70-22 150-30 240-20s160 12 220 20z" fill="#40307a" opacity=".8"/>
-    </svg>`;
+      ${cloud(120, 170, 1.1)}${cloud(560, 120, 0.9)}${cloud(470, 215, 0.65)}
+      ${bird(250, 150, 1)}${bird(276, 140, 0.8)}${bird(585, 205, 0.9)}
+      <path d="M0 430L55 360 95 395 150 320 200 375 240 345 300 400 360 360 400 395 450 350 510 400 560 330 620 385 670 340 720 380 765 335 800 360V600H0z" fill="#fde3c9"/>
+      <path d="M150 320l-12 30M560 330l14 32M670 340l-10 26M55 360l10 22" stroke-opacity=".55"/>
+      <path d="M0 600V385L70 300 115 345 185 245 250 350 300 320 375 460V600z" fill="#fbd6b6"/>
+      <path d="M185 245l-22 52 18-8-8 40M185 245l20 60-14-6 6 34M70 300l-14 40 12-6M300 320l-10 30" stroke-opacity=".6" fill="none"/>
+      <path d="M800 600V370L735 290 690 330 615 235 550 345 500 320 425 460V600z" fill="#fbd6b6"/>
+      <path d="M615 235l-20 58 15-7-6 38M615 235l24 54-15-5 8 36M735 290l12 42-12-6M500 320l8 28" stroke-opacity=".6" fill="none"/>
+      <path d="M230 600C280 480 520 480 570 600z" fill="#feead6"/>
+      <g>
+        <rect x="320" y="430" width="160" height="62" fill="#fff6ea"/>${merlons(320, 430, 9, 9)}
+        <rect x="365" y="372" width="70" height="66" fill="#fff6ea"/>${merlons(365, 372, 4, 9)}
+        <rect x="330" y="382" width="26" height="110" fill="#fff6ea"/><path d="M323 384l20-50 20 50z" fill="#f7a77f"/>
+        <rect x="444" y="382" width="26" height="110" fill="#fff6ea"/><path d="M437 384l20-50 20 50z" fill="#f7a77f"/>
+        <rect x="388" y="322" width="24" height="52" fill="#fff6ea"/><path d="M381 324l19-54 19 54z" fill="#f7a77f"/>
+        ${flag(343, 334)}${flag(457, 334)}${flag(400, 270)}
+        ${win(340, 400)}${win(340, 440)}${win(454, 400)}${win(454, 440)}${win(397, 336)}${win(378, 392)}${win(416, 392)}
+        <path d="M388 492v-20a12 12 0 0124 0v20z" fill="#f7a77f"/>
+        <path d="M320 452h160M320 472h160" stroke-opacity=".35"/>
+      </g>
+      ${pines([[30, 545, 40], [58, 540, 52], [92, 548, 38], [122, 538, 56], [156, 550, 36], [186, 545, 44], [214, 555, 30], [250, 560, 26]])}
+      ${pines([[550, 560, 26], [584, 552, 34], [612, 545, 48], [646, 550, 36], [676, 538, 58], [710, 548, 40], [742, 540, 52], [772, 546, 42]])}
+      <path d="M0 600V552C130 530 250 570 400 556S650 528 800 550V600z" fill="#fdf1e4"/>
+      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-opacity=".5" fill="none"/>
+    </g></svg>`;
   }
   function mountSky() {
     const main = document.querySelector("main"), board = document.querySelector(".board");
@@ -56,6 +61,23 @@
     const sky = document.createElement("div");
     sky.className = "kd-sky"; sky.setAttribute("aria-hidden", "true"); sky.innerHTML = skySVG();
     main.prepend(sky);
+    const home = document.body.classList.contains("kd-home");
+    if (home) {
+      // The home page's headline moves up into the scene; the hero card keeps the shortcuts.
+      const head = document.querySelector(".page-head"), h2 = document.querySelector(".hero h2"), p = document.querySelector(".hero > div > p");
+      const brand = document.createElement("div"); brand.className = "kd-brand";
+      head.querySelectorAll("h1, .count").forEach((el) => brand.appendChild(el));
+      head.appendChild(brand);
+      if (h2) { const t = document.createElement("p"); t.className = "kd-hero-title"; t.textContent = h2.textContent; head.appendChild(t); h2.closest(".hero").setAttribute("aria-label", "Simulators"); h2.hidden = true; }
+      if (p) { const t = document.createElement("p"); t.className = "kd-hero-sub"; t.textContent = p.textContent; head.appendChild(t); p.hidden = true; }
+      const k = document.querySelector(".hero-kicker"); if (k) k.style.display = "none";
+      // The sun starts low and rises as the page scrolls up.
+      let raf = 0;
+      const rise = () => { raf = 0; const v = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.36))); sky.style.setProperty("--sun", reduce() ? 1 : v.toFixed(3)); };
+      addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(rise); }, { passive: true });
+      rise();
+      return;
+    }
     const size = () => {
       const h = board.getBoundingClientRect().top - main.getBoundingClientRect().top + 60;
       sky.style.setProperty("--kd-sky-h", Math.max(160, Math.round(h)) + "px");
