@@ -612,7 +612,7 @@
         </details>
       </div>
       <div id="paneCustom" role="tabpanel" aria-labelledby="tabCustom" hidden>
-        <p class="pane-hint">Pick exactly how many of each shop item you want. Best value first. The pill at the bottom shows what your picks cost in packs.</p>
+        <p class="pane-hint">Pick exactly how many of each shop item you want. Best value first. The price pill at the top right shows what your picks cost in packs. Tap it for details.</p>
         <div id="customGrid" class="cart-grid custom-grid"></div>
         <div class="cart-total" id="customTotal"></div>
       </div>
@@ -708,7 +708,10 @@
     </div>
   </div>
 
-  <button type="button" class="wish-pill" id="wishPill" data-go="3" hidden><span class="wp-coin" aria-hidden="true">$</span><span class="wp-text"><small id="wpKicker"></small><b id="wpMain"></b></span><span class="wp-go" aria-hidden="true">Plan →</span></button>
+  <div class="wish-pill" id="wishPill" hidden>
+    <button type="button" class="wp-head" id="wpToggle" aria-expanded="false" aria-controls="wpMore"><span class="wp-coin" aria-hidden="true">$</span><b id="wpMain"></b><span class="wp-chev" aria-hidden="true"></span></button>
+    <div class="wp-more" id="wpMore" hidden></div>
+  </div>
   <button type="button" class="planbar" id="planBar" hidden><span class="pb-text"><small id="pbKicker"></small><b id="pbMain"></b></span><span class="pb-go">See plan</span></button>
 
 
@@ -1000,7 +1003,16 @@
     if (cp) {
       const buy = cp.brews > have ? AJ.cheapest(pc, cp.brews - have) : null;
       const main = cp.brews <= have ? "Free with what you have" : buy ? `≈ ${usd(buy.price)}` : "Out of reach";
-      $("wpKicker").textContent = `Your ${nCart} pick${nCart === 1 ? "" : "s"} · ${fmt(cp.vouchers)} vouchers`;
+      $("wpToggle").setAttribute("aria-label", `Your custom picks: ${main}. Tap for details`);
+      const picks = shopSorted().filter((s) => state.cart[s.item] > 0);
+      $("wpMore").innerHTML = `<p class="wp-k">Your custom picks</p><ul class="wp-list">` +
+        picks.map((s) => `<li>${itemIcon(s.item)}<span>${fmt(state.cart[s.item] * s.qty)} ${s.item}</span><small>${fmt(state.cart[s.item] * s.tokens)}</small></li>`).join("") + `</ul>` +
+        `<div class="wp-row"><span>Vouchers</span><b>${fmt(cp.vouchers)}</b></div>` +
+        `<div class="wp-row"><span>Brews needed</span><b>${fmt(cp.brews)}</b></div>` +
+        `<div class="wp-row"><span>You have</span><b>${fmt(have)}</b></div>` +
+        (buy ? `<ul class="wp-buy">${buyLines(buy)}</ul>` : "") +
+        `<div class="wp-row wp-tot"><span>Est. cost</span><b>${cp.brews <= have ? "Free" : buy ? usd(buy.price) : "Out of reach"}</b></div>` +
+        `<p class="wp-note">${luck().label} luck. Changes as you pick.</p>`;
       if ($("wpMain").textContent !== main) {
         $("wpMain").textContent = main;
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches) $("wpMain").animate([{ transform: "scale(1.18)", color: "#f5c35a" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
@@ -1241,6 +1253,8 @@
       $(tab).setAttribute("aria-selected", String(key === k)); $(pane).hidden = key !== k;
     });
   }
+  $("wpToggle").onclick = (e) => { e.stopPropagation(); const o = $("wpMore").hidden; $("wpMore").hidden = !o; $("wpToggle").setAttribute("aria-expanded", String(o)); };
+  document.addEventListener("click", (e) => { if (!$("wpMore").hidden && !$("wishPill").contains(e.target)) { $("wpMore").hidden = true; $("wpToggle").setAttribute("aria-expanded", "false"); } });
   $("tabShop").onclick = () => showTab("shop");
   $("tabCustom").onclick = () => showTab("custom");
   $("tabMs").onclick = () => showTab("ms");
