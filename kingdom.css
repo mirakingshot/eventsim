@@ -400,3 +400,4 @@ body:not(.kd-home) .kd-sky > svg { opacity: .55; }
 /* bring the wordmark down into the open sky instead of hugging the top edge */
 .kd-home .page-head { padding-top: clamp(56px, 11svh, 110px); }
 @media (min-width: 900px) { .kd-home .page-head { padding-top: clamp(60px, 12svh, 120px); } }
+.btn.green, .btn.amber { box-shadow: var(--shadow-blue) !important; } /* coral buttons get the coral glow, not the old green/amber one */
