@@ -407,6 +407,11 @@ body:not(.kd-home) .kd-sky > svg { opacity: .55; }
 /* ---------- event pages: headers in the same language as the home wordmark ---------- */
 body:not(.kd-home) .kd-sky > svg.kd-hills { opacity: 1; top: auto; bottom: 44px; height: 118px; }
 body:not(.kd-home) .sub-head { padding-bottom: 78px; }
+/* big screens: a taller band of hills so they do not shrink to a thin strip */
+@media (min-width: 2000px) {
+  body:not(.kd-home) .kd-sky > svg.kd-hills { height: clamp(118px, 5.2vw, 210px); }
+  body:not(.kd-home) .sub-head { padding-bottom: calc(clamp(118px, 5.2vw, 210px) - 40px); }
+}
 body:not(.kd-home) .page-title .count { flex: none; width: fit-content; }
 .kd-ev-sky .kd-fly, .kd-ev-sky i { display: block; }
 body:not(.kd-home) .page-title { align-items: center; gap: 12px; }

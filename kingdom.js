@@ -70,13 +70,16 @@ ${front}      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-
     const L = 'stroke="#c4603f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"';
     const pine = (x, y, h) => `<path d="M${x} ${y - h}l${-h * 0.32} ${h * 0.55}h${h * 0.16}l${-h * 0.22} ${h * 0.45}h${h * 0.76}l${-h * 0.22} ${-h * 0.45}h${h * 0.16}z" fill="#fde7d0"/>`;
     const pines = (list) => list.map(([x, y, h]) => pine(x, y, h)).join("");
-    return `<svg class="kd-hills" viewBox="0 0 1600 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g ${L}>
-      <path d="M0 120C160 70 300 80 420 104S700 60 860 84 1160 50 1300 78 1520 70 1600 86V220H0z" fill="#fde3c9"/>
-      <g transform="translate(1180 46)"><rect x="0" y="22" width="44" height="20" fill="#fff6ea"/><rect x="6" y="6" width="9" height="36" fill="#fff6ea"/><rect x="29" y="6" width="9" height="36" fill="#fff6ea"/><path d="M3 7l7-14 7 14zM26 7l7-14 7 14z" fill="#f7a77f"/><path d="M33-7v-8"/><path class="kd-flag" d="M33-15h8l-2 2.5 2 2.5h-8z" fill="#ee6c4d"/></g>
-      <path d="M0 150C200 110 380 120 560 142S900 112 1080 130 1400 108 1600 128V220H0z" fill="#fbd6b6"/>
-      <path d="M0 186C240 160 480 168 720 182S1180 160 1600 176V220H0z" fill="#feead6"/>
+    // Tiles of the 1600-wide band, every other one mirrored so edges meet, so wide screens see more hills instead of zooming in.
+    const tile = `      <path d="M0 120C160 70 300 80 420 104S700 60 860 84 1160 50 1300 78 1520 70 1600 86V220H0z" fill="#fde3c9" stroke="none"/><path d="M0 120C160 70 300 80 420 104S700 60 860 84 1160 50 1300 78 1520 70 1600 86" fill="none"/>
+      <path d="M0 150C200 110 380 120 560 142S900 112 1080 130 1400 108 1600 128V220H0z" fill="#fbd6b6" stroke="none"/><path d="M0 150C200 110 380 120 560 142S900 112 1080 130 1400 108 1600 128" fill="none"/>
+      <path d="M0 186C240 160 480 168 720 182S1180 160 1600 176V220H0z" fill="#feead6" stroke="none"/><path d="M0 186C240 160 480 168 720 182S1180 160 1600 176" fill="none"/>
       ${pines([[90, 152, 34], [118, 148, 44], [146, 154, 30], [470, 142, 32], [498, 138, 42], [980, 132, 30], [1008, 128, 40], [1036, 134, 28], [1380, 120, 34], [1408, 116, 44], [1436, 122, 30]])}
-      ${pines([[300, 182, 30], [326, 178, 38], [760, 184, 28], [1220, 170, 34], [1248, 166, 42], [1540, 176, 30]])}
+      ${pines([[300, 182, 30], [326, 178, 38], [760, 184, 28], [1220, 170, 34], [1248, 166, 42], [1540, 176, 30]])}`;
+    const tiles = [-3, -2, -1, 0, 1, 2, 3].map((k) => `<g transform="${k % 2 ? `matrix(-1 0 0 1 ${1600 * (k + 1)} 0)` : `translate(${1600 * k} 0)`}">${tile}</g>`).join("");
+    return `<svg class="kd-hills" viewBox="-4800 0 11200 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g ${L}>
+      ${tiles}
+      <g transform="translate(1180 46)"><rect x="0" y="22" width="44" height="20" fill="#fff6ea"/><rect x="6" y="6" width="9" height="36" fill="#fff6ea"/><rect x="29" y="6" width="9" height="36" fill="#fff6ea"/><path d="M3 7l7-14 7 14zM26 7l7-14 7 14z" fill="#f7a77f"/><path d="M33-7v-8"/><path class="kd-flag" d="M33-15h8l-2 2.5 2 2.5h-8z" fill="#ee6c4d"/></g>
     </g></svg>`;
   }
   function mountSky() {
