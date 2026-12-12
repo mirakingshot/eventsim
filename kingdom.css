@@ -5,7 +5,7 @@
    on the home page it is the focal point and the sun rises as you scroll. Warm cream surfaces,
    white tiles, one coral accent and a pale yellow highlight. Phones get a tab bar along the bottom.
    ========================================================================== */
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fredoka:wght@600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Dancing+Script:wght@600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fredoka:wght@600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&display=swap");
 
 /* Page changes slide the content sheet while the scene stays put (browsers with cross-page view transitions). */
 @view-transition { navigation: auto; }
@@ -184,8 +184,11 @@ input, select { border-radius: 12px; }
 .kd-home .page-head .kd-brand { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .kd-home .page-head h1 { display: flex; flex-direction: column; align-items: center; margin: 0; line-height: 1; }
 /* soft italic serif, in the scene's outline colour */
-.kd-home .page-head h1 .kd-w1 { display: flex; align-items: center; gap: 12px; font: 600 clamp(30px, 3.2vw, 40px)/1 "Dancing Script", "Fraunces", cursive; color: #c4603f; margin-bottom: -2px; }
-.kd-home .page-head h1 .kd-w1::before, .kd-home .page-head h1 .kd-w1::after { content: ""; width: 26px; height: 7px; background: radial-gradient(circle, #c4603f 2px, transparent 2.5px) center / 7px 7px no-repeat, linear-gradient(#c4603f, #c4603f) center / 100% 1.5px no-repeat; opacity: .7; }
+/* "Mira's KS": spaced small caps under a little line-art crown */
+.kd-home .page-head h1 .kd-w1 { display: flex; flex-direction: column; align-items: center; gap: 5px; margin-bottom: 8px; padding-left: .32em;
+  font: 700 clamp(15px, 1.4vw, 18px)/1 "Fredoka", "Outfit", sans-serif; letter-spacing: .32em; text-transform: uppercase; color: #c4603f; }
+.kd-home .page-head h1 .kd-w1::before { content: ""; width: 32px; height: 17px; margin-left: -.32em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 16'%3E%3Cpath d='M3 14L2 4l7 5 6-8 6 8 7-5-1 10z' fill='%23fff8ee' stroke='%23c4603f' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 /* rounded display word: cloud-cream fill with the line-art outline and a little pressed shadow */
 .kd-home .page-head h1 .kd-w2 {
   font: 700 clamp(66px, 9.5vw, 118px)/.95 "Fredoka", "Outfit", sans-serif; letter-spacing: .01em; text-transform: uppercase; margin-top: 4px;
