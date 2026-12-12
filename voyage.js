@@ -131,7 +131,8 @@
   }
   const dayLabel = (s) => (s.toDay === null ? `Day ${s.fromDay}+` : `Day ${s.fromDay}–${s.toDay}`);
 
-  const teamHours = (cfg, teams) => teams * cfg.eventDays * 24;
+  // Team 4 (the Backpack) only sails from when it's bought: cfg.t4Frac is the share of the event it gets (page sets it from the day).
+  const teamHours = (cfg, teams) => { const full = Math.min(teams, voyagerTeamNo(cfg) - 1); return (full + Math.max(0, teams - full) * (cfg.t4Frac == null ? 1 : cfg.t4Frac)) * cfg.eventDays * 24; };
   const voyagerTeamNo = (cfg) => (cfg.teams.find((t) => t.cost === "pack") || cfg.teams[cfg.teams.length - 1]).team;
 
   // Compasses from every source. state = { teams, banked, bought: {key: n} }
@@ -164,7 +165,7 @@
     const cents = cfg.packs.map((k) => Math.round(k.priceUSD * 100));
     const canAddVoyager = state.teams === voyagerTeamNo(cfg) - 1;
     const vp = cfg.voyagerPack;
-    const vGain = vp.compasses + teamHours(cfg, 1) / cfg.hoursPerCompass;
+    const vGain = vp.compasses + (teamHours(cfg, voyagerTeamNo(cfg)) - teamHours(cfg, voyagerTeamNo(cfg) - 1)) / cfg.hoursPerCompass;
     const out = [];
     const counts = new Array(cfg.packs.length).fill(0);
     const rec = (i, c, g) => {

@@ -322,6 +322,9 @@
   .save-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin-bottom: 8px; }
   @media (max-width: 900px) { .save-inputs { grid-template-columns: minmax(0, 1fr); } }
   .pack h3, #packs h3 { margin: 14px 0 4px; }
+  .day-strip { margin: 0 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .day-strip h3.first { margin-top: 0; }
+  .day-strip .luck-seg { max-width: 520px; }
 </style>
 <style>
   /* ---------- Goal-first redesign ---------- */
@@ -336,7 +339,7 @@
   details.how p { margin: 6px 0 0; max-width: 80ch; }
 
   .layout { display: grid; gap: 18px; max-width: 1200px; grid-template-columns: minmax(0, 1fr) 360px;
-    grid-template-areas: "goal plan" "have plan" "details plan"; align-items: start; }
+    grid-template-areas: "have plan" "goal plan" "details plan"; align-items: start; }
   .layout > .panel { margin-top: 0; }
   .goal-hero { grid-area: goal; }
   .plan-col { grid-area: plan; position: sticky; top: 18px; }
@@ -344,7 +347,7 @@
   .details-group { grid-area: details; display: flex; flex-direction: column; gap: 14px; }
   .details-group > .panel { margin-top: 0; }
   @media (max-width: 1100px) {
-    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "goal" "plan" "have" "details"; }
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "have" "goal" "plan" "details"; }
     .plan-col { position: static; }
   }
 
@@ -510,7 +513,7 @@
   .stepper-bar button.done span { background: var(--ev-soft); color: var(--ev-ink); }
   .stepper-bar button[aria-current="step"] { color: var(--ink); border-color: var(--ev); font-weight: 600; }
   .stepper-bar button[aria-current="step"] span { background: var(--ev); color: #fff; }
-  body.steps .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "goal" "plan" "have" "details"; max-width: 860px; }
+  body.steps .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "have" "goal" "plan" "details"; max-width: 860px; }
   body.steps .plan-col { position: static; }
   body.steps .stepper-bar { max-width: 860px; }
   body.steps [data-step]:not(.cur) { display: none; }
@@ -573,47 +576,18 @@
 
   <div class="board">
   <nav class="stepper-bar" id="stepBar" aria-label="Steps">
-    <button type="button" data-go="1"><span>1</span>Your goal</button>
-    <button type="button" data-go="2"><span>2</span>What you have</button>
+    <button type="button" data-go="1"><span>1</span>Where you're at</button>
+    <button type="button" data-go="2"><span>2</span>Your goal</button>
     <button type="button" data-go="3"><span>3</span>Your plan</button>
   </nav>
   <div class="layout">
 
-    <section class="panel goal-hero" id="secGoal" data-step="1">
-      <div class="hero-head">
-        <div>
-          <h2>Which chapter do you want to clear?</h2>
-          <p class="note">A chapter's rewards come when you clear all of its stages. Each card shows what it takes to get there, counting your free bones and the Royal Cans you hold.</p>
-        </div>
+    <section class="panel have" id="secHave" data-step="1">
+      <div class="panel-head"><h2>Where you're at</h2><span class="pill-tag" id="haveTag"></span></div>
+      <div class="day-strip">
+        <label class="field" style="margin:0">Which day of the event is it? <small>It's a 3-day event</small>
+          <select id="day"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option></select></label>
       </div>
-      <div id="chPick" class="ch-pick" role="group" aria-label="Chapter goal"></div>
-      <p class="pane-hint" id="chHint" style="margin-top:10px"></p>
-      <div class="row goal-foot">
-        <button type="button" class="ghost" id="clearGoal">No goal, just my free bones</button>
-        <button type="button" class="next-btn" data-go="2">Next: what you have →</button>
-      </div>
-    </section>
-
-    <aside class="plan-col" data-step="3">
-      <section class="panel answer" id="secPlan">
-        <div class="panel-head"><h2>Your plan</h2><span class="pill-tag" id="runTag"></span></div>
-        <div class="goal-box" id="goalBox" aria-live="polite"></div>
-        <div class="plan-value" id="planValue"></div>
-        <div class="kpis mini" id="kpis"></div>
-        <p class="note" id="runNote"></p>
-      </section>
-      <section class="panel more-panel" id="secMore">
-        <div class="panel-head"><h2>The value of buying more</h2><span class="pill-tag" id="moreTag"></span></div>
-        <p class="more-sum" id="moreSum"></p>
-        <div id="moreFinish"></div>
-        <h3 class="finish-h" id="singleH" hidden>Or one pack at a time</h3>
-        <div class="more-list" id="moreList"></div>
-        <p class="note">One more of each of the 4 cheapest packs you can still buy, on top of your plan. Value is what the extra chapter rewards and pack items would cost in regular packs, this event only.</p>
-      </section>
-    </aside>
-
-    <section class="panel have" id="secHave" data-step="2">
-      <div class="panel-head"><h2>What you already have</h2><span class="pill-tag" id="haveTag"></span></div>
       <div class="have-grid">
         <div>
           <label class="field">Current chapter <small>The chapter you're working on</small>
@@ -624,8 +598,6 @@
             <input id="bones" type="number" min="0" step="1" value="60"></label>
           <label class="field">Royal Cans in inventory <small>10 bones each · they carry over · leave out cans from packs marked bought this event unless you tick them as collected</small>
             <input id="cans" type="number" min="0" step="1" value="0"></label>
-          <label class="field">Event day <small>It's a 3-day event</small>
-            <select id="day"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option></select></label>
           <label class="field">Today's login bones collected <small>Tick once they're in your Buttery Bones above</small>
             <input id="claimed" type="checkbox"></label>
           <div class="fixed-row"><div><img class="item-ic" src="images/items/butterybone.png" alt=""> Login bones still to come <small>60 a day from the login mission</small></div><b id="loginLeft"></b></div>
@@ -648,10 +620,45 @@
         </div>
       </div>
       <div class="row goal-foot">
+        <span class="note">New to the event? Skip this: it starts at day 1 with nothing bought.</span>
+        <button type="button" class="next-btn" data-go="2">Next: your goal →</button>
+      </div>
+    </section>
+
+    <section class="panel goal-hero" id="secGoal" data-step="2">
+      <div class="hero-head">
+        <div>
+          <h2>Which chapter do you want to clear?</h2>
+          <p class="note">A chapter's rewards come when you clear all of its stages. Each card shows what it takes to get there, counting your free bones and the Royal Cans you hold.</p>
+        </div>
+      </div>
+      <div id="chPick" class="ch-pick" role="group" aria-label="Chapter goal"></div>
+      <p class="pane-hint" id="chHint" style="margin-top:10px"></p>
+      <div class="row goal-foot">
+        <button type="button" class="ghost" id="clearGoal">No goal, just my free bones</button>
         <button type="button" class="ghost" data-go="1">← Back</button>
         <button type="button" class="next-btn" data-go="3">See your plan →</button>
       </div>
     </section>
+
+    <aside class="plan-col" data-step="3">
+      <section class="panel answer" id="secPlan">
+        <div class="panel-head"><h2>Your plan</h2><span class="pill-tag" id="runTag"></span></div>
+        <div class="goal-box" id="goalBox" aria-live="polite"></div>
+        <div class="plan-value" id="planValue"></div>
+        <div class="kpis mini" id="kpis"></div>
+        <p class="note" id="runNote"></p>
+      </section>
+      <section class="panel more-panel" id="secMore">
+        <div class="panel-head"><h2>The value of buying more</h2><span class="pill-tag" id="moreTag"></span></div>
+        <p class="more-sum" id="moreSum"></p>
+        <div id="moreFinish"></div>
+        <h3 class="finish-h" id="singleH" hidden>Or one pack at a time</h3>
+        <div class="more-list" id="moreList"></div>
+        <p class="note">One more of each of the 4 cheapest packs you can still buy, on top of your plan. Value is what the extra chapter rewards and pack items would cost in regular packs, this event only.</p>
+      </section>
+    </aside>
+
 
     <div class="details-group" data-step="3">
       <p class="details-kicker">The details</p>
@@ -675,7 +682,7 @@
         </div>
       </details>
 
-      <div class="row" style="justify-content:center;margin-top:18px"><button type="button" class="ghost" data-go="1">← Change goal</button><button class="ghost" id="reset">Reset all to defaults</button></div>
+      <div class="row" style="justify-content:center;margin-top:18px"><button type="button" class="ghost" data-go="2">← Change goal</button><button class="ghost" id="reset">Reset all to defaults</button></div>
     </div>
   </div>
 

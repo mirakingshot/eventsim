@@ -75,7 +75,8 @@
       { brews: 1000, item: "Mystery Badge", qty: 7500 },
     ],
   };
-  const packLimit = (cfg, p) => p.perDay * cfg.eventDays;
+  // p.cap: set by the page from the event day (packs from skipped days are gone).
+  const packLimit = (cfg, p) => (p.cap != null ? p.cap : p.perDay * cfg.eventDays);
 
   // Purchase limits (the value-guide sheet doesn't list them): Truegold and the 1h speedups 40,
   // the 5m speedup 9,999, everything else 20.

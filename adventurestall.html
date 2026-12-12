@@ -357,6 +357,9 @@
   .ci-name .item-ic { width: 26px; height: 26px; margin: 0; flex: none; }
   .ct-name { display: flex; align-items: center; gap: 6px; }
   .ct-ic { width: 26px; height: 26px; object-fit: contain; flex: none; }
+  .day-strip { margin: 0 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .day-strip h3.first { margin-top: 0; }
+  .day-strip .luck-seg { max-width: 520px; }
 </style>
 <style>
   /* left-column panels become an equal-width top row; results go full width below */
@@ -417,7 +420,7 @@
   details.how p { margin: 6px 0 0; max-width: 80ch; }
 
   .layout { display: grid; gap: 18px; max-width: 1200px; grid-template-columns: minmax(0, 1fr) 360px;
-    grid-template-areas: "goal plan" "have plan" "details plan"; align-items: start; }
+    grid-template-areas: "have plan" "goal plan" "details plan"; align-items: start; }
   .layout > .panel { margin-top: 0; }
   .goal-hero { grid-area: goal; }
   .plan-col { grid-area: plan; position: sticky; top: 18px; }
@@ -425,7 +428,7 @@
   .details-group { grid-area: details; display: flex; flex-direction: column; gap: 14px; }
   .details-group > .panel { margin-top: 0; }
   @media (max-width: 1100px) {
-    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "goal" "plan" "have" "details"; }
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "have" "goal" "plan" "details"; }
     .plan-col { position: static; }
   }
 
@@ -591,7 +594,7 @@
   .stepper-bar button.done span { background: var(--ev-soft); color: var(--ev-ink); }
   .stepper-bar button[aria-current="step"] { color: var(--ink); border-color: var(--ev); font-weight: 600; }
   .stepper-bar button[aria-current="step"] span { background: var(--ev); color: #fff; }
-  body.steps .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "goal" "plan" "have" "details"; max-width: 860px; }
+  body.steps .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "have" "goal" "plan" "details"; max-width: 860px; }
   body.steps .plan-col { position: static; }
   body.steps .stepper-bar { max-width: 860px; }
   body.steps [data-step]:not(.cur) { display: none; }
@@ -626,13 +629,51 @@
 
   <div class="board">
   <nav class="stepper-bar" id="stepBar" aria-label="Steps">
-    <button type="button" data-go="1"><span>1</span>Your goal</button>
-    <button type="button" data-go="2"><span>2</span>What you have</button>
+    <button type="button" data-go="1"><span>1</span>Where you're at</button>
+    <button type="button" data-go="2"><span>2</span>Your goal</button>
     <button type="button" data-go="3"><span>3</span>Your plan</button>
   </nav>
   <div class="layout">
 
-    <section class="panel goal-hero" id="secGoal" data-step="1">
+    <section class="panel have" id="secHave" data-step="1">
+      <div class="panel-head"><h2>Where you're at</h2><span class="pill-tag" id="haveTag"></span></div>
+      <div class="day-strip">
+        <h3 class="first">Which day of the event is it?</h3>
+        <div class="luck-seg" id="daySeg" role="group" aria-label="Event day"></div>
+        <p class="note" id="dayNote" style="margin:0"></p>
+      </div>
+      <div class="have-grid">
+        <div>
+          <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Daily missions <small>20 coins + 20 points a day · doubled by Minstrel</small></div><b id="cDaily"></b></div>
+          <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Spend missions <small>+15 / +20 / +30 coins at 350 / 600 / 1,000 spent in a day · doubled by Minstrel · only days you'll have the coins</small></div><b id="cSpend"></b></div>
+          <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Minstrel Legends free path <small>Assumed fully collected</small></div><b id="cFree"></b></div>
+          <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Free Adventure Coin pack <small>One-time</small></div><b id="cFreePack"></b></div>
+          <label class="field"><span><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Banked coins</span> <small>Left over from an earlier Adventure Stall</small>
+            <input id="banked" type="number" min="0" step="10" value="0"></label>
+        </div>
+        <div>
+          <h3 class="first">Will you buy the Minstrel Legends path? <small class="note">$4.99</small></h3>
+          <div class="luck-seg" id="passSeg" role="group" aria-label="Minstrel Legends path">
+            <button type="button" data-v="no">No</button>
+            <button type="button" data-v="yes">Yes, bought or buying</button>
+          </div>
+          <p class="note" id="passNote" style="margin:0 0 8px"></p>
+          <h3>Have you already bought coin packs this event?</h3>
+          <div class="luck-seg" id="spentSeg" role="group" aria-label="Already bought packs">
+            <button type="button" data-v="no">Not yet</button>
+            <button type="button" data-v="yes">Yes, I have</button>
+          </div>
+          <p class="note" id="packsNote" style="margin:0 0 8px">Pick the packs you bought · 1 of each a day, Mythic three a day</p>
+          <div id="packs"></div>
+        </div>
+      </div>
+      <div class="row goal-foot">
+        <span class="note">New to the event? Skip this: it starts at day 1 with nothing bought.</span>
+        <button type="button" class="next-btn" data-go="2">Next: your goal →</button>
+      </div>
+    </section>
+
+    <section class="panel goal-hero" id="secGoal" data-step="2">
       <div class="hero-head">
         <div>
           <h2>What do you want from this event?</h2>
@@ -681,7 +722,8 @@
       </div>
       <div class="row goal-foot">
         <button type="button" class="ghost" id="clearGoal2">Clear goal</button>
-        <button type="button" class="next-btn" data-go="2">Next: what you have →</button>
+        <button type="button" class="ghost" data-go="1">← Back</button>
+        <button type="button" class="next-btn" data-go="3">See your plan →</button>
       </div>
     </section>
 
@@ -701,41 +743,6 @@
       </section>
     </aside>
 
-    <section class="panel have" id="secHave" data-step="2">
-      <div class="panel-head"><h2>What you already have</h2><span class="pill-tag" id="haveTag"></span></div>
-      <div class="have-grid">
-        <div>
-          <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Daily missions <small>20 coins + 20 points a day · doubled by Minstrel</small></div><b id="cDaily"></b></div>
-          <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Spend missions <small>+15 / +20 / +30 coins at 350 / 600 / 1,000 spent in a day · doubled by Minstrel · only days you'll have the coins</small></div><b id="cSpend"></b></div>
-          <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Minstrel Legends free path <small>Assumed fully collected</small></div><b id="cFree"></b></div>
-          <div class="fixed-row"><div><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Free Adventure Coin pack <small>One-time</small></div><b id="cFreePack"></b></div>
-          <label class="field"><span><img class="item-ic" src="images/items/advstallcoin.png" alt=""> Banked coins</span> <small>Left over from an earlier Adventure Stall</small>
-            <input id="banked" type="number" min="0" step="10" value="0"></label>
-        </div>
-        <div>
-          <h3 class="first">Will you buy the Minstrel Legends path? <small class="note">$4.99</small></h3>
-          <div class="luck-seg" id="passSeg" role="group" aria-label="Minstrel Legends path">
-            <button type="button" data-v="no">No</button>
-            <button type="button" data-v="yes">Yes, bought or buying</button>
-          </div>
-          <p class="note" id="passNote" style="margin:0 0 8px"></p>
-          <h3>Which day of the event is it?</h3>
-          <div class="luck-seg" id="daySeg" role="group" aria-label="Event day"></div>
-          <p class="note" id="dayNote" style="margin:0 0 8px"></p>
-          <h3>Have you already bought coin packs this event?</h3>
-          <div class="luck-seg" id="spentSeg" role="group" aria-label="Already bought packs">
-            <button type="button" data-v="no">Not yet</button>
-            <button type="button" data-v="yes">Yes, I have</button>
-          </div>
-          <p class="note" id="packsNote" style="margin:0 0 8px">Pick the packs you bought · 1 of each a day, Mythic three a day</p>
-          <div id="packs"></div>
-        </div>
-      </div>
-      <div class="row goal-foot">
-        <button type="button" class="ghost" data-go="1">← Back</button>
-        <button type="button" class="next-btn" data-go="3">See your plan →</button>
-      </div>
-    </section>
 
     <div class="details-group" data-step="3">
       <p class="details-kicker">The details</p>
@@ -776,7 +783,7 @@
         </div>
       </details>
 
-      <div class="row" style="justify-content:center;margin-top:18px"><button type="button" class="ghost" data-go="1">← Change goal</button><button class="ghost" id="reset">Reset all to defaults</button></div>
+      <div class="row" style="justify-content:center;margin-top:18px"><button type="button" class="ghost" data-go="2">← Change goal</button><button class="ghost" id="reset">Reset all to defaults</button></div>
     </div>
   </div>
 

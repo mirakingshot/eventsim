@@ -220,7 +220,7 @@
   }
   const knapMemo = new Map();
   function knap(have) {
-    const key = have.join(",");
+    const key = have.join(",") + "|" + PACKS.map((p) => p.limit).join(",");
     if (knapMemo.has(key)) return knapMemo.get(key);
     const copies = [];
     PACKS.forEach((p, i) => { for (let n = have[i]; n < p.limit; n++) copies.push({ i, w: p.keys / KSTEP, c: Math.round(p.priceUSD * 100) }); });
@@ -282,9 +282,16 @@
   }
 
   // Day-by-day layout of a mix: each tier on the earliest days (tier 7: up to 3 a day).
-  function byDay(c) {
+  // Packs day by day: the ones you have fill the earliest days, the rest go from day d0 (0-based) on.
+  function byDay(c, have, d0 = 0) {
+    have = have || c;
     const days = [];
-    for (let d = 0; d < DAYS; d++) days.push({ n: PACKS.map((p, i) => Math.max(0, Math.min(p.perDay, c[i] - d * p.perDay))) });
+    for (let d = 0; d < DAYS; d++) days.push({ n: PACKS.map(() => 0) });
+    PACKS.forEach((p, i) => {
+      let h = Math.min(have[i] || 0, c[i]), r = c[i] - h;
+      for (let d = 0; d < DAYS && h > 0; d++) { const k = Math.min(p.perDay, h); days[d].n[i] += k; h -= k; }
+      for (let d = d0; d < DAYS && r > 0; d++) { const k = Math.min(p.perDay - days[d].n[i], r); if (k > 0) { days[d].n[i] += k; r -= k; } }
+    });
     days.forEach((d) => {
       d.price = d.n.reduce((a, n, i) => a + n * PACKS[i].priceUSD, 0);
       d.keys = d.n.reduce((a, n, i) => a + n * PACKS[i].keys, 0);

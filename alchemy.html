@@ -326,6 +326,9 @@
   .ci-name .item-ic { width: 26px; height: 26px; margin: 0; flex: none; }
   .ct-name { display: flex; align-items: center; gap: 6px; }
   .ct-ic { width: 26px; height: 26px; object-fit: contain; flex: none; }
+  .day-strip { margin: 0 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .day-strip h3.first { margin-top: 0; }
+  .day-strip .luck-seg { max-width: 520px; }
 </style>
 <style>
   /* left-column panels become an equal-width top row; results go full width below */
@@ -359,7 +362,7 @@
   details.how p { margin: 6px 0 0; max-width: 80ch; }
 
   .layout { display: grid; gap: 18px; max-width: 1200px; grid-template-columns: minmax(0, 1fr) 360px;
-    grid-template-areas: "goal plan" "have plan" "details plan"; align-items: start; }
+    grid-template-areas: "have plan" "goal plan" "details plan"; align-items: start; }
   .layout > .panel { margin-top: 0; }
   .goal-hero { grid-area: goal; }
   .plan-col { grid-area: plan; position: sticky; top: 18px; }
@@ -367,7 +370,7 @@
   .details-group { grid-area: details; display: flex; flex-direction: column; gap: 14px; }
   .details-group > .panel { margin-top: 0; }
   @media (max-width: 1100px) {
-    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "goal" "plan" "have" "details"; }
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "have" "goal" "plan" "details"; }
     .plan-col { position: static; }
   }
 
@@ -533,7 +536,7 @@
   .stepper-bar button.done span { background: var(--ev-soft); color: var(--ev-ink); }
   .stepper-bar button[aria-current="step"] { color: var(--ink); border-color: var(--ev); font-weight: 600; }
   .stepper-bar button[aria-current="step"] span { background: var(--ev); color: #fff; }
-  body.steps .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "goal" "plan" "have" "details"; max-width: 860px; }
+  body.steps .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "have" "goal" "plan" "details"; max-width: 860px; }
   body.steps .plan-col { position: static; }
   body.steps .stepper-bar { max-width: 860px; }
   body.steps [data-step]:not(.cur) { display: none; }
@@ -564,13 +567,39 @@
 
   <div class="board">
   <nav class="stepper-bar" id="stepBar" aria-label="Steps" hidden>
-    <button type="button" data-go="1"><span>1</span>Your goal</button>
-    <button type="button" data-go="2"><span>2</span>What you have</button>
+    <button type="button" data-go="1"><span>1</span>Where you're at</button>
+    <button type="button" data-go="2"><span>2</span>Your goal</button>
     <button type="button" data-go="3"><span>3</span>Your plan</button>
   </nav>
   <div class="layout">
 
-    <section class="panel goal-hero" id="secGoal" data-jump="Your goal" data-step="1">
+    <section class="panel have" id="secHave" data-jump="Where you're at" data-step="1">
+      <div class="panel-head"><h2>Where you're at</h2><span class="pill-tag" id="haveTag"></span></div>
+      <div class="day-strip">
+        <h3 class="first">Which day of the event is it?</h3>
+        <div class="luck-seg" id="daySeg" role="group" aria-label="Event day"></div>
+        <p class="note" id="dayNote" style="margin:0"></p>
+      </div>
+      <div class="have-grid">
+        <div>
+          <div class="fixed-row"><div>Starting brews <small>Everyone starts with these</small></div><b id="startBrews"></b></div>
+          <div class="fixed-row"><div>Daily missions <small>30 a day for 3 days, assumed done</small></div><b id="missionBrews"></b></div>
+          <h3>Brewtiful Bonanza Path</h3>
+          <div class="path-tiles" id="popupTiles" role="group" aria-label="Brewtiful Bonanza Path"></div>
+        </div>
+        <div>
+          <h3 class="first">Daily packs ALREADY bought <span class="note" style="font-size:11px">· 1 of each a day</span></h3>
+          <div id="packs"></div>
+        </div>
+      </div>
+      <p class="note" id="brewBreak"></p>
+      <div class="row goal-foot">
+        <span class="note">New to the event? Skip this: it starts at day 1 with nothing bought.</span>
+        <button type="button" class="next-btn" data-go="2">Next: your goal →</button>
+      </div>
+    </section>
+
+    <section class="panel goal-hero" id="secGoal" data-jump="Your goal" data-step="2">
       <div class="hero-head">
         <div>
           <h2>What do you want from this event?</h2>
@@ -614,7 +643,8 @@
       </div>
       <div class="row goal-foot">
         <button type="button" class="ghost" id="clearGoal2">Clear goal</button>
-        <button type="button" class="next-btn" data-go="2">Next: what you have →</button>
+        <button type="button" class="ghost" data-go="1">← Back</button>
+        <button type="button" class="next-btn" data-go="3">See your plan →</button>
       </div>
     </section>
 
@@ -635,26 +665,6 @@
       </section>
     </aside>
 
-    <section class="panel have" id="secHave" data-jump="What you have" data-step="2">
-      <div class="panel-head"><h2>What you already have</h2><span class="pill-tag" id="haveTag"></span></div>
-      <div class="have-grid">
-        <div>
-          <div class="fixed-row"><div>Starting brews <small>Everyone starts with these</small></div><b id="startBrews"></b></div>
-          <div class="fixed-row"><div>Daily missions <small>30 a day for 3 days, assumed done</small></div><b id="missionBrews"></b></div>
-          <h3>Brewtiful Bonanza Path</h3>
-          <div class="path-tiles" id="popupTiles" role="group" aria-label="Brewtiful Bonanza Path"></div>
-        </div>
-        <div>
-          <h3 class="first">Daily packs ALREADY bought <span class="note" style="font-size:11px">· 1 of each a day</span></h3>
-          <div id="packs"></div>
-        </div>
-      </div>
-      <p class="note" id="brewBreak"></p>
-      <div class="row goal-foot">
-        <button type="button" class="ghost" data-go="1">← Back</button>
-        <button type="button" class="next-btn" data-go="3">See your plan →</button>
-      </div>
-    </section>
 
     <div class="details-group" data-step="3">
       <p class="details-kicker">The details</p>
@@ -695,7 +705,7 @@
         </div>
       </details>
 
-      <div class="row" style="justify-content:center;margin-top:18px"><button type="button" class="ghost" data-go="1">← Change goal</button><button class="ghost" id="reset">Reset all to defaults</button></div>
+      <div class="row" style="justify-content:center;margin-top:18px"><button type="button" class="ghost" data-go="2">← Change goal</button><button class="ghost" id="reset">Reset all to defaults</button></div>
     </div>
   </div>
 
@@ -733,6 +743,35 @@
   ];
 
   let state = { popup: { free: true }, bought: {}, luck: "typical", cart: {}, msGoal: null, prefs: {}, budget: null };
+
+  // ---------- event day ----------
+  // Some packs have daily limits or start late, so the day decides what's still possible. Filled in
+  // from the event calendar while the event is live, until the player picks a day themselves.
+  const EV_DAYS = cfg.eventDays;
+  const evDay = () => Math.min(EV_DAYS, Math.max(1, Math.floor(state.day) || 1));
+  const daysLeft = () => EV_DAYS - evDay() + 1;
+  // Most of a daily pack you can still end up with: the days you skipped are gone.
+  const capFor = (perDay, limit, had) => Math.min(limit, Math.min(had, perDay * (evDay() - 1)) + perDay * daysLeft());
+  function renderDays() {
+    const box = $("daySeg"); box.innerHTML = "";
+    for (let d = 1; d <= EV_DAYS; d++) {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = "Day " + d; b.setAttribute("aria-pressed", String(d === evDay()));
+      b.onclick = () => { state.day = d; state.dayPicked = true; renderDays(); renderPacks(); update(); };
+      box.appendChild(b);
+    }
+    const left = daysLeft();
+    $("dayNote").textContent = (state.dayAuto && !state.dayPicked ? "Set from the event dates. " : "") + (left === EV_DAYS ? "All the daily packs are still ahead." : `Pack suggestions only use the ${left} day${left > 1 ? "s" : ""} left (today included), 1 of each daily pack a day.`);
+  }
+  function autoDay() {
+    if (state.dayPicked || !window.KSNav || !KSNav.events) return;
+    KSNav.events().then((rows) => {
+      const e = (rows || []).find((x) => x.view && ((h) => /alchemy/i.test(h))(x.view.page.href) && x.st.state === "active" && x.st.start);
+      if (!e || state.dayPicked) return;
+      state.day = Math.min(EV_DAYS, Math.max(1, Math.floor((Date.now() - e.st.start.getTime()) / 86400000) + 1)); state.dayAuto = true;
+      renderDays(); renderPacks(); update();
+    }).catch(() => {});
+  }
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) {
@@ -790,7 +829,7 @@
   function renderPacks() {
     const box = $("packs"); box.innerHTML = "";
     cfg.packs.forEach((p) => {
-      const lim = AJ.packLimit(cfg, p), n = state.bought[p.key] || 0;
+      const lim = p.perDay * evDay(), n = state.bought[p.key] || 0;
       const row = document.createElement("div"); row.className = "pack";
       row.innerHTML = `<div>${packName(p)} <small>${usd(p.priceUSD)} · ${fmt(p.brews)} brews · up to ${lim} (1 a day)</small></div>`;
       row.appendChild(stepper(n, lim, packName(p), (v) => { state.bought[p.key] = v; renderPacks(); update(); }));
@@ -929,6 +968,7 @@
 
   // ---------- main ----------
   function update() {
+    cfg.packs.forEach((pk) => (pk.cap = capFor(pk.perDay, pk.perDay * cfg.eventDays, state.bought[pk.key] || 0)));
     syncBudget();
     const base = user(), p = luck().p;
     const have = AJ.brews(cfg, base).total;
@@ -1215,7 +1255,7 @@
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-go]"); if (!b) return;
     if (stepsMode) goStep(+b.dataset.go);
-    else { const t = { 1: "secGoal", 2: "secHave", 3: "secPlan" }[b.dataset.go]; window.scrollTo({ top: $(t).getBoundingClientRect().top + window.scrollY - 70, behavior: "smooth" }); }
+    else { const t = { 1: "secHave", 2: "secGoal", 3: "secPlan" }[b.dataset.go]; window.scrollTo({ top: $(t).getBoundingClientRect().top + window.scrollY - 70, behavior: "smooth" }); }
   });
   if (stepsMode) {
     document.body.classList.add("steps");
@@ -1233,7 +1273,10 @@
   }
   // Where this event sits in the home page's tier list ($100, saved prices).
   try {
+    // Tiers compare whole events from day 1.
+    const caps = cfg.packs.map((p) => p.cap); cfg.packs.forEach((p) => delete p.cap);
     const all = KSTiers.rank(null, null, KSTiers.BUDGET), i = all.findIndex((e) => e.href === "alchemy.html");
+    cfg.packs.forEach((p, j) => (p.cap = caps[j]));
     if (i >= 0) {
       const t = all[i], chip = $("tierChip");
       chip.dataset.t = t.tier; chip.hidden = false;
@@ -1245,7 +1288,9 @@
 
   fixPopup();
   renderPopup();
+  renderDays();
   renderPacks();
+  autoDay();
   renderLuck();
   fillMsGoal();
   fillShop();
