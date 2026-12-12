@@ -364,3 +364,19 @@ body:not(.kd-home) .kd-sky > svg { opacity: .55; }
   .kd-home .kd-sky > svg { height: min(58svh, 100%); }
   .kd-home .page-head { min-height: 90svh; }
 }
+/* easter egg: the castle's force field */
+.kd-dome { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scale(0); pointer-events: none; }
+.kd-shield .kd-dome { animation: kd-dome-up .9s cubic-bezier(.2, 1.5, .4, 1) forwards; }
+.kd-shield-off .kd-dome { animation: kd-dome-down .5s ease-in forwards; }
+.kd-shield .kd-dome-glint { animation: kd-glint 2.4s ease-in-out .6s infinite; }
+.kd-shield .kd-dome-ring { transform-box: fill-box; transform-origin: 50% 100%; animation: kd-ring 1.4s ease-out .3s 2; opacity: 0; }
+.kd-shield .kd-dome > path:first-child { animation: kd-hum 2.4s ease-in-out .9s infinite; }
+@keyframes kd-dome-up { 0% { opacity: 0; transform: scale(.1, 0); } 60% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
+@keyframes kd-dome-down { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.08, 1.04); } }
+@keyframes kd-glint { 0%, 100% { stroke-opacity: .25; } 50% { stroke-opacity: 1; } }
+@keyframes kd-ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.25); } }
+@keyframes kd-hum { 50% { fill-opacity: .7; } }
+@media (prefers-reduced-motion: reduce) {
+  .kd-shield .kd-dome { animation: none; opacity: 1; transform: none; }
+  .kd-shield .kd-dome *, .kd-shield-off .kd-dome { animation: none; }
+}

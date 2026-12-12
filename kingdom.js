@@ -22,7 +22,7 @@
     const flag = (x, y) => `<path d="M${x} ${y}v-16"/><path class="kd-flag" d="M${x} ${y - 16}h14l-3.5 4 3.5 4H${x}z" fill="#ee6c4d"/>`;
     const cloud = (x, y, s) => `<g class="kd-cloud"><path transform="translate(${x} ${y}) scale(${s})" d="M0 20h70c8 0 12-6 8-12-3-5-10-6-14-3-2-8-12-12-20-8-4-6-14-7-19-1-5-1-12 2-12 8-6 0-9 4-7 9 1 4 4 7 8 7z" fill="#fff8ee"/></g>`;
     const bird = (x, y, s) => `<path class="kd-bird" d="M${x - 7 * s} ${y}q${3.5 * s} ${-4 * s} ${7 * s} 0q${3.5 * s} ${-4 * s} ${7 * s} 0" fill="none"/>`;
-    return `<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g ${L}>
+    return `<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="kdDomeFill" cx=".5" cy="1" r="1"><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset=".92" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></radialGradient></defs><g ${L}>
       <g class="kd-sun">
         <circle cx="545" cy="262" r="205" fill="none" stroke-opacity=".18"/>
         <circle cx="545" cy="262" r="150" fill="none" stroke-opacity=".25"/>
@@ -38,7 +38,7 @@
       <path d="M800 600V370L735 290 690 330 615 235 550 345 500 320 425 460V600z" fill="#fbd6b6"/>
       <path d="M615 235l-20 58 15-7-6 38M615 235l24 54-15-5 8 36M735 290l12 42-12-6M500 320l8 28" stroke-opacity=".6" fill="none"/>
       <path d="M230 600C280 480 520 480 570 600z" fill="#feead6"/>
-      <g>
+      <g class="kd-keep">
         <rect x="320" y="430" width="160" height="62" fill="#fff6ea"/>${merlons(320, 430, 9, 9)}
         <rect x="365" y="372" width="70" height="66" fill="#fff6ea"/>${merlons(365, 372, 4, 9)}
         <rect x="330" y="382" width="26" height="110" fill="#fff6ea"/><path d="M323 384l20-50 20 50z" fill="#f7a77f"/>
@@ -48,6 +48,12 @@
         ${win(340, 400)}${win(340, 440)}${win(454, 400)}${win(454, 440)}${win(397, 336)}${win(378, 392)}${win(416, 392)}
         <path d="M388 492v-20a12 12 0 0124 0v20z" fill="#f7a77f"/>
         <path d="M320 452h160M320 472h160" stroke-opacity=".35"/>
+      </g>
+      <g class="kd-dome" stroke="#fff">
+        <path d="M258 506A142 266 0 0 1 542 506Z" fill="url(#kdDomeFill)" stroke-width="2.5"/>
+        <path class="kd-dome-glint" d="M292 470A112 226 0 0 1 380 268" fill="none" stroke-width="3" stroke-opacity=".9"/>
+        <path d="M280 506A120 150 0 0 1 520 506M300 506A100 60 0 0 1 500 506" fill="none" stroke-opacity=".45" stroke-dasharray="3 7"/>
+        <path class="kd-dome-ring" d="M258 506A142 266 0 0 1 542 506" fill="none" stroke-width="2"/>
       </g>
       ${pines([[180, 512, 34], [208, 506, 40], [238, 498, 48], [266, 490, 58], [292, 500, 44]])}${pines([[508, 500, 44], [534, 490, 58], [562, 498, 48], [592, 506, 40], [620, 512, 34]])}
       ${pines([[24, 542, 30], [62, 538, 36], [150, 534, 40], [178, 526, 52], [206, 538, 36], [234, 522, 58], [264, 532, 46], [292, 524, 50], [318, 538, 34]])}
@@ -197,12 +203,30 @@
     }, { passive: true });
   }
 
+  // Easter egg: tap the castle and a white half-dome force field rises around it. Tap again to drop it.
+  function mountShield() {
+    const skip = "a, button, input, select, textarea, label, summary, [role=button], .board, .wish-pill, .kd-dock, .ksn, .ksn-evpop, .kd-brand";
+    let timer = 0;
+    document.addEventListener("click", (e) => {
+      const keep = document.querySelector(".kd-keep"), sky = document.querySelector(".kd-sky");
+      if (!keep || !sky || e.target.closest(skip)) return;
+      const r = keep.getBoundingClientRect();
+      if (e.clientX < r.left - 8 || e.clientX > r.right + 8 || e.clientY < r.top - 8 || e.clientY > r.bottom + 8) return;
+      const on = !sky.classList.contains("kd-shield");
+      sky.classList.remove("kd-shield", "kd-shield-off"); void sky.offsetWidth;
+      sky.classList.add(on ? "kd-shield" : "kd-shield-off");
+      clearTimeout(timer);
+      if (on) timer = setTimeout(() => { sky.classList.remove("kd-shield"); sky.classList.add("kd-shield-off"); }, 6000);
+    });
+  }
+
   function mount() {
     if ((location.pathname.split("/").pop() || "index.html") === "index.html") document.body.classList.add("kd-home");
     mountSky();
     mountDock();
     mountSteps();
     mountSparkles();
+    mountShield();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
   else mount();
