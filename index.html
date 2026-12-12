@@ -251,6 +251,22 @@
   }
 </style>
 <link rel="stylesheet" href="kingdom.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--shell:#faf3e7;--board:#f5ebdc;--panel:#fffaf1;--line:#dfc8a9;--ink:#49382e;--muted:#78685b;--amber:#9b682d;--amber-soft:#f5e5c9;--amber-ink:#80501e;--coral:#a75c45;--coral-soft:#f4ded3;--coral-ink:#914632;--green:#536b52;--green-soft:#e4ebdc;--green-ink:#425b40;--stone:#f0e5d5;--shadow:0 6px 24px #73512c12}
+body{font-family:Inter,system-ui,sans-serif;background:var(--shell)}
+.page-head{max-width:1440px;margin:auto;justify-content:space-between;border-bottom:1px solid var(--line)}
+.page-head h1,.hero h2,.card h3,.sec-head h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700}
+.page-head h1{font-size:32px}.page-head .count{border:0}
+.board{border-radius:0;background:var(--board)}.wrap{max-width:1360px;margin:auto}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0;min-height:420px;border:1px solid var(--line);border-radius:16px;background:#fff1db;animation:none}
+.hero-lines{display:none}.hero>div:not(.hero-art){padding:36px;z-index:1}.hero h2{font-size:clamp(36px,4vw,60px);line-height:1.02}.hero p{color:var(--ink)}.hero-kicker{letter-spacing:.08em;text-transform:uppercase}
+.hero-art{display:block;height:100%;min-height:420px;overflow:hidden}.hero-art::before{display:none}.hero-art svg{position:absolute;inset:0;transform:none;width:100%;height:100%;max-width:none;object-fit:cover}.hero-art svg{overflow:hidden}#vale-sun{transform:translateY(var(--sun-y,0px))}
+.card,.sim{border:1px solid var(--line);border-radius:12px}.card h3,.sec-head h3{font-size:26px}.jump,.tier-ev,.mcal,.sim-icon{border-radius:8px}.jump{background:#fffaf1}.open,.btn{border-radius:7px;background:var(--green);box-shadow:none;color:white}.btn.amber{background:var(--amber)}.btn.green{background:var(--green)}.home-card{background:linear-gradient(150deg,#fffaf1,#f2dfc0)}.tier-row[data-t="S"] .tier-badge{background:#a75c45}.tier-row[data-t="A"] .tier-badge{background:#9b682d}.tier-row[data-t="B"] .tier-badge{background:#876e37}.tier-row[data-t="C"] .tier-badge{background:#536b52}.tier-row[data-t="D"] .tier-badge{background:#65798b}.tier-row[data-t="F"] .tier-badge{background:#77736e}
+:focus-visible{outline:2px solid #80501e;outline-offset:3px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.hero-art{min-height:260px;order:-1}.hero>div:not(.hero-art){padding:24px}.hero h2{font-size:38px}.page-head h1{font-size:26px}}
+@media(prefers-reduced-motion:reduce){#vale-sun{transform:translateY(-55px)}}
+</style>
 </head>
 <body>
 <main>
@@ -270,35 +286,15 @@
           <div class="jump-head"><span>Jump to a simulator</span><a href="#simulators">See all ↓</a></div>
           <nav class="jumps" id="jumps" aria-label="Simulators"></nav>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <svg viewBox="0 0 420 240">
-            <ellipse cx="230" cy="214" rx="150" ry="14" fill="#f06a6a" opacity=".18"/>
-            <!-- compass -->
-            <circle cx="120" cy="96" r="58" fill="#ffffff" opacity=".95"/>
-            <circle cx="120" cy="96" r="46" fill="none" stroke="#fde4e2" stroke-width="6"/>
-            <path d="M120 58l12 38-12 38-12-38z" fill="#f06a6a"/>
-            <path d="M120 96l12 0-12 38z" fill="#f9d7b0"/>
-            <circle cx="120" cy="96" r="6" fill="#2b2b2e"/>
-            <!-- chest -->
-            <rect x="196" y="112" width="150" height="92" rx="14" fill="#ffc94d"/>
-            <path d="M196 126a75 40 0 01150 0z" fill="#ffb02e"/>
-            <rect x="196" y="122" width="150" height="14" fill="#e8962a"/>
-            <rect x="256" y="128" width="30" height="34" rx="6" fill="#f06a6a"/>
-            <circle cx="271" cy="144" r="5" fill="#ffffff"/>
-            <rect x="206" y="146" width="130" height="6" rx="3" fill="#ffffff" opacity=".35"/>
-            <!-- gems -->
-            <path d="M300 36l26 18-26 38-26-38z" fill="#a8d98c"/>
-            <path d="M274 54h52M300 36l-9 18 9 38 9-38z" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/>
-            <path d="M370 84l14 10-14 20-14-20z" fill="#f9d7b0"/>
-            <!-- coins -->
-            <ellipse cx="176" cy="196" rx="20" ry="7" fill="#e8962a"/>
-            <rect x="156" y="186" width="40" height="10" fill="#e8962a"/>
-            <ellipse cx="176" cy="186" rx="20" ry="7" fill="#ffd877"/>
-            <circle cx="392" cy="34" r="5" fill="#ffffff" opacity=".7"/>
-            <circle cx="214" cy="40" r="4" fill="#ffffff" opacity=".6"/>
-            <rect x="52" y="168" width="12" height="12" rx="3" transform="rotate(24 58 174)" fill="#ffffff" opacity=".7"/>
-          </svg>
-        </div>
+        <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#f4c8b6"/><stop offset="1" stop-color="#fff0c9"/></linearGradient><linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#b7a0a4"/><stop offset="1" stop-color="#797f91"/></linearGradient><g id="pine"><path d="M0 0L-12 27H-6L-17 45H-8L-21 65H21L8 45H17L6 27H12Z" fill="#78877d"/><path d="M0 10V76" fill="none"/></g><g id="tower"><path d="M-17 0V-66H-22V-78H-12V-70H-5V-78H5V-70H12V-78H22V-66H17V0Z" fill="#e8c5a1"/><path d="M-24 -78L0 -126L24 -78Z" fill="#827d92"/><path d="M0 -126V-145L22 -138L0 -132" fill="#bd795f"/><path d="M-4 -48Q0 -57 4 -48V-32H-4Z" fill="#806c69"/></g></defs>
+<rect width="800" height="440" fill="url(#dawn)"/>
+<g fill="none" stroke="#b88f8b" stroke-width="1.3" opacity=".65"><path d="M20 82Q75 55 110 82T210 82Q225 95 180 96H50Q12 96 20 82M480 53Q530 30 570 53T680 53Q700 65 650 66H510M290 112Q330 94 355 112T430 112"/></g>
+<g id="vale-sun"><circle cx="465" cy="233" r="67" fill="#fff0a5" opacity=".28"/><circle cx="465" cy="233" r="49" fill="#ffe5a0" stroke="#c99558" stroke-width="1.4"/></g>
+<g stroke="#95838e" stroke-width="1.5" stroke-linejoin="round"><path d="M0 215L95 126 150 178 225 95 320 208 390 155 480 225 600 100 680 170 800 85V440H0Z" fill="#d4b8b8"/><path d="M0 215L95 126 112 166 150 178M225 95L208 158 250 144 320 208M600 100L580 164 622 143 680 170M800 85L753 155 780 140" fill="none"/><path d="M0 265L95 186 180 278 275 188 380 285 490 203 570 272 700 175 800 246V440H0Z" fill="#b6a6b0"/><path d="M0 265L95 186 78 241 120 226 180 278M275 188L260 239 300 225 380 285M700 175L677 231 725 214" fill="none"/><path d="M0 337L115 260 205 310 310 350 410 305 490 251 575 240 650 293 800 267V440H0Z" fill="url(#ridge)"/></g>
+<g stroke="#796c72" stroke-width="1.5" stroke-linejoin="round"><path d="M430 322L480 270 545 257 630 274 688 342 630 440H350Z" fill="#b69a93"/><path d="M480 270L465 345 490 327 470 390M545 257L526 315 553 301 540 372M630 274L604 325 650 360" fill="none"/><path d="M482 267V205H640V282Z" fill="#e5bd99"/><path d="M482 205H640M495 205V193H508V205M525 205V193H538V205M580 205V193H593V205M610 205V193H623V205" fill="none"/><use href="#tower" x="493" y="272"/><use href="#tower" x="558" y="245" transform="translate(-84 -37) scale(1.15)"/><use href="#tower" x="630" y="282"/><path d="M548 274V249Q560 225 572 249V274" fill="#806c69"/><path d="M515 220H535M585 220H605" fill="none"/></g>
+<path d="M0 345Q110 305 230 369T440 385Q570 350 800 320V440H0Z" fill="#92988c" stroke="#737f79" stroke-width="1.5"/><path d="M290 440Q380 392 530 375Q445 410 470 440" fill="#e8c5a1" stroke="#b69a93"/>
+<g stroke="#65776e" stroke-width="1.4"><use href="#pine" transform="translate(15 330) scale(1.4)"/><use href="#pine" transform="translate(55 340) scale(1.1)"/><use href="#pine" transform="translate(92 350) scale(0.8)"/><use href="#pine" transform="translate(130 350) scale(0.9)"/><use href="#pine" transform="translate(190 375) scale(0.6)"/><use href="#pine" transform="translate(700 333) scale(1.1)"/><use href="#pine" transform="translate(745 300) scale(1.6)"/><use href="#pine" transform="translate(785 315) scale(1.5)"/><use href="#pine" transform="translate(665 355) scale(0.7)"/></g></svg></div>
       </section>
 
       <div class="duo duo-top">
@@ -576,6 +572,9 @@
       });
   }
 })();
+</script>
+<script>
+(function(){const hero=document.querySelector('.hero');if(!hero)return;let pending=false;function draw(){pending=false;const p=1-Math.min(1,Math.max(0,window.scrollY/Math.max(1,hero.offsetHeight*.65)));hero.style.setProperty('--sun-y',(-100*p)+'px');}function queue(){if(!pending){pending=true;requestAnimationFrame(draw);}}window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue);draw();})();
 </script>
 </body>
 </html>
