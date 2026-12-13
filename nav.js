@@ -227,11 +227,21 @@
   .ksn-ev-main { display: flex; flex-direction: column; min-width: 0; }
   .ksn-ev-main strong { font-size: 14px; font-weight: 600; }
   .ksn-ev-main span { font-size: 12px; color: var(--ksn-muted); }
-  .ksn-ev-main a {
-    align-self: flex-start; margin-top: 6px; padding: 4px 11px; border-radius: 999px; background: var(--ksn-soft);
-    font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; color: var(--ksn-ink);
+  /* Go button: a round arrow at the end of each event row, straight to its simulator */
+  .ksn-ev { align-items: center; }
+  .ksn-ev-dot { align-self: flex-start; }
+  .ksn-ev-main { flex: 1; }
+  .ksn-ev-go {
+    flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--kd-primary, var(--ksn-accent)); color: #fff; text-decoration: none; box-shadow: 0 3px 10px rgba(199, 74, 39, .25);
   }
-  .ksn-ev-main a:hover { color: var(--ksn-accent); }
+  .ksn-ev-go svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .ksn-ev.upcoming .ksn-ev-go { background: var(--ksn-soft); color: var(--ksn-ink); box-shadow: inset 0 0 0 1px var(--ksn-line); }
+  .ksn-ev-go:active { transform: scale(.94); }
+  @media (hover: hover) and (pointer: fine) {
+    .ksn-ev-go { transition: transform .2s cubic-bezier(.23, 1, .32, 1); }
+    .ksn-ev-go:hover { transform: translateX(2px); }
+  }
   .ksn-ev-sub { margin: 10px 0 0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ksn-muted); }
   .ksn-ev-none { font-size: 13px; color: var(--ksn-muted); margin: 4px 0 8px; }
   /* "Event ended ..." line next to a simulator's title */
@@ -449,7 +459,7 @@
     const badge = box.querySelector(".ksn-badge");
     badge.textContent = now.length; badge.hidden = !now.length;
     const row = (e) => `<li class="ksn-ev ${e.st.state}"><span class="ksn-ev-dot"></span><div class="ksn-ev-main"><strong>${escH(e.event)}</strong><span>${escH(e.st.label)}</span>` +
-      (e.view ? `<a href="${escH(e.view.href)}">Simulator</a>` : "") + `</div></li>`;
+      `</div>` + (e.view ? `<a class="ksn-ev-go" href="${escH(e.view.href)}" aria-label="Open the ${escH(e.event)} simulator" title="Open the simulator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>` : "") + `</li>`;
     box.querySelector(".ksn-evpop-body").innerHTML =
       (now.length ? `<ul class="ksn-evlist">${now.map(row).join("")}</ul>` : `<p class="ksn-ev-none">No events running right now.</p>`) +
       (soon.length ? `<p class="ksn-ev-sub">Coming up</p><ul class="ksn-evlist">${soon.map(row).join("")}</ul>` : "");
