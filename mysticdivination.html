@@ -750,6 +750,7 @@
         <button type="button" role="tab" data-mode="budget">A budget</button>
         <button type="button" role="tab" data-mode="milestone">A milestone</button>
       </div>
+      <p class="pane-hint tab-pick" id="tabPick">Pick <b>A budget</b> to see what each spend gets you, or <b>A milestone</b> to see the cheapest way to reach one.</p>
       <div id="paneBudget">
         <p class="pane-hint" id="budgetHint">What each budget gets you, and how much value it adds for every dollar spent on Fortune Token Packs.</p>
         <div id="budgets" class="budget-list" role="group" aria-label="Budget"></div>
@@ -878,6 +879,7 @@
   const RUNS = 3000, SEED = 20261207, SURE = 0.95;
 
   let state = { bought: {}, spent: false, wish: 0, wishQty: {}, mode: "budget", budget: null, msTarget: null };
+  let tabPicked = false; // Plan by: Budget or Milestone, once they choose
   let editing = false;
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
@@ -1073,9 +1075,12 @@
   // Budgets count what you've already bought: only the rest (budget minus that) goes on new packs,
   // and the value is judged on the whole spend against playing free.
   function renderGoalPick(T0, list, measure, baseSim, baseWorth, paid = 0, freeWorth = baseWorth) {
-    document.querySelectorAll(".goal-tabs [data-mode]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === state.mode)));
-    $("paneBudget").hidden = state.mode !== "budget";
-    $("paneMs").hidden = state.mode !== "milestone";
+    // No tab is picked until they tap one (or come back with a saved budget or milestone).
+    if (state.budget != null || state.msTarget != null) tabPicked = true;
+    document.querySelectorAll(".goal-tabs [data-mode]").forEach((b) => b.setAttribute("aria-selected", String(tabPicked && b.dataset.mode === state.mode)));
+    $("tabPick").hidden = tabPicked;
+    $("paneBudget").hidden = !tabPicked || state.mode !== "budget";
+    $("paneMs").hidden = !tabPicked || state.mode !== "milestone";
     if (state.mode === "milestone") return renderMsCards(list, measure, baseSim, baseWorth);
     // Budgets: the best mix for each, played out. Rows that buy nothing new are dropped.
     const rows = [];
@@ -1276,7 +1281,7 @@
   $("editWish").addEventListener("click", () => { editing = !editing; renderWishes(); update(); });
   $("banked").addEventListener("input", update);
   $("spentSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.spent = b.dataset.v === "yes"; renderPacks(); update(); }; });
-  document.querySelectorAll(".goal-tabs [data-mode]").forEach((b) => { b.onclick = () => { state.mode = b.dataset.mode; update(); }; });
+  document.querySelectorAll(".goal-tabs [data-mode]").forEach((b) => { b.onclick = () => { state.mode = b.dataset.mode; tabPicked = true; update(); }; });
   $("budgets").addEventListener("click", (e) => {
     const b = e.target.closest("[data-b]"); if (!b) return;
     const v = +b.dataset.b; state.budget = state.budget === v ? null : v; $("budgetOther").value = "";

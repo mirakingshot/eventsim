@@ -15,23 +15,73 @@
   // CSS moves it down by (1 - --sun), so it rises as --sun goes from 0 to 1.
   function skySVG() {
     const L = 'stroke="#c4603f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"';
-    const pine = (x, y, h) => `<path d="M${x} ${y - h}l${-h * 0.32} ${h * 0.55}h${h * 0.16}l${-h * 0.22} ${h * 0.45}h${h * 0.76}l${-h * 0.22} ${-h * 0.45}h${h * 0.16}z" fill="#fde7d0"/>`;
+    // Pines: three full tiers with drooping edges on a little trunk, the side away from the sun in shadow.
+    const pine = (x, y, h) => {
+      const f = (n) => +n.toFixed(1), top = y - h;
+      const P = (dx, dy) => `${f(x + dx * h)} ${f(top + dy * h)}`;
+      // one side of the tree, top to bottom: tier tip, then a sagging curve in to the notch under it
+      const TIERS = [[0.24, 0.36, 0.12, 0.31], [0.34, 0.64, 0.17, 0.58], [0.44, 0.92]];
+      const side = (s) => TIERS.map(([a, b, c, d]) => `L${P(s * a, b)}` + (c == null ? "" : `Q${P(s * (a + c) / 2, Math.max(b, d) + 0.03)} ${P(s * c, d)}`)).join("");
+      const flip = (s) => { // the same side drawn bottom to top, for closing the outline
+        const out = [];
+        for (let i = TIERS.length - 1; i >= 0; i--) {
+          const [a, b, c, d] = TIERS[i];
+          if (c != null) out.push(`L${P(s * c, d)}Q${P(s * (a + c) / 2, Math.max(b, d) + 0.03)} ${P(s * a, b)}`);
+          else out.push(`L${P(s * a, b)}`);
+        }
+        return out.join("");
+      };
+      const body = `M${P(0, 0)}${side(1)}Q${P(0, 0.97)} ${flip(-1).slice(1)}z`;
+      const s = x < 545 ? -1 : 1; // shadow on the side away from the sun
+      return `<path d="M${P(-0.05, 0.9)}V${f(y)}h${f(0.1 * h)}V${f(top + 0.9 * h)}" fill="#eaa883"/>` +
+        `<path d="${body}" fill="#fde7d0" stroke="none"/>` +
+        `<path d="M${P(0, 0)}${side(s)}Q${P(s * 0.22, 0.95)} ${P(0, 0.94)}z" fill="#f8d2b0" stroke="none"/>` +
+        `<path d="${body}" fill="none"/>`;
+    };
     const pines = (list) => list.map(([x, y, h]) => pine(x, y, h)).join("");
     const merlons = (x, y, n, w) => Array.from({ length: n }, (_, i) => `<rect x="${x + i * w * 2}" y="${y - w}" width="${w}" height="${w}" fill="#fff6ea"/>`).join("");
     const win = (x, y) => `<path d="M${x} ${y + 9}v-6a3 3 0 016 0v6z" fill="#ffd98a"/>`;
     const flag = (x, y) => `<path d="M${x} ${y}v-16"/><path class="kd-flag" d="M${x} ${y - 16}h14l-3.5 4 3.5 4H${x}z" fill="#ee6c4d"/>`;
     const cloud = (x, y, s) => `<g class="kd-cloud"><path transform="translate(${x} ${y}) scale(${s})" d="M0 20h70c8 0 12-6 8-12-3-5-10-6-14-3-2-8-12-12-20-8-4-6-14-7-19-1-5-1-12 2-12 8-6 0-9 4-7 9 1 4 4 7 8 7z" fill="#fff8ee"/></g>`;
     const bird = (x, y, s) => `<path class="kd-bird" d="M${x - 7 * s} ${y}q${3.5 * s} ${-4 * s} ${7 * s} 0q${3.5 * s} ${-4 * s} ${7 * s} 0" fill="none"/>`;
+    // A mountain range from its ridge points (left to right): the fill, the face turned away from the sun
+    // in shadow, snow on the taller peaks, then the outline on top.
+    const SUN_X = 545;
+    const range = (pts, o) => {
+      const ln = pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
+      const at = (a, b, t) => [+(a[0] + (b[0] - a[0]) * t).toFixed(1), +(a[1] + (b[1] - a[1]) * t).toFixed(1)];
+      const poly = (ps) => "M" + ps.map((p) => p.join(" ")).join("L") + "z";
+      let shade = "", snow = "";
+      for (let i = 1; i < pts.length - 1; i++) {
+        const p = pts[i], l = pts[i - 1], r = pts[i + 1];
+        if (!(p[1] < l[1] && p[1] < r[1])) continue;
+        const v = p[0] < SUN_X ? l : r; // shadow side
+        shade += poly([p, v, [+(p[0] + (v[0] - p[0]) * 0.3).toFixed(1), Math.min(600, v[1] + 34)]]);
+        const rise = Math.min(l[1], r[1]) - p[1];
+        if (o.snow && rise >= o.snow) {
+          const L = at(p, l, Math.min(0.62, 66 / (l[1] - p[1]))), R = at(p, r, Math.min(0.62, 66 / (r[1] - p[1])));
+          const m1 = [+((L[0] + p[0]) / 2).toFixed(1), L[1] + 13], m3 = [+((R[0] + p[0]) / 2).toFixed(1), R[1] + 13];
+          snow += poly([p, R, m3, [p[0], Math.round((L[1] + R[1]) / 2 - 12)], m1, L]);
+        }
+      }
+      return `<path d="${ln}V600H${pts[0][0]}z" fill="${o.fill}" stroke="none"/>` +
+        (shade ? `<path d="${shade}" fill="${o.shade}" stroke="none"/>` : "") +
+        `<path d="${ln}" fill="none"${o.line ? ` stroke-opacity="${o.line}"` : ""}/>` +
+        (snow ? `<path d="${snow}" fill="#fffaf3" stroke-opacity=".7"/>` : "");
+    };
     // Wide screens see past the 800-wide centre: mirrored copies of the ranges, pines and ground fill x -800..1600.
-    const ridge = `      <path d="M0 430L55 360 95 395 150 320 200 375 240 345 300 400 360 360 400 395 450 350 510 400 560 330 620 385 670 340 720 380 765 335 800 360V600H0z" fill="#fde3c9" stroke="none"/><path d="M0 430L55 360 95 395 150 320 200 375 240 345 300 400 360 360 400 395 450 350 510 400 560 330 620 385 670 340 720 380 765 335 800 360" fill="none"/>
-      <path d="M150 320l-12 30M560 330l14 32M670 340l-10 26M55 360l10 22" stroke-opacity=".55"/>
-      <path d="M0 600V385L70 300 115 345 185 245 250 350 300 320 375 460V600z" fill="#fbd6b6" stroke="none"/><path d="M0 385L70 300 115 345 185 245 250 350 300 320 375 460" fill="none"/>
-      <path d="M185 245l-22 52 18-8-8 40M185 245l20 60-14-6 6 34M70 300l-14 40 12-6M300 320l-10 30" stroke-opacity=".6" fill="none"/>
-      <path d="M800 600V370L735 290 690 330 615 235 550 345 500 320 425 460V600z" fill="#fbd6b6" stroke="none"/><path d="M800 370L735 290 690 330 615 235 550 345 500 320 425 460" fill="none"/>
-      <path d="M615 235l-20 58 15-7-6 38M615 235l24 54-15-5 8 36M735 290l12 42-12-6M500 320l8 28" stroke-opacity=".6" fill="none"/>
-`, front = `      ${pines([[180, 512, 34], [208, 506, 40], [238, 498, 48], [266, 490, 58], [292, 500, 44]])}${pines([[508, 500, 44], [534, 490, 58], [562, 498, 48], [592, 506, 40], [620, 512, 34]])}
-      ${pines([[24, 542, 30], [62, 538, 36], [150, 534, 40], [178, 526, 52], [206, 538, 36], [234, 522, 58], [264, 532, 46], [292, 524, 50], [318, 538, 34]])}
-      ${pines([[482, 538, 34], [508, 524, 50], [536, 532, 46], [566, 522, 58], [594, 538, 36], [622, 526, 52], [650, 534, 40], [738, 538, 36], [776, 542, 30]])}
+    const ridge = "      " +
+      // far: low, pale and hazy, peeking out behind everything
+      range([[0, 352], [38, 326], [72, 340], [112, 296], [150, 324], [196, 282], [236, 312], [272, 298], [312, 332], [352, 306], [392, 280], [430, 306], [468, 292], [508, 318], [548, 288], [592, 314], [632, 296], [680, 326], [722, 300], [762, 318], [800, 306]], { fill: "#fdebdc", shade: "#fbe2cc", line: ".3" }) +
+      // middle: the old ridge, now with shadowed faces and a little snow
+      range([[0, 430], [55, 360], [95, 395], [150, 316], [200, 375], [240, 345], [300, 400], [360, 362], [400, 395], [450, 352], [510, 400], [560, 326], [620, 385], [670, 344], [720, 380], [765, 332], [800, 360]], { fill: "#fde3c9", shade: "#f9d3b1", snow: 42, line: ".8" }) +
+      // near: the two big peaks either side of the castle
+      range([[0, 385], [70, 300], [115, 345], [185, 238], [250, 350], [300, 320], [375, 460]], { fill: "#fbd6b6", shade: "#f7c9a4", snow: 40 }) +
+      range([[425, 460], [500, 320], [550, 345], [615, 228], [690, 330], [735, 288], [800, 370]], { fill: "#fbd6b6", shade: "#f7c9a4", snow: 40 }) + "\n";
+    const front = `      ${pines([[12, 478, 40], [44, 470, 50], [78, 482, 38], [108, 466, 54], [140, 478, 44]])}${pines([[660, 478, 44], [692, 466, 54], [722, 482, 38], [756, 470, 50], [788, 478, 40]])}
+      ${pines([[180, 498, 34], [208, 492, 40], [238, 484, 48], [266, 476, 58], [292, 486, 44]])}${pines([[508, 486, 44], [534, 476, 58], [562, 484, 48], [592, 492, 40], [620, 498, 34]])}
+      ${pines([[24, 520, 34], [62, 512, 42], [100, 522, 44], [150, 510, 44], [178, 502, 52], [206, 516, 38], [234, 500, 58], [264, 512, 46], [292, 504, 50], [318, 518, 36]])}
+      ${pines([[482, 518, 36], [508, 504, 50], [536, 512, 46], [566, 500, 58], [594, 516, 38], [622, 502, 52], [650, 510, 44], [700, 522, 44], [738, 512, 42], [776, 520, 34]])}
       <path d="M0 600V552C130 530 250 570 400 556S650 528 800 550V600z" fill="#fdf1e4" stroke="none"/><path d="M0 552C130 530 250 570 400 556S650 528 800 550" fill="none"/>
 `;
     return `<svg viewBox="-800 0 2400 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="kdDomeFill" cx=".5" cy="1" r="1"><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset=".92" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></radialGradient></defs><g ${L}>
@@ -214,7 +264,7 @@ ${front}      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-
     });
     if (window.KSNav && window.KSNav.events) {
       window.KSNav.events().then((rows) => {
-        const n = rows.filter((r) => r.st.state === "active").length, b = dock.querySelector(".kd-badge");
+        const n = rows.filter((r) => r.view && r.st.state === "active").length, b = dock.querySelector(".kd-badge");
         b.textContent = n; b.hidden = !n;
       }).catch(() => {});
     }
@@ -285,7 +335,20 @@ ${front}      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-
     });
   }
 
+  // Goal tabs: a small "or" between the options, so it reads as pick one.
+  function mountTabOr() {
+    document.querySelectorAll(".goal-tabs").forEach((bar) => {
+      [...bar.querySelectorAll(":scope > button")].slice(1).forEach((b) => {
+        if (b.previousElementSibling && b.previousElementSibling.classList.contains("tab-or")) return;
+        const s = document.createElement("span");
+        s.className = "tab-or"; s.setAttribute("aria-hidden", "true"); s.textContent = "or";
+        bar.insertBefore(s, b);
+      });
+    });
+  }
+
   function mount() {
+    mountTabOr();
     if ((location.pathname.split("/").pop() || "index.html") === "index.html") document.body.classList.add("kd-home");
     mountSky();
     mountDock();

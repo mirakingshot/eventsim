@@ -773,6 +773,7 @@
         <button type="button" role="tab" data-mode="budget">A budget</button>
         <button type="button" role="tab" data-mode="milestone">A milestone</button>
       </div>
+      <p class="pane-hint tab-pick" id="tabPick">Pick <b>A budget</b> to see what each spend gets you, or <b>A milestone</b> to see the cheapest way to reach one.</p>
       <div id="paneBudget">
         <p class="pane-hint">What each budget gets you, and how much value it adds for every dollar spent on Sails Aloft packs and the Team 4 Backpack.</p>
         <p class="pane-hint" id="paidHint" hidden></p>
@@ -943,6 +944,7 @@
 
   const events = clone(WV.EVENTS);
   let state = { event: "light", team4: false, spent: false, bought: {}, want: {}, pick: {}, mode: "budget", budget: null, goal: null };
+  let tabPicked = false; // Plan by: Budget or Milestone, once they choose
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) {
@@ -1197,9 +1199,12 @@
   const bestWithin = (combos, b) => combos.filter((c) => c.price <= b + 1e-9)
     .reduce((a, c) => (!a || c.extra > a.extra + 1e-9 || (Math.abs(c.extra - a.extra) < 1e-9 && c.price < a.price) ? c : a), null);
   function renderGoalPick(s, combos, baseR, paid = 0) {
-    document.querySelectorAll(".goal-tabs [data-mode]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === state.mode)));
-    $("paneBudget").hidden = state.mode !== "budget";
-    $("paneMs").hidden = state.mode !== "milestone";
+    // No tab is picked until they tap one (or come back with a saved budget or milestone).
+    if (state.budget != null || state.goal != null) tabPicked = true;
+    document.querySelectorAll(".goal-tabs [data-mode]").forEach((b) => b.setAttribute("aria-selected", String(tabPicked && b.dataset.mode === state.mode)));
+    $("tabPick").hidden = tabPicked;
+    $("paneBudget").hidden = !tabPicked || state.mode !== "budget";
+    $("paneMs").hidden = !tabPicked || state.mode !== "milestone";
     if (state.mode === "milestone") return renderMsCards(s, combos, baseR);
     const rows = [];
     for (const b of BUDGETS) {
@@ -1462,7 +1467,7 @@
   $("banked").addEventListener("input", update);
   $("team4Seg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.team4 = b.dataset.v === "yes"; renderInputs(); update(); }; });
   $("spentSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.spent = b.dataset.v === "yes"; renderInputs(); update(); }; });
-  document.querySelectorAll(".goal-tabs [data-mode]").forEach((b) => { b.onclick = () => { state.mode = b.dataset.mode; update(); }; });
+  document.querySelectorAll(".goal-tabs [data-mode]").forEach((b) => { b.onclick = () => { state.mode = b.dataset.mode; tabPicked = true; update(); }; });
   $("budgets").addEventListener("click", (e) => {
     const b = e.target.closest("[data-b]"); if (!b) return;
     const v = +b.dataset.b; state.budget = state.budget === v ? null : v; $("budgetOther").value = ""; update();

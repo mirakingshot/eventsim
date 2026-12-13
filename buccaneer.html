@@ -695,10 +695,11 @@
         </div>
       </div>
       <div class="goal-tabs" role="tablist" aria-label="Kind of goal">
-        <button type="button" role="tab" id="tabShop" aria-controls="paneShop" aria-selected="true">Budget <b id="tabShopN"></b></button>
+        <button type="button" role="tab" id="tabShop" aria-controls="paneShop" aria-selected="false">Budget <b id="tabShopN"></b></button>
         <button type="button" role="tab" id="tabCustom" aria-controls="paneCustom" aria-selected="false">Shop <b id="tabCustomN"></b></button>
       </div>
-      <div id="paneShop" role="tabpanel" aria-labelledby="tabShop">
+      <p class="pane-hint tab-pick" id="tabPick">Pick <b>Budget</b> to tap the items you want and choose a spend, or <b>Shop</b> to set exact amounts.</p>
+      <div id="paneShop" role="tabpanel" aria-labelledby="tabShop" hidden>
         <div class="cart-head">
           <h3 class="sub-step"><span>a</span>Tap the items you'd like</h3>
           <span class="cart-tools"><small class="note" id="shopName"></small><button type="button" class="ghost qty-btn" id="editQty" aria-haspopup="dialog">Edit shop</button></span>
@@ -960,6 +961,9 @@
     $("budgetHint").innerHTML = (prefs.length ? "What each budget gets you, and how much value it adds for every dollar you spend on Corsair Key Packs. Pearls are the average with your luck setting."
       : "Tap some items above first. Until then, this shows the Pearls each budget gets you.") +
       (paid ? ` Each budget includes the <b>${usd(paid)}</b> you've already spent, so only the packs still to buy go in your plan.` : "");
+    // No items picked yet: leave the budget rows out until they tap one.
+    document.querySelector(".budget-other").style.display = prefs.length ? "" : "none";
+    if (!prefs.length) { $("budgetHint").textContent = "Tap some items above to see what each budget gets you."; $("budgets").innerHTML = ""; return; }
     $("budgets").innerHTML = rows.map((o) => {
       const gets = prefs.length ? prefs.filter((s) => o.got[s.key]).map((s) => `${fmt(o.got[s.key] * s.qty)} ${shortItem(s.item)}`).join(" · ") || "Not enough for your items" : `${fmt(Math.floor(o.pearls))} Pearls`;
       const on = state.budget != null && Math.abs(state.budget - o.budget) < 1e-9;
@@ -1510,6 +1514,7 @@
   });
   // Goal tabs: Emporium items by budget, or custom picks.
   function showTab(k) {
+    $("tabPick").hidden = true;
     [["shop", "tabShop", "paneShop"], ["custom", "tabCustom", "paneCustom"]].forEach(([key, tab, pane]) => {
       $(tab).setAttribute("aria-selected", String(key === k)); $(pane).hidden = key !== k;
     });
@@ -1517,6 +1522,8 @@
   $("tabShop").onclick = () => showTab("shop");
   $("tabCustom").onclick = () => showTab("custom");
   if (state.mode === "custom" && Object.keys(state.custom || {}).length) showTab("custom");
+  // A saved Budget goal reopens its tab; otherwise no tab is picked yet.
+  if (!$("tabPick").hidden && (Object.keys(state.prefs || {}).length || state.budget != null)) showTab("shop");
   $("wpToggle").onclick = (e) => { e.stopPropagation(); const o = $("wpMore").hidden; $("wpMore").hidden = !o; $("wpToggle").setAttribute("aria-expanded", String(o)); };
   document.addEventListener("click", (e) => { if (!$("wpMore").hidden && !$("wishPill").contains(e.target)) { $("wpMore").hidden = true; $("wpToggle").setAttribute("aria-expanded", "false"); } });
   // One step at a time: goal, what you have, your plan.

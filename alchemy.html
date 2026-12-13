@@ -616,11 +616,12 @@
         </div>
       </div>
       <div class="goal-tabs" role="tablist" aria-label="Kind of goal">
-        <button type="button" role="tab" id="tabShop" aria-controls="paneShop" aria-selected="true">Budget <b id="tabShopN"></b></button>
+        <button type="button" role="tab" id="tabShop" aria-controls="paneShop" aria-selected="false">Budget <b id="tabShopN"></b></button>
         <button type="button" role="tab" id="tabCustom" aria-controls="paneCustom" aria-selected="false">Shop <b id="tabCustomN"></b></button>
         <button type="button" role="tab" id="tabMs" aria-controls="paneMs" aria-selected="false">Milestone <b id="tabMsN"></b></button>
       </div>
-      <div id="paneShop" role="tabpanel" aria-labelledby="tabShop">
+      <p class="pane-hint tab-pick" id="tabPick">Pick <b>Budget</b> to tap the items you want and choose a spend, <b>Shop</b> to set exact amounts, or <b>Milestone</b> to aim for a milestone.</p>
+      <div id="paneShop" role="tabpanel" aria-labelledby="tabShop" hidden>
         <h3 class="sub-step"><span>a</span>Tap the items you'd like</h3>
         <p class="pane-hint">Best value first. Your vouchers go to the ones you pick, best value first, up to each item's limit.</p>
         <div id="cart" class="cart-grid"></div>
@@ -906,6 +907,9 @@
     $("budgetHint").innerHTML = (prefs.length ? "What each budget gets you, and how much value it adds for every dollar you spend."
       : "Tap some items above first. Until then, this shows the vouchers each budget gets you.") +
       (paid ? ` Each budget includes the <b>${usd(paid)}</b> you've already spent, so only the packs still to buy go in your plan.` : "");
+    // No items picked yet: leave the budget rows out until they tap one.
+    document.querySelector(".budget-other").style.display = prefs.length ? "" : "none";
+    if (!prefs.length) { $("budgetHint").textContent = "Tap some items above to see what each budget gets you."; $("budgets").innerHTML = ""; return; }
     $("budgets").innerHTML = rows.map((o) => {
       const gets = prefs.length ? prefs.filter((s) => o.got[s.item]).map((s) => `${fmt(o.got[s.item] * s.qty)} ${shortItem(s.item)}`).join(" · ") || "Not enough for your items" : `${fmt(o.vouchers)} vouchers`;
       const on = state.budget != null && Math.abs(state.budget - o.budget) < 1e-9;
@@ -1303,6 +1307,7 @@
   // Goal tabs: shop items by budget, custom shop picks, or a milestone.
   function showTab(k) {
     if (k === true) k = "ms"; else if (k === false) k = "shop";
+    $("tabPick").hidden = true;
     [["shop", "tabShop", "paneShop"], ["custom", "tabCustom", "paneCustom"], ["ms", "tabMs", "paneMs"]].forEach(([key, tab, pane]) => {
       $(tab).setAttribute("aria-selected", String(key === k)); $(pane).hidden = key !== k;
     });
@@ -1340,6 +1345,8 @@
   $("tabMs").onclick = () => showTab("ms");
   if (state.mode === "custom" && Object.keys(state.custom).length) showTab("custom");
   if (state.msGoal && !Object.values(state.cart).some((n) => n > 0)) showTab(true);
+  // A saved Budget goal reopens its tab; otherwise no tab is picked yet.
+  if (!$("tabPick").hidden && (Object.keys(state.prefs || {}).length || state.budget != null)) showTab("shop");
 
   // Design B: one step at a time (?layout=steps).
   const stepsMode = new URLSearchParams(location.search).get("layout") !== "single"; // ?layout=single for design A
