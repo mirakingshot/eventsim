@@ -299,9 +299,9 @@ input, select { border-radius: 12px; }
   .kd-dock .on { color: var(--kd-primary); font-weight: 600; }
   .kd-dock .kd-castle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .kd-dock .kd-castle svg {
-    box-sizing: content-box; width: 24px; height: 24px; padding: 13px; margin-top: -14px; border-radius: 50%; color: #fff; stroke-width: 1.8;
-    background: radial-gradient(circle at 35% 30%, #f7946f, #e0603d 70%);
-    box-shadow: 0 0 0 4px rgba(255, 250, 245, .85), 0 8px 18px rgba(224, 96, 61, .45);
+    box-sizing: content-box; width: 24px; height: 24px; padding: 11px; margin-top: -4px; border-radius: 50%; color: #fff; stroke-width: 1.8;
+    background: #ee6c4d;
+    box-shadow: 0 2px 6px rgba(224, 96, 61, .25);
   }
   .kd-dock .kd-castle:active svg { transform: scale(.94); }
   .kd-dock .kd-badge {
