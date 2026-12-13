@@ -988,6 +988,13 @@
       mx.setAttribute("aria-label", "Max " + s.item); mx.disabled = n >= s.limit;
       mx.onclick = () => { state.custom[s.key] = s.limit; state.mode = "custom"; state.budget = null; $("budgetOther").value = ""; update(); };
       t.querySelector(".stepper").append(mx);
+      // Clear: back to 0 in one tap (e.g. after an accidental Max).
+      if (n) {
+        const cl = document.createElement("button"); cl.type = "button"; cl.className = "ct-max ct-clear"; cl.textContent = "Clear";
+        cl.setAttribute("aria-label", "Clear " + s.item);
+        cl.onclick = () => { delete state.custom[s.key]; state.mode = "custom"; state.budget = null; $("budgetOther").value = ""; update(); };
+        t.querySelector(".stepper").append(cl);
+      }
       box.appendChild(t);
     });
     const c = shop().reduce((a, s) => a + s.price * Math.min(state.custom[s.key] || 0, s.limit), 0);
@@ -1090,6 +1097,9 @@
     shopLabel(); renderCart(); update();
   }
   delete state.age;
+  // A shop saved before the sheet's "Gen 5 Custom Hero Widget" row was matched to the Widget Chest
+  // may hold it as a second, unlimited widget item: drop that copy.
+  if (Array.isArray(state.shop)) state.shop = state.shop.filter((s) => s.key !== "x-gen-5-custom-hero-widget");
   if (Array.isArray(state.shop) && state.shop.length) BB.setShop(state.shop);
   state.preset = presetOf(BB.SHOP);
 

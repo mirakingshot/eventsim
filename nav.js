@@ -255,6 +255,9 @@
   .board .ctile, .board .pack, .board .fixed-row { transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
   .board dialog[open] { animation: ksn-pop 220ms cubic-bezier(0.23, 1, 0.32, 1); }
   .board dialog[open]::backdrop { animation: ksn-fade 220ms ease-out; }
+  /* Shop tiles: "Clear" sits next to "Max" once an item has an amount. */
+  .ctile .ct-clear { color: #6b6b70; }
+  .ctile .ct-clear:hover { border-color: #6b6b70; color: #2b2b2e; }
   /* Packs already bought, listed in a plan above the ones still to buy (KSNav.ownedRow). */
   .buy-list li.owned { opacity: .55; }
   .buy-list li.owned > span:last-child { text-decoration: line-through; }

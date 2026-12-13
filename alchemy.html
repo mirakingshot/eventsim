@@ -934,6 +934,13 @@
       mx.setAttribute("aria-label", "Max " + s.item); mx.disabled = n >= s.limit;
       mx.onclick = () => { state.custom[s.item] = s.limit; state.mode = "custom"; state.budget = null; $("budgetOther").value = ""; update(); };
       t.querySelector(".stepper").append(mx);
+      // Clear: back to 0 in one tap (e.g. after an accidental Max).
+      if (n) {
+        const cl = document.createElement("button"); cl.type = "button"; cl.className = "ct-max ct-clear"; cl.textContent = "Clear";
+        cl.setAttribute("aria-label", "Clear " + s.item);
+        cl.onclick = () => { delete state.custom[s.item]; state.mode = "custom"; state.budget = null; $("budgetOther").value = ""; update(); };
+        t.querySelector(".stepper").append(cl);
+      }
       box.appendChild(t);
     });
     const v = AJ.cartVouchers(data.shop, state.custom);

@@ -128,9 +128,11 @@
     if (!rows.length) return false;
     const wasDefault = JSON.stringify(plain(SHOP)) === JSON.stringify(DEFAULT_SHOP);
     const before = JSON.stringify(DEFAULT_SHOP);
+    // Names match loosely: the sheet may drop a trailing "Chest" ("Gen 5 Custom Hero Widget").
+    const same = (a) => a.toLowerCase().replace(/\s+chest$/, "").replace(/[^a-z0-9]/g, "");
     rows.forEach((r) => {
       const qty = num(r.qty) > 0 ? num(r.qty) : 1, price = num(r.tokens);
-      const hit = DEFAULT_SHOP.find((s) => s.item.toLowerCase() === r.item.toLowerCase());
+      const hit = DEFAULT_SHOP.find((s) => same(s.item) === same(r.item));
       if (hit) { hit.qty = qty; hit.price = price; }
       else DEFAULT_SHOP.splice(DEFAULT_SHOP.length - 1, 0, { key: "x-" + r.item.toLowerCase().replace(/[^a-z0-9]+/g, "-"), item: r.item, qty, price, limit: 9999 });
     });
