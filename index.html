@@ -466,7 +466,9 @@
   }
 
   if (nav && nav.events) {
-    nav.events().then((events) => {
+    nav.events().then((all) => {
+      // Only events with a simulator here: the calendar, live list and Coming up all use this.
+      const events = all.filter((e) => e.view);
       const today = dayUTC(new Date());
       // One color per event, kept in calendar order so neighbours differ.
       calEvents = events.filter((e) => e.st.start).sort((a, b) => a.st.start - b.st.start).map((e, i) => {

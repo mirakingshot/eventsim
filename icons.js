@@ -26,6 +26,7 @@
     [/buttery bone/, "butterybone"],
     [/adventure coin/, "advstallcoin"],
     [/pearl/, "pearl"],
+    [/corsair key/, "corsairkey"],
     [/wish box/, "wishbox"],
     [/merry credit/, "merrycredit"],
     [/custom hero widget/, "gen5widget"],

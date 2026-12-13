@@ -441,8 +441,8 @@
   function drawCal() {
     const box = document.getElementById("ksnCal");
     if (!box || !events) return;
-    const now = events.filter((e) => e.st.state === "active").sort((a, b) => (a.st.end || Infinity) - (b.st.end || Infinity));
-    const soon = events.filter((e) => e.st.state === "upcoming").sort((a, b) => a.st.start - b.st.start);
+    const now = events.filter((e) => e.view && e.st.state === "active").sort((a, b) => (a.st.end || Infinity) - (b.st.end || Infinity));
+    const soon = events.filter((e) => e.view && e.st.state === "upcoming").sort((a, b) => a.st.start - b.st.start);
     const badge = box.querySelector(".ksn-badge");
     badge.textContent = now.length; badge.hidden = !now.length;
     const row = (e) => `<li class="ksn-ev ${e.st.state}"><span class="ksn-ev-dot"></span><div class="ksn-ev-main"><strong>${escH(e.event)}</strong><span>${escH(e.st.label)}</span>` +
