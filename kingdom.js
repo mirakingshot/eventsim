@@ -333,6 +333,8 @@ ${front}      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-
   let tweenRaf = 0, volleyId = 0;
   // Move a piece through keyframes [{at, x, y, r, s, o}] (at: 0..1) over dur ms; resolves when done.
   function tween(node, frames, dur, ease) {
+    // A keyframe that leaves out a value keeps the one before it (so a fade-only frame doesn't reset the position).
+    frames = frames.reduce((all, f, i) => all.concat(i ? { ...all[i - 1], ...f } : f), []);
     return new Promise((done) => {
       tweens.add({ node, frames, dur, ease, start: performance.now(), done });
       if (!tweenRaf) tweenRaf = requestAnimationFrame(stepTweens);
@@ -367,7 +369,8 @@ ${front}      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-
       const r = Math.atan2(hy - sy, hx - sx) * 180 / Math.PI;
       const a = el("g", { ...BIT, opacity: 0 }, ARROW);
       svg.appendChild(a);
-      tween(a, [{ at: 0, x: sx, y: sy, r, o: 0 }, { at: 0.12, o: 1 }, { at: 1, x: hx, y: hy, r, o: 1 }], rand(420, 560), EASE.flight).then(() => {
+      // Fades in over the first stretch of its flight, already moving.
+      tween(a, [{ at: 0, x: sx, y: sy, r, o: 0 }, { at: 0.12, x: sx + (hx - sx) * 0.12, y: sy + (hy - sy) * 0.12, o: 1 }, { at: 1, x: hx, y: hy, r, o: 1 }], rand(420, 560), EASE.flight).then(() => {
         if (!live()) return;
         // Impact: a ring spreading on the dome's surface, and a quick white spark.
         const tilt = 90 - t * 180 / Math.PI;
@@ -376,9 +379,9 @@ ${front}      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-
         svg.append(ring, spark);
         tween(ring, [{ at: 0, x: hx, y: hy, r: tilt, s: 0.3, o: 1 }, { at: 1, s: 2.4, o: 0 }], 520, EASE.out).then(() => ring.remove());
         tween(spark, [{ at: 0, x: hx, y: hy, r: tilt, s: 0.5, o: 1 }, { at: 1, s: 1.3, o: 0 }], 300, EASE.out).then(() => spark.remove());
-        // The arrow glances off: kicked back and up a little, then tumbles down and fades.
-        tween(a, [{ at: 0, x: hx, y: hy, r, o: 1 }, { at: 0.2, x: hx - side * rand(10, 18), y: hy - rand(8, 16), r: r - side * 60 },
-          { at: 1, x: hx - side * rand(26, 48), y: hy + rand(70, 110), r: r - side * rand(160, 260), o: 0 }], rand(560, 720), EASE.fall).then(() => a.remove());
+        // The arrow glances off: kicked back out (away from the dome) and up a little, then tumbles down and fades.
+        tween(a, [{ at: 0, x: hx, y: hy, r, o: 1 }, { at: 0.2, x: hx + side * rand(10, 18), y: hy - rand(8, 16), r: r - side * 60 },
+          { at: 1, x: hx + side * rand(26, 48), y: hy + rand(70, 110), r: r - side * rand(160, 260), o: 0 }], rand(560, 720), EASE.fall).then(() => a.remove());
       });
     };
     // Starts once the dome is up; arrows come in waves so it reads as a barrage.
