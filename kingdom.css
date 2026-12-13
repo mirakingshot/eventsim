@@ -284,16 +284,17 @@ input, select { border-radius: 12px; }
   .kd-dock {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 57; height: calc(62px + env(safe-area-inset-bottom));
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; padding: 8px 6px env(safe-area-inset-bottom);
-    background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -4px 20px rgba(160, 90, 50, .08);
+    background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -1px 0 rgba(196, 96, 63, .16), 0 -6px 26px rgba(160, 90, 50, .18);
     animation: kd-sheet-up .5s var(--kd-ease) .1s backwards; view-transition-name: kd-dock;
   }
   .kd-dock a, .kd-dock button {
     all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
-    padding: 4px 0; color: #b8a497; font: 500 10.5px/1 "Outfit", system-ui, sans-serif; position: relative;
+    padding: 4px 0; color: #94786a; font: 500 10.5px/1 "Outfit", system-ui, sans-serif; position: relative;
     transition: transform .18s var(--kd-ease), color .2s;
   }
   .kd-dock svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .kd-dock .on { color: var(--kd-primary); }
+  .kd-dock .on { color: var(--kd-primary); font-weight: 600; }
+  .kd-dock .on svg { background: #fde9d8; border-radius: 999px; padding: 3px 12px; margin: -3px 0; box-sizing: content-box; }
   .kd-dock .kd-badge {
     position: absolute; top: 0; left: calc(50% + 4px); min-width: 15px; height: 15px; padding: 0 4px; box-sizing: border-box; border-radius: 999px;
     background: var(--kd-primary); color: #fff; font-size: 9px; line-height: 15px; text-align: center; box-shadow: 0 0 0 2px #fff;
