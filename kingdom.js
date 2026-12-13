@@ -194,7 +194,7 @@ ${front}      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-
       `<a href="index.html#tierTitle">${ico("shield")}<span>Tiers</span></a>` +
       `<button type="button" class="kd-castle" aria-label="All simulators" aria-controls="ksn">${ico("castle")}<span>Events</span></button>` +
       `<button type="button" class="kd-calbtn" aria-label="Active events">${ico("cal")}<span>Calendar</span><b class="kd-badge" hidden></b></button>` +
-      `<a href="${guide}" target="_blank" rel="noopener">${ico("scroll")}<span>Values</span></a>`;
+      `<a href="${guide}" target="_blank" rel="noopener" class="kd-ext" aria-label="Values: Mira's Master Value Guide (opens another site)">${ico("scroll")}<span>Values<svg class="kd-ext-ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5l-6 6"/></svg></span></a>`;
     document.body.appendChild(dock);
     dock.querySelector(".kd-castle").addEventListener("click", (e) => {
       e.stopPropagation();
