@@ -71,10 +71,10 @@ ${ridge}      <path d="M230 600C280 480 520 480 570 600z" fill="#feead6"/>
         <path d="M328 464h10M346 476h12M444 466h12M464 478h10M330 486h8M454 488h10M370 386h8M422 432h10M366 436h8" stroke-opacity=".3"/>
       </g>
       <g class="kd-dome" stroke="#fff">
-        <path d="M258 506A142 266 0 0 1 542 506Z" fill="url(#kdDomeFill)" stroke-width="2.5"/>
-        <path class="kd-dome-glint" d="M292 470A112 226 0 0 1 380 268" fill="none" stroke-width="3" stroke-opacity=".9"/>
-        <path d="M280 506A120 150 0 0 1 520 506M300 506A100 60 0 0 1 500 506" fill="none" stroke-opacity=".45" stroke-dasharray="3 7"/>
-        <path class="kd-dome-ring" d="M258 506A142 266 0 0 1 542 506" fill="none" stroke-width="2"/>
+        <path d="M236 506A164 296 0 0 1 564 506Z" fill="url(#kdDomeFill)" stroke-width="2.5"/>
+        <path class="kd-dome-glint" d="M272 470A132 256 0 0 1 372 244" fill="none" stroke-width="3" stroke-opacity=".9"/>
+        <path d="M258 506A142 170 0 0 1 542 506M282 506A118 66 0 0 1 518 506" fill="none" stroke-opacity=".45" stroke-dasharray="3 7"/>
+        <path class="kd-dome-ring" d="M236 506A164 296 0 0 1 564 506" fill="none" stroke-width="2"/>
       </g>
 ${front}      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-opacity=".5" fill="none"/>
     </g></svg>`;
