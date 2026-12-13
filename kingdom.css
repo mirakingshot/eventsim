@@ -297,6 +297,9 @@ input, select { border-radius: 12px; }
   }
   .kd-dock svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .kd-dock .on { color: var(--kd-primary); font-weight: 600; }
+  /* Values opens the separate Value Guide site: small outward arrow after the label */
+  .kd-dock .kd-ext span { display: inline-flex; align-items: center; gap: 2px; }
+  .kd-dock .kd-ext .kd-ext-ico { width: 9px; height: 9px; stroke-width: 1.8; opacity: .85; }
   .kd-dock .kd-castle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .kd-dock .kd-castle svg {
     box-sizing: content-box; width: 24px; height: 24px; padding: 11px; margin-top: -4px; border-radius: 50%; color: #fff; stroke-width: 1.8;
