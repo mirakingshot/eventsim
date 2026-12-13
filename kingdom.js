@@ -319,6 +319,73 @@ ${front}      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-
   }
 
   // Easter egg: tap the castle and a white half-dome force field rises around it. Tap again to drop it.
+  // A volley of arrows at the raised shield: each one flies in, strikes the dome with a ripple, and glances off.
+  // The dome is the top half of an ellipse centred (400, 506), radii 164 × 296, in the scene's coordinates.
+  // Pieces go straight into the scene with the kd-arrow class, and one frame loop moves them all by setting their
+  // transform attribute (plain SVG attributes, so it behaves the same in every browser).
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, html) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (html) n.innerHTML = html; return n; };
+  const ARROW = '<path d="M-34 0H-2" stroke="#8a4a2e" stroke-width="1.8"/><path d="M1 0l-9-4.2v8.4z" fill="#6b4434" stroke="#6b4434" stroke-width="1"/>' +
+    '<path d="M-34 0l-6-4.5M-34 0l-6 4.5M-29 0l-6-4.5M-29 0l-6 4.5" stroke="#ee6c4d" stroke-width="1.6"/>';
+  const BIT = { class: "kd-arrow", fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" };
+  const EASE = { flight: (t) => 0.55 * t + 0.45 * t * t, out: (t) => 1 - (1 - t) ** 3, fall: (t) => t * t };
+  const tweens = new Set();
+  let tweenRaf = 0, volleyId = 0;
+  // Move a piece through keyframes [{at, x, y, r, s, o}] (at: 0..1) over dur ms; resolves when done.
+  function tween(node, frames, dur, ease) {
+    return new Promise((done) => {
+      tweens.add({ node, frames, dur, ease, start: performance.now(), done });
+      if (!tweenRaf) tweenRaf = requestAnimationFrame(stepTweens);
+    });
+  }
+  function stepTweens(now) {
+    tweenRaf = 0;
+    tweens.forEach((tw) => {
+      if (!tw.node.isConnected) { tweens.delete(tw); return; }
+      const p = Math.min(1, (now - tw.start) / tw.dur), e = tw.ease(p), f = tw.frames;
+      let i = 0; while (i < f.length - 2 && e > f[i + 1].at) i++;
+      const a = f[i], b = f[i + 1], k = b.at > a.at ? Math.min(1, Math.max(0, (e - a.at) / (b.at - a.at))) : 1;
+      const v = (key, d) => { const x = a[key] ?? d, y = b[key] ?? x; return x + (y - x) * k; };
+      tw.node.setAttribute("transform", `translate(${v("x", 0).toFixed(1)} ${v("y", 0).toFixed(1)}) rotate(${v("r", 0).toFixed(1)}) scale(${v("s", 1).toFixed(3)})`);
+      tw.node.setAttribute("opacity", v("o", 1).toFixed(2));
+      if (p >= 1) { tweens.delete(tw); tw.done(); }
+    });
+    if (tweens.size) tweenRaf = requestAnimationFrame(stepTweens);
+  }
+  function volley(sky) {
+    const svg = sky.querySelector("svg");
+    stopVolley(sky);
+    if (!svg || reduce()) return;
+    const id = volleyId, live = () => id === volleyId && svg.isConnected;
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const shoot = () => {
+      if (!live()) return;
+      const side = Math.random() < 0.5 ? -1 : 1; // -1: from the left
+      const t = (side < 0 ? rand(100, 162) : rand(18, 80)) * Math.PI / 180;
+      const hx = 400 + 164 * Math.cos(t), hy = 506 - 296 * Math.sin(t);
+      const sx = hx + side * rand(360, 520), sy = hy - rand(110, 260);
+      const r = Math.atan2(hy - sy, hx - sx) * 180 / Math.PI;
+      const a = el("g", { ...BIT, opacity: 0 }, ARROW);
+      svg.appendChild(a);
+      tween(a, [{ at: 0, x: sx, y: sy, r, o: 0 }, { at: 0.12, o: 1 }, { at: 1, x: hx, y: hy, r, o: 1 }], rand(420, 560), EASE.flight).then(() => {
+        if (!live()) return;
+        // Impact: a ring spreading on the dome's surface, and a quick white spark.
+        const tilt = 90 - t * 180 / Math.PI;
+        const ring = el("ellipse", { ...BIT, rx: 9, ry: 5, stroke: "#fff", "stroke-width": 2.2 });
+        const spark = el("path", { ...BIT, d: "M0-9v-6M7-6l4-4M-7-6l-4-4M9 0h6M-9 0h-6", stroke: "#fff", "stroke-width": 1.8 });
+        svg.append(ring, spark);
+        tween(ring, [{ at: 0, x: hx, y: hy, r: tilt, s: 0.3, o: 1 }, { at: 1, s: 2.4, o: 0 }], 520, EASE.out).then(() => ring.remove());
+        tween(spark, [{ at: 0, x: hx, y: hy, r: tilt, s: 0.5, o: 1 }, { at: 1, s: 1.3, o: 0 }], 300, EASE.out).then(() => spark.remove());
+        // The arrow glances off: kicked back and up a little, then tumbles down and fades.
+        tween(a, [{ at: 0, x: hx, y: hy, r, o: 1 }, { at: 0.2, x: hx - side * rand(10, 18), y: hy - rand(8, 16), r: r - side * 60 },
+          { at: 1, x: hx - side * rand(26, 48), y: hy + rand(70, 110), r: r - side * rand(160, 260), o: 0 }], rand(560, 720), EASE.fall).then(() => a.remove());
+      });
+    };
+    // Starts once the dome is up; arrows come in waves so it reads as a barrage.
+    for (let i = 0; i < 20; i++) setTimeout(shoot, 850 + i * 120 + (i % 5) * 40 + Math.random() * 140);
+  }
+  function stopVolley(sky) { volleyId++; sky.querySelectorAll(".kd-arrow").forEach((n) => n.remove()); }
+
   function mountShield() {
     const skip = "a, button, input, select, textarea, label, summary, [role=button], .board, .wish-pill, .kd-dock, .ksn, .ksn-evpop, .kd-brand";
     let timer = 0;
@@ -331,7 +398,8 @@ ${front}      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-
       sky.classList.remove("kd-shield", "kd-shield-off"); void sky.offsetWidth;
       sky.classList.add(on ? "kd-shield" : "kd-shield-off");
       clearTimeout(timer);
-      if (on) timer = setTimeout(() => { sky.classList.remove("kd-shield"); sky.classList.add("kd-shield-off"); }, 6000);
+      if (on) volley(sky); else stopVolley(sky);
+      if (on) timer = setTimeout(() => { sky.classList.remove("kd-shield"); sky.classList.add("kd-shield-off"); stopVolley(sky); }, 6000);
     });
   }
 
