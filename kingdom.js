@@ -39,7 +39,8 @@
         `<path d="${body}" fill="none"/>`;
     };
     const pines = (list) => list.map(([x, y, h]) => pine(x, y, h)).join("");
-    const merlons = (x, y, n, w) => Array.from({ length: n }, (_, i) => `<rect x="${x + i * w * 2}" y="${y - w}" width="${w}" height="${w}" fill="#fff6ea"/>`).join("");
+    // Battlement blocks: n blocks of size w spread evenly so the first and last sit flush with the wall's edges (width W).
+    const merlons = (x, y, n, w, W) => Array.from({ length: n }, (_, i) => `<rect x="${+(x + i * (W - w) / (n - 1)).toFixed(2)}" y="${y - w}" width="${w}" height="${w}" fill="#fff6ea"/>`).join("");
     const win = (x, y) => `<path d="M${x} ${y + 9}v-6a3 3 0 016 0v6z" fill="#ffd98a"/>`;
     const flag = (x, y) => `<path d="M${x} ${y}v-16"/><path class="kd-flag" d="M${x} ${y - 16}h14l-3.5 4 3.5 4H${x}z" fill="#ee6c4d"/>`;
     const cloud = (x, y, s) => `<g class="kd-cloud"><path transform="translate(${x} ${y}) scale(${s})" d="M0 20h70c8 0 12-6 8-12-3-5-10-6-14-3-2-8-12-12-20-8-4-6-14-7-19-1-5-1-12 2-12 8-6 0-9 4-7 9 1 4 4 7 8 7z" fill="#fff8ee"/></g>`;
@@ -97,14 +98,13 @@
 ${ridge}      <path d="M230 600C280 480 520 480 570 600z" fill="#feead6"/>
       <g class="kd-keep">
         <path d="M298 496h204" stroke-opacity=".5"/>
-        <rect x="362" y="358" width="76" height="90" fill="#fff6ea"/>${merlons(362, 358, 5, 7.6)}
+        <rect x="362" y="358" width="76" height="90" fill="#fff6ea"/>${merlons(362, 358, 2, 7.6, 20.1)}${merlons(417.9, 358, 2, 7.6, 20.1)}
         <path d="M412 358v90" stroke-opacity=".2"/><rect x="412.6" y="358.6" width="24.8" height="88.8" fill="#fbe6d2" stroke="none"/>
-        <rect x="387" y="296" width="26" height="64" fill="#fff6ea"/><rect x="404" y="296.6" width="8.4" height="62.8" fill="#fbe6d2" stroke="none"/>
+        <rect x="387" y="296" width="26" height="62" fill="#fff6ea"/><rect x="404" y="296.6" width="8.4" height="60.8" fill="#fbe6d2" stroke="none"/>
         <path d="M380 298q20 7 40 0l-20-50z" fill="#f7a77f"/><path d="M400 248l9 52" stroke-opacity=".45"/>
-        <path d="M386 298h28" stroke-width="2"/>
         <rect x="340" y="372" width="22" height="76" fill="#fff6ea"/><rect x="438" y="372" width="22" height="76" fill="#fff6ea"/>
         <path d="M334 374q17 6 34 0l-17-44z" fill="#f7a77f"/><path d="M432 374q17 6 34 0l-17-44z" fill="#f7a77f"/>
-        <rect x="318" y="446" width="164" height="50" fill="#fff6ea"/>${merlons(318, 446, 10, 8.2)}
+        <rect x="318" y="446" width="164" height="50" fill="#fff6ea"/>${merlons(318, 446, 10, 8.2, 164)}
         <rect x="298" y="392" width="34" height="104" fill="#fff6ea"/><rect x="468" y="392" width="34" height="104" fill="#fff6ea"/>
         <rect x="320.6" y="392.6" width="10.8" height="102.8" fill="#fbe6d2" stroke="none"/><rect x="490.6" y="392.6" width="10.8" height="102.8" fill="#fbe6d2" stroke="none"/>
         <path d="M292 394q23 9 46 0l-23-62z" fill="#f7a77f"/><path d="M462 394q23 9 46 0l-23-62z" fill="#f7a77f"/>
@@ -116,7 +116,7 @@ ${ridge}      <path d="M230 600C280 480 520 480 570 600z" fill="#feead6"/>
         <circle cx="400" cy="384" r="8" fill="#ffd98a"/><path d="M400 376v16M392 384h16" stroke-opacity=".55"/>
         <path d="M372 412v-8a5 5 0 0110 0v8zM418 412v-8a5 5 0 0110 0v8z" fill="#ffd98a"/>
         <path d="M368 420h18v14l-9-5-9 5zM414 420h18v14l-9-5-9 5z" fill="#ee6c4d"/>
-        <rect x="378" y="452" width="44" height="44" fill="#fff6ea"/>${merlons(378, 452, 3, 7.6)}
+        <rect x="378" y="452" width="44" height="44" fill="#fff6ea"/>${merlons(378, 452, 3, 7.6, 44)}
         <path d="M386 496v-20a14 14 0 0128 0v20z" fill="#f28a63"/><path d="M393 496v-24M400 496v-26M407 496v-24M388 480h24M387 488h26" stroke-opacity=".55"/>
         <path d="M328 464h10M346 476h12M444 466h12M464 478h10M330 486h8M454 488h10M370 386h8M422 432h10M366 436h8" stroke-opacity=".3"/>
       </g>
