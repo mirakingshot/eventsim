@@ -65,6 +65,11 @@
       blurb: "How many Wish Rewards your Fortune Tokens win, the best way to play the cards, and whether a token pack is worth it.",
       tags: ["Card odds", "Best strategy", "Pack value"],
     },
+    {
+      href: "treasureraiders.html", label: "Treasure Raiders", icon: "pickaxe",
+      blurb: "How many floors your Pickaxes clear, how many Ultimate Treasures that wins, and what it takes to reach each milestone floor.",
+      tags: ["Floor odds", "Milestones", "Pack value"],
+    },
     // Hidden until its simulation is fixed (the page is still at fantasy-theater.html):
     // {
     //   href: "fantasy-theater.html", label: "Fantasy Theater", icon: "mask",
@@ -96,6 +101,7 @@
     paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="10.5" cy="5.8" r="1.8"/><circle cx="14.5" cy="5.8" r="1.8"/><circle cx="18" cy="9" r="1.8"/><path d="M12.5 11c-2.6 0-5 3.2-5 5.6 0 1.6 1.2 2.4 2.6 2.4 1 0 1.6-.5 2.4-.5s1.4.5 2.4.5c1.4 0 2.6-.8 2.6-2.4 0-2.4-2.4-5.6-5-5.6z"/>',
     gift: '<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11"/><path d="M12 9c-1.5-3.5-6-4-6-1.5S10 9 12 9zM12 9c1.5-3.5 6-4 6-1.5S14 9 12 9z"/>',
     chest: '<path d="M4 10a4 4 0 014-4h8a4 4 0 014 4v9a1 1 0 01-1 1H5a1 1 0 01-1-1z"/><path d="M4 11h16"/><rect x="10.5" y="9.5" width="3" height="4" rx=".8"/><path d="M8 6v14M16 6v14"/>',
+    pickaxe: '<path d="M5 20L15.5 9.5"/><path d="M4.5 9C9 4 15 3.5 20 6.5c-3-.4-5.8.5-8 2.2"/><path d="M15.3 12.2C17 10 17.9 7.2 17.5 4c2.6 5 2.1 10.4-2.4 14.4"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
