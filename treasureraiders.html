@@ -733,6 +733,20 @@
   .ch-card .cc-luck .cl-free { color: var(--green-ink); }
   .ch-card .cc-luck .cl-out { color: var(--muted); font-weight: 500; }
   .ch-card[aria-pressed="true"] .cc-lucks { border-color: rgba(255, 255, 255, .2); }
+  .ch-card .cc-hint { display: block; margin-top: 5px; font-size: 11px; line-height: 1.35; color: var(--muted); }
+  .ch-card[aria-pressed="true"] .cc-hint { color: rgba(255, 255, 255, .75); }
+  /* A selected floor card opens to offer its hint's pack */
+  .ch-cell { display: flex; flex-direction: column; min-width: 0; }
+  .ch-cell > .ch-card { flex: 1; }
+  .ch-cell.open > .ch-card { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .ch-cell.open .cc-hint { display: none; }
+  .ch-extra { font-weight: 500; padding: 2px 12px 12px; border-radius: 0 0 12px 12px; background: var(--charcoal); color: #fff; font-size: 12px; line-height: 1.4; }
+  .ch-extra p { margin: 0 0 8px; padding-top: 8px; border-top: 1px dashed rgba(255, 255, 255, .25); color: rgba(255, 255, 255, .88); }
+  .ch-extra b { color: #b9e59f; }
+  .ch-extra .ch-adds { color: #b9e59f; white-space: nowrap; }
+  .ch-extra button { width: 100%; padding: 7px 10px; border-radius: 999px; border: 0; background: #fff; color: var(--charcoal); font-size: 12.5px; font-weight: 700; box-shadow: none; }
+  .ch-extra button.ghost { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .4); }
+  .ch-extra button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .ch-card[aria-pressed="true"] .cc-luck, .ch-card[aria-pressed="true"] .cc-luck b { color: #fff; }
   .ch-card[aria-pressed="true"] .cc-luck i, .ch-card[aria-pressed="true"] .cc-luck .cl-free { color: #b9e59f; }
   .floor-more { display: flex; justify-content: center; margin: 12px 0 2px; }
@@ -946,7 +960,7 @@
   const STORE = "treasureraiders-calc-v1";
   const SURE = 0.95;
 
-  let state = { bought: {}, spent: false, wish: 0, wishQty: {}, mode: "budget", budget: null, floorTarget: null, luck: "avg", dailyBuy: false };
+  let state = { bought: {}, spent: false, wish: 0, wishQty: {}, mode: "budget", budget: null, floorTarget: null, floorExtra: null, luck: "avg", dailyBuy: false };
   let tabPicked = false; // Plan by: Budget or Floor, once they choose
   let editing = false;
   let moreFloors = false; // floor cards past FOLD shown
@@ -1233,16 +1247,59 @@
     $("floorMore").setAttribute("aria-expanded", String(moreFloors));
     const row = (label, a) => `<span class="cc-luck"><span>${label}</span>` +
       (a.free ? `<b class="cl-free">Free</b>` : a.out ? `<b class="cl-out">Out of reach</b>` : `<b>${usd(a.c.price)}</b><i>${fmt(a.ratio, 1)}×</i>`) + `</span>`;
+    // The cheapest one more pack that gets more Mithril on the way to the floor, if any (shown cards only).
+    const lkNow = curLuck().key;
+    // What one more pack adds, over its price: its own items and the extra Mithril it brings.
+    const addsFor = (p, more) => (val(TR.packItems({ [p.key]: 1 })) + val(new Map([["Mithril", Math.max(0, more)]]))) / p.priceUSD;
+    const adds = (r) => ` <i class="ch-adds">adds ${fmt(r, 1)}× value</i>`;
+    const hintFor = (x) => {
+      const a = x.at[lkNow];
+      if (a.out) return null;
+      const add = a.c ? a.c.add : {}, base = x.mithril || 0;
+      const packs = TR.PACKS.filter((p) => (boughtNow()[p.key] || 0) + (add[p.key] || 0) < p.limit).sort((p, q) => p.priceUSD - q.priceUSD);
+      for (const p of packs) {
+        const m = planFor({ ...add, [p.key]: (add[p.key] || 0) + 1 }, lkNow, x.j + 1, true).mithril;
+        if (m > base) return { p, m, more: m - base, ratio: addsFor(p, m - base) };
+      }
+      return null;
+    };
+    // One more pack they chose to add to a floor goal, from its card's hint: { f, key }.
+    const extraFor = (x) => {
+      const e = state.floorExtra, a = x.at[lkNow];
+      if (!e || e.f !== x.f || a.out) return null;
+      const p = TR.PACKS.find((q) => q.key === e.key), add = a.c ? a.c.add : {};
+      if (!p || (boughtNow()[p.key] || 0) + (add[p.key] || 0) >= p.limit) return null;
+      const all = { ...add, [p.key]: (add[p.key] || 0) + 1 };
+      const m = planFor(all, lkNow, x.j + 1, true).mithril;
+      return { p, add: all, m, ratio: addsFor(p, m - (x.mithril || 0)) };
+    };
+    const short = (p) => p.name.replace(/ Searcher Pack$/, "");
     $("floorPick").innerHTML = shown.map((x) => {
-      const on = state.floorTarget === x.f, a = x.at[curLuck().key], free = a.free;
+      const on = state.floorTarget === x.f, a = x.at[curLuck().key], free = a.free, h = hintFor(x), ex = on ? extraFor(x) : null;
       const rwHtml = [...x.rw].map(([k, q]) => `<span>${itemIcon(k)}${fmt(q)} ${k}</span>`).join("") +
         (x.mithril ? `<span class="b-mith">${MITH}≈ ${fmt(x.mithril)} Mithril</span>` : "");
-      return `<button type="button" class="ch-card ${free ? "free" : ""}" data-f="${x.f}" aria-pressed="${on}">` +
+      const card = `<button type="button" class="ch-card ${free ? "free" : ""}" data-f="${x.f}" aria-pressed="${on}">` +
         `<span class="cc-top">Clear floor ${x.f}</span><span class="cc-rw">${rwHtml}</span>` +
-        `<span class="cc-lucks">${row(curLuck().label, a)}</span></button>`;
+        `<span class="cc-lucks">${row(curLuck().label, a)}</span>` +
+        (h ? `<span class="cc-hint">+${usd(h.p.priceUSD)} for 1 more ${short(h.p)} pack: ≈&nbsp;${fmt(h.m)}&nbsp;Mithril (+${fmt(h.more)})</span>` : "") + `</button>`;
+      // The selected card opens to offer the hint's pack, so the 5-day plan can count its Mithril.
+      const panel = !on ? "" : ex
+        ? `<div class="ch-extra"><p><b>Added:</b> 1 more ${short(ex.p)} pack (+${usd(ex.p.priceUSD)}). Your plan now aims for ≈&nbsp;${fmt(ex.m)}&nbsp;Mithril.${adds(ex.ratio)}</p>` +
+          `<button type="button" class="ghost" data-extra="">Remove it</button></div>`
+        : h ? `<div class="ch-extra"><p>Add 1 more ${short(h.p)} pack (+${usd(h.p.priceUSD)}) to your plan? The 5-day plan then gets ≈&nbsp;${fmt(h.m)}&nbsp;Mithril instead of ${fmt(x.mithril || 0)}.${adds(h.ratio)}</p>` +
+          `<button type="button" data-extra="${h.p.key}">Add it to my plan</button></div>` : "";
+      return `<div class="ch-cell${panel ? " open" : ""}">${card}${panel}</div>`;
     }).join("") || `<p class="pane-hint">You're past the last milestone floor.</p>`;
     if (state.floorTarget == null) return null;
-    const x = cards.find((c) => c.f === state.floorTarget), a = x.at[curLuck().key];
+    const x = cards.find((c) => c.f === state.floorTarget), a = x.at[curLuck().key], ex = extraFor(x);
+    if (ex) {
+      // The goal with the extra pack: its price, Pickaxes and the value it adds with the extra Mithril.
+      const done = TR.outcomeFloors(p, x.j + 1, TR.needFor(p, x.j, "avg"), w);
+      done.missionItems = ex.m ? [["Mithril", ex.m]] : [];
+      const extra = val(TR.eventItems(p, done, w)) - ownWorth + val(TR.packItems(ex.add));
+      const price = TR.spendUSD(ex.add), pickaxes = TR.packPickaxes(ex.add);
+      return { add: ex.add, price, pickaxes, extra, floor: x, at: a, extraPack: ex.p };
+    }
     if (a.c) return { ...a.c, floor: x, at: a };
     return { price: 0, none: true, floor: x, at: a };
   }
@@ -1256,7 +1313,7 @@
     if (state.mode === "floor") {
       const x = goal.floor, a = goal.at, l = curLuck();
       title = a.free ? `You'll clear floor ${x.f}` : `Clear floor ${x.f}`;
-      if (pick) body = buyList(pick, boughtUSD) + `<div class="note">${l.label}: about ${fmt(a.need)} Pickaxes to clear floor ${x.f}.</div>`;
+      if (pick) body = buyList(pick, boughtUSD) + `<div class="note">${l.label}: about ${fmt(a.need)} Pickaxes to clear floor ${x.f}.${goal.extraPack ? ` Includes 1 more ${goal.extraPack.name} for more Mithril.` : ""}</div>`;
       else if (a.free) body = `<div class="goal-line">${l.label}: it takes about ${fmt(a.need)} Pickaxes, and you have ${fmt(T)}. Nothing to buy.</div>`;
       else body = `<div class="goal-line">${l.label}: it takes about <b>${fmt(a.need)}</b> Pickaxes, ${fmt(Math.max(0, a.need - T))} more than you have, and not enough packs are left to get there.</div>`;
     } else {
@@ -1274,7 +1331,7 @@
       ${boughtUSD > 0 ? `<div class="goal-sub"><span>Already bought</span><span>${usd(boughtUSD)}</span></div><div class="goal-sub"><span>Total spend</span><span>${usd(boughtUSD + pick.price)}</span></div>` : ""}
       <div class="note">+${fmt(pick.pickaxes)} Pickaxes.</div>`;
   }
-  function clearGoal() { state.budget = null; state.floorTarget = null; $("budgetOther").value = ""; update(); }
+  function clearGoal() { state.budget = null; state.floorTarget = null; state.floorExtra = null; $("budgetOther").value = ""; update(); }
 
   // ---------- the 5-day plan ----------
   function renderDays(sched, out, luck) {
@@ -1396,8 +1453,12 @@
   });
   $("budgetOther").addEventListener("input", () => { const v = parseFloat($("budgetOther").value); state.budget = isFinite(v) && v >= 0 ? v : null; update(); });
   $("floorPick").addEventListener("click", (e) => {
+    const x = e.target.closest("[data-extra]");
+    if (x) { state.floorExtra = x.dataset.extra ? { f: state.floorTarget, key: x.dataset.extra } : null; update(); return; }
     const b = e.target.closest("[data-f]"); if (!b) return;
-    const f = +b.dataset.f; state.floorTarget = state.floorTarget === f ? null : f; update();
+    const f = +b.dataset.f; state.floorTarget = state.floorTarget === f ? null : f;
+    if (!state.floorExtra || state.floorExtra.f !== state.floorTarget) state.floorExtra = null;
+    update();
   });
   $("floorMore").addEventListener("click", () => { moreFloors = !moreFloors; update(); });
   $("toDays").addEventListener("click", () => $("secDays").scrollIntoView({ behavior: "smooth", block: "start" }));
