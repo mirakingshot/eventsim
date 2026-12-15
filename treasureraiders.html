@@ -795,6 +795,10 @@
         <button type="button" role="tab" data-mode="budget">A budget</button>
         <button type="button" role="tab" data-mode="floor">A floor</button>
       </div>
+      <div id="goalLuck" hidden>
+        <div class="luck-wrap"><span class="luck-label">Luck</span><div class="luck-seg" id="luckSegGoal" role="group" aria-label="Luck"></div></div>
+        <p class="pane-hint" id="luckNoteGoal" style="margin:6px 0 12px"></p>
+      </div>
       <p class="pane-hint tab-pick" id="tabPick">Pick <b>A budget</b> to see what each spend gets you, or <b>A floor</b> to see how many Pickaxes it takes to clear one.</p>
       <div id="paneBudget" hidden>
         <p class="pane-hint" id="budgetHint"></p>
@@ -802,7 +806,7 @@
         <label class="budget-other" id="budgetOtherRow">Or type an amount <span class="bo-in">$<input type="number" id="budgetOther" min="0" step="1" inputmode="decimal" placeholder="0"></span></label>
       </div>
       <div id="paneFloor" hidden>
-        <p class="pane-hint">Each card adds up every Ultimate Treasure and milestone from your floor to that one. Below them: the cheapest packs to get there with average luck and when unlucky, and how many times their price in value they add.</p>
+        <p class="pane-hint">Each card adds up every Ultimate Treasure and milestone from your floor to that one. Below them: the cheapest packs to get there at the luck you pick, and how many times their price in value they add.</p>
         <div id="floorPick" class="ch-pick" role="group" aria-label="Floor goal"></div>
         <div class="floor-more"><button type="button" class="ghost" id="floorMore" aria-controls="floorPick" hidden></button></div>
       </div>
@@ -1053,7 +1057,7 @@
     if (progCache.key !== key) progCache = { key, prog: TR.progress(startFloor(), doneOn()) };
     return progCache.prog;
   }
-  const outcomeAt = (T) => TR.play(prog(), T, curWish(), "avg");
+  const outcomeAt = (T) => TR.play(prog(), T, curWish(), curLuck().key);
   const curLuck = () => TR.LUCK.find((l) => l.key === state.luck) || TR.LUCK[0];
   // Worth by Pickaxe count and luck, cached for one run (many pack mixes share a total).
   let worthMemo = new Map();
@@ -1062,7 +1066,7 @@
     if (!worthMemo.has(k)) worthMemo.set(k, val(TR.eventItems(prog(), TR.play(prog(), T, curWish(), luck), curWish())));
     return worthMemo.get(k);
   };
-  const worthAt = (T) => worthLuck(T, "avg");
+  const worthAt = (T) => worthLuck(T, curLuck().key);
   // The exact 5-day plan for packs `add` on top of `had` (what's bought): which day each pack is bought,
   // and how many floors to clear each day for the most Mithril. With `goal`, reaching that many floors comes first.
   const schedFor = (add, had) => TR.packSchedule(had || boughtNow(), add || {}, state.dailyBuy, banked());
@@ -1070,7 +1074,9 @@
   const planWorth = (out) => val(TR.eventItems(prog(), out, curWish()));
   const MITH = `<img class="tok-ic" src="images/items/mithril.png" alt="">`;
   function renderLuck() {
-    $("luckSeg").innerHTML = TR.LUCK.map((l) => `<button type="button" data-luck="${l.key}" aria-pressed="${l.key === curLuck().key}">${l.label}</button>`).join("");
+    const segHtml = TR.LUCK.map((l) => `<button type="button" data-luck="${l.key}" aria-pressed="${l.key === curLuck().key}">${l.label}</button>`).join("");
+    $("luckSeg").innerHTML = $("luckSegGoal").innerHTML = segHtml;
+    $("luckNoteGoal").textContent = curLuck().note;
     $("luckNote").textContent = curLuck().note;
   }
 
@@ -1147,18 +1153,19 @@
     if (state.budget != null || state.floorTarget != null) tabPicked = true;
     document.querySelectorAll(".goal-tabs [data-mode]").forEach((b) => b.setAttribute("aria-selected", String(tabPicked && b.dataset.mode === state.mode)));
     $("tabPick").hidden = tabPicked;
+    $("goalLuck").hidden = !tabPicked;
     $("paneBudget").hidden = !tabPicked || state.mode !== "budget";
     $("paneFloor").hidden = !tabPicked || state.mode !== "floor";
     if (state.mode === "floor") return renderFloorCards(T0, list);
     $("budgetOtherRow").hidden = !hasPacks;
     // Each row is played out with its exact 5-day plan, against free Pickaxes alone.
-    const freeWorth = planWorth(planFor({}, "avg", undefined, false, {}));
+    const lk = curLuck().key, freeWorth = planWorth(planFor({}, lk, undefined, false, {}));
     const rows = [];
     for (const b of hasPacks ? BUDGETS : [0]) {
       if (b < paid - 0.005) continue;
       const c = bestFor(list, b - paid) || list[0], total = paid + c.price;
       if (b && (!total || (rows.length && total <= rows[rows.length - 1].total + 1e-9))) continue;
-      const out = planFor(c.add, "avg");
+      const out = planFor(c.add, lk);
       const worth = planWorth(out) + val(TR.packItems({ ...boughtNow() })) + val(TR.packItems(c.add));
       rows.push({ ...c, budget: b, total, out, ratio: total ? (worth - freeWorth) / total : null });
     }
@@ -1208,10 +1215,10 @@
       const ult = p.floors.slice(0, j + 1).reduce((a, x) => a + TR.mult(x), 0);
       const rw = new Map([[w[0], ult * w[1]]]);
       TR.MILESTONES.filter((m) => m.floor >= fl && m.floor <= f).forEach((m) => m.items.forEach(([k, q]) => rw.set(k, (rw.get(k) || 0) + q)));
-      const at = Object.fromEntries(TR.LUCK.map((l) => [l.key, costAt(j, l.key)]));
-      // The card's rewards are the same at every luck (with average luck's Mithril); only the cost changes.
-      // So the value is what clearing the floor gets you, over what your own Pickaxes get, plus the packs' items.
-      const mithril = at.avg.out ? null : at.avg.mithril;
+      const lk = curLuck().key, at = { [lk]: costAt(j, lk) }, a = at[lk];
+      // The rewards are the same at every luck but the Mithril; the luck changes the cost.
+      // The value is what clearing the floor gets you, over what your own Pickaxes get on average, plus the packs' items.
+      const mithril = a.out ? null : a.mithril;
       const done = TR.outcomeFloors(p, j + 1, TR.needFor(p, j, "avg"), w);
       done.missionItems = mithril ? [["Mithril", mithril]] : [];
       const reach = val(TR.eventItems(p, done, w));
@@ -1227,12 +1234,12 @@
     const row = (label, a) => `<span class="cc-luck"><span>${label}</span>` +
       (a.free ? `<b class="cl-free">Free</b>` : a.out ? `<b class="cl-out">Out of reach</b>` : `<b>${usd(a.c.price)}</b><i>${fmt(a.ratio, 1)}×</i>`) + `</span>`;
     $("floorPick").innerHTML = shown.map((x) => {
-      const on = state.floorTarget === x.f, free = x.at.unlucky.free;
+      const on = state.floorTarget === x.f, a = x.at[curLuck().key], free = a.free;
       const rwHtml = [...x.rw].map(([k, q]) => `<span>${itemIcon(k)}${fmt(q)} ${k}</span>`).join("") +
         (x.mithril ? `<span class="b-mith">${MITH}≈ ${fmt(x.mithril)} Mithril</span>` : "");
       return `<button type="button" class="ch-card ${free ? "free" : ""}" data-f="${x.f}" aria-pressed="${on}">` +
         `<span class="cc-top">Clear floor ${x.f}</span><span class="cc-rw">${rwHtml}</span>` +
-        `<span class="cc-lucks">${row("Average luck", x.at.avg)}${row("Unlucky", x.at.unlucky)}</span></button>`;
+        `<span class="cc-lucks">${row(curLuck().label, a)}</span></button>`;
     }).join("") || `<p class="pane-hint">You're past the last milestone floor.</p>`;
     if (state.floorTarget == null) return null;
     const x = cards.find((c) => c.f === state.floorTarget), a = x.at[curLuck().key];
@@ -1275,7 +1282,7 @@
     const floorsText = (d) => (d.floors === 1 ? `floor ${fl + d.from}` : `floors ${fl + d.from}–${fl + d.from + d.floors - 1}`);
     $("daysTag").textContent = `≈ ${fmt(plan.mithril)} Mithril`;
     $("daysIntro").innerHTML = `Floor missions count the floors you clear <b>that day</b>: 6 floors pay 1 Mithril, 10 floors 3 and 15 floors 6 in all. ` +
-      `So the plan saves Pickaxes for a few big days instead of digging a little every day. It still reaches every milestone floor your Pickaxes can, as a milestone is worth more than the Mithril it can cost.` +
+      `So the plan saves Pickaxes for a few big days instead of digging a little every day.` +
       (state.mode === "floor" && state.floorTarget != null ? ` It reaches floor ${state.floorTarget} first, then gets the most Mithril.` : "");
     $("days").innerHTML = plan.days.map((d, i) => {
       const s = sched[i];
@@ -1394,7 +1401,7 @@
   });
   $("floorMore").addEventListener("click", () => { moreFloors = !moreFloors; update(); });
   $("toDays").addEventListener("click", () => $("secDays").scrollIntoView({ behavior: "smooth", block: "start" }));
-  $("luckSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-luck]"); if (b) { state.luck = b.dataset.luck; update(); } });
+  ["luckSeg", "luckSegGoal"].forEach((id) => $(id).addEventListener("click", (e) => { const b = e.target.closest("[data-luck]"); if (b) { state.luck = b.dataset.luck; update(); } }));
   $("clearGoal2").addEventListener("click", () => { clearGoal(); });
   $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
   function goStep(n) {

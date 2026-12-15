@@ -201,8 +201,6 @@
   const paidBefore_ = (s) => FLOOR_MISSIONS.reduce((a, m) => a + (m.floors < s ? m.pickaxes || 0 : 0), 0);
   const GAIN = Array.from({ length: MAX_FLOOR + 2 }, (_, s) => gainOf_(s)), PAID = GAIN.map((_, s) => paidBefore_(s));
   const gainOf = (s) => GAIN[s], paidBefore = (s) => PAID[s];
-  // msAt(prog)[F] = milestone floors reached after clearing F floors from here.
-  const msAt = (prog) => prog._ms || (prog._ms = [0, ...prog.floors].map((_, F) => MILESTONES.filter((m) => m.floor >= prog.start && m.floor < prog.start + F).length));
   function needs(prog, luck) {
     const c = prog._needs || (prog._needs = {});
     if (!c[luck]) c[luck] = [0, ...prog.floors.map((f, j) => needFor(prog, j, luck))];
@@ -235,15 +233,16 @@
         inc: FREE_PER_DAY + (buy ? PURCHASE_MISSION : 0) + pick + (d ? 0 : banked || 0) };
     });
   }
-  // The plan from Pickaxes coming in `inc[d]` a day, at a luck: the most milestone floors, then the most Mithril,
-  // then the most floors (a milestone is worth more than the Mithril it can cost). With `goal`,
-  // reaching that many floors comes first, and with `cap` the plan stops there. Exact over every way to split the floors into days.
+  // The plan from Pickaxes coming in `inc[d]` a day, at a luck: the most Mithril, then the most floors.
+  // With `goal`, reaching that many floors comes first, and with `cap` the plan stops there. Exact over every way to split the floors into days.
+  // At other lucks, ties go to the split closest to average luck's, day by day, so the plans look alike.
   function dayPlan(prog, inc, luck, goal, cap) {
+    const ref = luck === "avg" ? null : dayPlan(prog, inc, "avg", goal, cap).days.map((d) => d.floors);
     const memo = prog._plans || (prog._plans = new Map());
     const key = luck + "|" + (goal || 0) + (cap ? "c" : "") + "|" + inc.join(",");
     if (memo.has(key)) return memo.get(key);
     const need = needs(prog, luck), K = goal && cap ? Math.min(goal, need.length - 1) : need.length - 1;
-    let layer = new Map([[0, { F: 0, mp: 0, mith: 0, early: 0, prev: null, s: 0 }]]);
+    let layer = new Map([[0, { F: 0, mp: 0, mith: 0, dist: 0, early: 0, prev: null, s: 0 }]]);
     let cum = 0;
     for (let d = 0; d < inc.length; d++) {
       cum += inc[d];
@@ -254,16 +253,16 @@
           if (s && need[st.F + s] > have + paidBefore(s)) break;
           const g = gainOf(s), F = st.F + s, mp = st.mp + g.p, mith = st.mith + g.m, k = F * 1000 + mp;
           const cur = next.get(k);
-          // Ties go to the plan that clears floors sooner (early = floors cleared by each day, added up).
-          const early = st.early + F;
-          if (!cur || mith > cur.mith || (mith === cur.mith && early > cur.early)) next.set(k, { F, mp, mith, early, prev: st, s, cum });
+          // Ties go to the split closest to average luck's (dist), then to clearing floors sooner (early = floors cleared by each day, added up).
+          const early = st.early + F, dist = st.dist + (ref ? Math.abs(s - ref[d]) : 0);
+          if (!cur || mith > cur.mith || (mith === cur.mith && (dist < cur.dist || (dist === cur.dist && early > cur.early)))) next.set(k, { F, mp, mith, dist, early, prev: st, s, cum });
         }
       }
       layer = next;
     }
-    const ms = msAt(prog), score = (x) => (goal ? Math.min(x.F, goal) * 1e9 : 0) + ms[x.F] * 1e6 + x.mith * 1e3 + x.F;
+    const score = (x) => (goal ? Math.min(x.F, goal) * 1e6 : 0) + x.mith * 1e3 + x.F;
     let end = null;
-    for (const x of layer.values()) if (!end || score(x) > score(end) || (score(x) === score(end) && (x.mp > end.mp || (x.mp === end.mp && x.early > end.early)))) end = x;
+    for (const x of layer.values()) if (!end || score(x) > score(end) || (score(x) === score(end) && (x.mp > end.mp || (x.mp === end.mp && (x.dist < end.dist || (x.dist === end.dist && x.early > end.early)))))) end = x;
     const chain = [];
     for (let x = end; x && x.prev; x = x.prev) chain.unshift(x);
     const days = chain.map((x, d) => {
@@ -295,7 +294,7 @@
   }
   function quickPlan(prog, T, luck) {
     const need = needs(prog, luck), tbl = splitTable();
-    const ms = msAt(prog), rank = (F, m, p) => [ms[F], m, F, p];
+    const rank = (F, m, p) => [m, F, p];
     const better = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] > b[i]; return false; };
     let best = { floors: 0, mithril: 0, missionPickaxes: 0 };
     for (let F = 1; F < need.length; F++) tbl[F].forEach((p, m) => {
