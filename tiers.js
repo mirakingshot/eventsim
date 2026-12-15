@@ -1,6 +1,6 @@
 // Event tiers for the home page: each recurring event ranked by what $100 spent on it gets you.
 // Needs the simulators' logic files (adventurestall.js, alchemy.js, buccaneer.js, findersfortune.js,
-// mysticdivination.js, voyage.js) loaded first.
+// mysticdivination.js, treasureraiders.js, voyage.js) loaded first.
 //
 // One rule for every event: a fresh player with the simulator's default settings spends up to $100
 // on the event's packs, picking the mix that adds the most value. Value is everything the packs add
@@ -155,6 +155,26 @@
     return r && { ...r, names: MD.PACKS };
   }
 
+  // ---------- Treasure Raiders: Pickaxes (with the daily and floor missions) → floors cleared (average luck, the first Ultimate Treasure), plus pack items ----------
+  function raiders(csv) {
+    const TR = window.TR, V = csv ? TR.parseValues(csv) : TR.VALUES_SNAPSHOT;
+    const prog = TR.progress(1, 0), treasure = TR.TREASURES[0], free = TR.EVENT_DAYS * TR.FREE_PER_DAY; // daily missions, no purchases
+    const cache = new Map();
+    const at = (T) => {
+      if (!cache.has(T)) cache.set(T, itemsWorth(TR.eventItems(prog, TR.play(prog, T, treasure, "avg"), treasure), TR.valueItems, V));
+      return cache.get(T);
+    };
+    const packVal = Object.fromEntries(TR.PACKS.map((p) => [p.key, itemsWorth(TR.packItems({ [p.key]: 1 }), TR.valueItems, V)]));
+    const base = at(free);
+    const r = bestMix(TR.PACKS.map((p) => ({ key: p.key, price: p.priceUSD, limit: p.limit })), null, (add) => {
+      // Each pack bought on its own day also completes the "any purchase" mission (10 Pickaxes).
+      const packs = Object.values(add).reduce((a, n) => a + n, 0);
+      const T = free + TR.PURCHASE_MISSION * Math.min(TR.EVENT_DAYS, packs) + Object.entries(add).reduce((a, [k, n]) => a + n * TR.PACKS.find((p) => p.key === k).pickaxes, 0);
+      return at(T) - base + Object.entries(add).reduce((a, [k, n]) => a + n * packVal[k], 0);
+    });
+    return r && { ...r, names: TR.PACKS };
+  }
+
   // ---------- Voyage (each one): Compasses → voyages → chests (best merge) and milestones, plus pack items ----------
   function voyage(csv, evKey) {
     const WV = window.WV, cfg = WV.DEFAULTS, V = csv ? WV.parseValues(csv) : WV.VALUES_SNAPSHOT;
@@ -232,7 +252,7 @@
     return { ...best, capped: false, stopped: false, names: [{ key: "tome", name: "Harbor Tome" }, ...BB.PACKS.map((p) => ({ key: p.key, name: "Key Pack " + p.tier }))] };
   }
 
-  const shortName = (n) => n.replace(/ (Fortune Token|Adventure Coin|Sails Aloft) Pack$/, "").replace(/ Pack$/, "");
+  const shortName = (n) => n.replace(/ (Fortune Token|Adventure Coin|Sails Aloft|Searcher) Pack$/, "").replace(/ Pack$/, "");
   const mixText = (r) => r.names.filter((p) => r.add[p.key]).map((p) => `${r.add[p.key] > 1 ? r.add[p.key] + "× " : ""}${shortName(p.name || p.key)}`).join(" + ");
 
   // Every recurring event, with its simulator link, for a budget (default $100). Returns them best first.
@@ -241,6 +261,7 @@
     const list = [
       { label: "Finder's Fortune", href: "findersfortune.html", run: () => finders(csv) },
       { label: "Mystic Divination", href: "mysticdivination.html", run: () => mystic(csv) },
+      { label: "Treasure Raiders", href: "treasureraiders.html", run: () => raiders(csv) },
       { label: "Adventure Stall", href: "adventurestall.html", run: () => adventure(csv) },
       { label: "Buccaneer Bounty", href: "buccaneer.html", run: () => buccaneer(csv, shopCsv) },
       { label: "Alchemy Junction", href: "alchemy.html", run: () => alchemy(csv, shopCsv) },

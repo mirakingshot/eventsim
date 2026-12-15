@@ -415,13 +415,6 @@
   .rule-sub { margin: 0 0 6px; }
   #banked, #bankedPearls { width: 156px; }
   .pk-note { font-size: 10.5px; color: var(--muted); font-weight: 500; }
-  .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 10px 0 4px; }
-  .day { border-radius: 10px; background: var(--panel); border: 1px solid var(--line); padding: 7px 6px; text-align: center; min-width: 0; }
-  .day b { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
-  .day .tiers { display: block; font-size: 12.5px; font-weight: 600; margin: 2px 0; white-space: nowrap; }
-  .day small { display: block; font-size: 10.5px; color: var(--muted); }
-  .day.none .tiers { color: var(--muted); font-weight: 500; }
-  @media (max-width: 640px) { .days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .skin { display: block; font-size: 10px; color: var(--muted); font-weight: 500; }
   .key-ic { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; }
   .info-btn { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; margin-left: 6px; border-radius: 50%; background: var(--ev-soft); color: var(--ev-ink); box-shadow: none; font: italic 700 13px Georgia, serif; vertical-align: 3px; }
@@ -437,9 +430,6 @@
   .hc-bar i { display: block; height: 100%; border-radius: 5px; background: var(--muted); }
   .hc-row.on .hc-bar i { background: var(--ev); }
   .hc-row small { font-size: 11.5px; color: var(--muted); }
-  .how-steps { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.5; }
-  .how-steps li { margin: 0 0 8px; padding-left: 4px; }
-  .how-steps li::marker { color: var(--ev-ink); font-weight: 700; }
   .rule-tbl td:first-child small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
 </style>
 <style>
@@ -507,6 +497,7 @@
   .luck-wrap .luck-seg button { padding: 6px 2px; }
   #luckNote { margin: 6px 0 0; }
   .kpis.mini { margin-top: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+  .kpis.mini .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .kpis.mini .kpi { padding: 10px 12px; background: var(--pill) !important; border: 1px solid var(--line); }
   .kpis.mini .kpi .label { color: var(--muted) !important; font-weight: 500; }
   .kpis.mini .kpi .value { font-size: 18px; margin: 4px 0; }
@@ -590,6 +581,16 @@
   .pv-ratio { flex: none; text-align: center; padding: 6px 12px; border-radius: 12px; background: var(--green-soft); color: var(--green-ink); font-size: 20px; font-weight: 700; line-height: 1.1; }
   .pv-ratio small { display: block; font-size: 10.5px; font-weight: 600; }
   .pv-ratio.low { background: var(--coral-soft); color: var(--coral-ink); }
+  .pv-side { position: relative; flex: none; display: flex; align-items: flex-start; gap: 6px; }
+  .qtip > summary { list-style: none; cursor: pointer; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700;
+    color: var(--muted); background: var(--panel); border: 1px solid var(--line); user-select: none; }
+  .qtip > summary::-webkit-details-marker { display: none; }
+  .qtip > summary:hover, .qtip[open] > summary { color: var(--ink); border-color: var(--ink); }
+  .qtip > summary:focus-visible { outline: 2px solid var(--ev-ink); outline-offset: 2px; }
+  .qtip-body { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: min(300px, 80vw); padding: 12px 14px; border-radius: 12px;
+    background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 13px; line-height: 1.45; color: var(--ink); text-align: left; }
+  .qtip-body p { margin: 0; }
+  .qtip-body p + p { margin-top: 8px; }
   .pv-bars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; margin: 14px 0 4px; font-size: 12.5px; }
   .pv-bars i { display: block; height: 10px; border-radius: 5px; background: var(--stone); min-width: 3px; }
   .pv-bars i.worth { background: var(--ev); }
@@ -698,12 +699,42 @@
   .ch-card .cc-rw span { min-width: 0; overflow-wrap: anywhere; }
   .ch-card .cc-rw .tok-ic { width: 16px; height: 16px; margin-right: 2px; }
   @media (max-width: 600px) { .wish-grid { grid-template-columns: minmax(0, 1fr); } #msPick.ch-pick { grid-template-columns: minmax(0, 1fr); } }
-  .wip-banner { position: relative; display: flex; gap: 16px; align-items: flex-start; margin: 0 0 22px; max-width: 860px; padding: 18px 22px; border-radius: 18px;
-    background: var(--amber-soft); border: 2px dashed var(--amber); color: var(--warn-ink); box-shadow: var(--shadow); }
-  .wip-banner .wip-ic { font-size: 30px; line-height: 1; }
-  .wip-banner b { display: block; font-size: 20px; font-weight: 700; color: var(--amber-ink); letter-spacing: -.01em; }
-  .wip-banner p { margin: 4px 0 0; font-size: 14px; max-width: 80ch; }
-  @media (max-width: 900px) { .wip-banner { margin: 0 0 16px; padding: 14px 16px; gap: 12px; } .wip-banner b { font-size: 18px; } .wip-banner .wip-ic { font-size: 24px; } }
+  /* "Follow the 5-day plan" notice on Your plan */
+  .plan-tip { display: flex; gap: 12px; align-items: center; margin: 0 0 14px; padding: 12px 14px; border-radius: 14px;
+    background: var(--amber-soft); border: 1px solid var(--amber); color: var(--warn-ink); font-size: 13.5px; line-height: 1.45; }
+  .plan-tip .tip-ic { width: 30px; height: 30px; flex: none; }
+  .plan-tip b { color: var(--amber-ink); }
+  .plan-tip button { margin-left: auto; flex: none; white-space: nowrap; }
+  @media (max-width: 520px) { .plan-tip { flex-wrap: wrap; } .plan-tip button { margin-left: 42px; } }
+  /* The 5-day plan */
+  .dp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .dp-day { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; padding: 10px 12px; border-radius: 12px; background: var(--pill); border: 1px solid var(--line); }
+  .dp-day.big { background: var(--ev-soft); border-color: transparent; }
+  .dp-day .d-num { font-weight: 700; font-size: 13px; color: var(--ev-ink); padding-top: 1px; }
+  .dp-day .d-main { font-size: 13.5px; line-height: 1.45; min-width: 0; }
+  .dp-day .d-main b { font-weight: 700; }
+  .dp-day .d-buy { color: var(--muted); font-size: 12.5px; }
+  .dp-day .d-buy .had { color: var(--muted); font-style: italic; }
+  .dp-day .d-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .dp-day .d-mith { display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .dp-day .d-mith.none { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .dp-day .d-mith .tok-ic { width: 20px; height: 20px; }
+  .days-sum { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; font-size: 13px; }
+  .days-sum b { font-weight: 700; }
+  .b-mith { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: var(--ink); }
+  .b-mith { vertical-align: -3px; }
+  .brow[aria-pressed="true"] .b-mith, .ch-card[aria-pressed="true"] .b-mith { color: #fff; }
+  .b-mith .tok-ic { width: 16px; height: 16px; margin: 0 !important; }
+  .ch-card .cc-lucks { display: grid; gap: 3px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--line); }
+  .ch-card .cc-luck { display: flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--muted); }
+  .ch-card .cc-luck > span { margin-right: auto; }
+  .ch-card .cc-luck b { color: var(--ink); font-weight: 700; }
+  .ch-card .cc-luck i { font-style: normal; font-weight: 700; color: var(--green-ink); min-width: 34px; text-align: right; }
+  .ch-card .cc-luck .cl-free { color: var(--green-ink); }
+  .ch-card .cc-luck .cl-out { color: var(--muted); font-weight: 500; }
+  .ch-card[aria-pressed="true"] .cc-lucks { border-color: rgba(255, 255, 255, .2); }
+  .ch-card[aria-pressed="true"] .cc-luck, .ch-card[aria-pressed="true"] .cc-luck b { color: #fff; }
+  .ch-card[aria-pressed="true"] .cc-luck i, .ch-card[aria-pressed="true"] .cc-luck .cl-free { color: #b9e59f; }
   .floor-more { display: flex; justify-content: center; margin: 12px 0 2px; }
   .floor-more button { padding: 9px 20px; font-weight: 600; }
   .tr-where { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
@@ -729,21 +760,15 @@
 
   <div class="sub-head">
     <h2>Pickaxe planner</h2>
-    <span class="tag">3-day event</span>
+    <span class="tag">5-day event</span>
+    <a class="tier-chip" id="tierChip" href="index.html#tierTitle" hidden></a>
     <details class="how">
       <summary>How this event works</summary>
-      <p>Each floor is a chamber of face-down tiles, and each Pickaxe searches one. Before you start, pick your Ultimate Treasure: finding it clears the floor and opens the next. Every 5th floor is a Supreme Chamber that pays the Ultimate Treasure twice over. The Ultimate Treasure gets more likely the longer you search a floor (its weight goes from 2 to 5 at your 7th search, 10 at the 13th and 20 at the 19th), and it's guaranteed on your 14th search in a Common Chamber, or your 22nd in a Supreme Chamber. Clearing floors 2, 5, 10, 15 … 50, then 60, 70, 80, 90 and 100 pays milestone rewards. Daily Missions give up to 26 Pickaxes a day, and Pickaxes carry over to the next Treasure Raiders.</p>
+      <p>Each floor is a chamber of 25 face-down tiles: your Ultimate Treasure and 24 smaller rewards. Each Pickaxe digs up one, and a dug tile is gone. Before you start, pick your Ultimate Treasure: finding it clears the floor and opens the next. Every 5th floor is a Supreme Chamber that pays the Ultimate Treasure twice over. The Ultimate Treasure gets more likely the longer you search a floor (its weight goes from 2 to 5 at your 7th search, 10 at the 13th and 20 at the 19th), and it's guaranteed on your 14th search in a Common Chamber, or your 22nd in a Supreme Chamber. Clearing floors 2, 5, 10, 15 … 50, then 60, 70, 80, 90 and 100 pays milestone rewards. Daily Missions give 16 Pickaxes a day, 10 more for any purchase, and 3 for digging 1 floor that day and 10 more for 3 floors (6, 10 and 15 floors in a day pay Mithril). Pickaxes carry over to the next Treasure Raiders.</p>
     </details>
   </div>
 
   <div class="board">
-  <div class="wip-banner" role="note">
-    <span class="wip-ic" aria-hidden="true">🚧</span>
-    <div>
-      <b>Work in progress</b>
-      <p>This planner will be finalized when Treasure Raiders opens. Until then, the other tiles' odds, the milestone rewards and the Pickaxe packs are missing or estimated, so treat every number here as a rough guide.</p>
-    </div>
-  </div>
   <nav class="stepper-bar" id="stepBar" aria-label="Steps">
     <button type="button" data-go="1"><span>1</span>Your goal</button>
     <button type="button" data-go="2"><span>2</span>What you have</button>
@@ -777,7 +802,7 @@
         <label class="budget-other" id="budgetOtherRow">Or type an amount <span class="bo-in">$<input type="number" id="budgetOther" min="0" step="1" inputmode="decimal" placeholder="0"></span></label>
       </div>
       <div id="paneFloor" hidden>
-        <p class="pane-hint">Each card adds up every Ultimate Treasure and milestone from your floor to that one, and how many Pickaxes it takes.</p>
+        <p class="pane-hint">Each card adds up every Ultimate Treasure and milestone from your floor to that one. Below them: the cheapest packs to get there with average luck and when unlucky, and how many times their price in value they add.</p>
         <div id="floorPick" class="ch-pick" role="group" aria-label="Floor goal"></div>
         <div class="floor-more"><button type="button" class="ghost" id="floorMore" aria-controls="floorPick" hidden></button></div>
       </div>
@@ -790,14 +815,24 @@
     <aside class="plan-col" data-step="3">
       <section class="panel answer" id="secPlan">
         <div class="panel-head"><h2>Your plan</h2><span class="pill-tag" id="runTag"></span></div>
+        <div class="plan-tip" role="note">
+          <img class="tip-ic" src="images/items/mithril.png" alt="">
+          <span>Please follow the <b>5-day plan</b> below to get the most Mithril: it says which packs to buy and how many floors to clear each day.</span>
+          <button type="button" class="ghost" id="toDays">See the 5-day plan ↓</button>
+        </div>
         <div class="goal-box" id="goalBox" aria-live="polite"></div>
         <div class="plan-value" id="planValue"></div>
+        <div class="luck-wrap"><span class="luck-label">Luck</span><div class="luck-seg" id="luckSeg" role="group" aria-label="Luck"></div></div>
+        <p class="note" id="luckNote"></p>
         <div class="kpis mini" id="kpis"></div>
         <p class="note" id="runNote"></p>
       </section>
-      <section class="panel more-panel" id="secHow">
-        <div class="panel-head"><h2>How to search</h2><span class="pill-tag" id="howTag"></span></div>
-        <ol class="how-steps" id="howSteps"></ol>
+      <section class="panel more-panel" id="secDays">
+        <div class="panel-head"><h2>Your 5-day plan</h2><span class="pill-tag" id="daysTag"></span></div>
+        <p class="note" id="daysIntro" style="margin:0 0 12px"></p>
+        <ol class="dp-list" id="days"></ol>
+        <div class="days-sum" id="daysSum"></div>
+        <p class="note" id="daysNote"></p>
       </section>
       <section class="panel more-panel" id="secMore" hidden>
         <div class="panel-head"><h2>The value of buying more</h2><span class="pill-tag" id="moreTag"></span></div>
@@ -811,9 +846,15 @@
       <div class="panel-head"><h2>What you already have</h2><span class="pill-tag" id="haveTag"></span></div>
       <div class="have-grid">
         <div>
-          <div class="fixed-row"><div><img class="item-ic" src="images/items/pickaxe.png" alt=""> Free Pickaxes <small>Up to 26 a day from Daily Missions, 3 days</small></div><b id="tFree"></b></div>
+          <div class="fixed-row"><div><img class="item-ic" src="images/items/pickaxe.png" alt=""> Free Pickaxes <small>16 a day from Daily Missions (rally a Terror, 5 Alliance Contributions, 30,000 Power), 5 days. Floor missions add more as you dig.</small></div><b id="tFree"></b></div>
           <label class="field"><span><img class="item-ic" src="images/items/pickaxe.png" alt=""> Banked Pickaxes</span> <small>Left from an earlier Treasure Raiders · they carry over</small>
             <input id="banked" type="number" min="0" step="1" value="0"></label>
+          <h3>Do you buy something in the game every day?</h3>
+          <div class="luck-seg" id="buySeg" role="group" aria-label="Buy something every day">
+            <button type="button" data-v="no">Not every day</button>
+            <button type="button" data-v="yes">Yes, every day</button>
+          </div>
+          <p class="note" style="margin:0 0 8px">Any purchase completes the daily "Make any purchase" mission: 10 Pickaxes a day. Searcher Packs in your plan count too, one day for each pack.</p>
           <h3>Already started?</h3>
           <div class="tr-where">
             <label class="field"><span>Floor you're on</span><small>1 if you haven't started</small><input id="floor" type="number" min="1" max="100" step="1" value="1"></label>
@@ -826,7 +867,7 @@
             <button type="button" data-v="no">Not yet</button>
             <button type="button" data-v="yes">Yes, I have</button>
           </div>
-          <p class="note" id="packsNote" style="margin:0 0 8px">Pick the packs you bought</p>
+          <p class="note" id="packsNote" style="margin:0 0 8px">Pick the packs you bought · each once a day, the Mythic twice</p>
           <div id="packs"></div>
         </div>
       </div>
@@ -880,7 +921,14 @@
 <script src="nav.js"></script>
 <script src="kingdom.js"></script>
 <script src="icons.js"></script>
+<script src="adventurestall.js"></script>
+<script src="buccaneer.js"></script>
+<script src="alchemy.js"></script>
+<script src="findersfortune.js"></script>
+<script src="mysticdivination.js"></script>
 <script src="treasureraiders.js"></script>
+<script src="voyage.js"></script>
+<script src="tiers.js"></script>
 <script>
 (function () {
   "use strict";
@@ -894,7 +942,7 @@
   const STORE = "treasureraiders-calc-v1";
   const SURE = 0.95;
 
-  let state = { bought: {}, spent: false, wish: 0, wishQty: {}, mode: "budget", budget: null, floorTarget: null };
+  let state = { bought: {}, spent: false, wish: 0, wishQty: {}, mode: "budget", budget: null, floorTarget: null, luck: "avg", dailyBuy: false };
   let tabPicked = false; // Plan by: Budget or Floor, once they choose
   let editing = false;
   let moreFloors = false; // floor cards past FOLD shown
@@ -911,6 +959,12 @@
     try { localStorage.setItem(STORE, JSON.stringify({ state, inputs: Object.fromEntries(INPUTS.map((k) => [k, $(k).value])) })); } catch (e) { /* ignore */ }
   }
   const freePickaxes = TR.EVENT_DAYS * TR.FREE_PER_DAY;
+  // Days with the "any purchase" mission (10 Pickaxes): every day if they buy something daily anyway,
+  // or else one day per pack bought, as packs are spread over the days.
+  const packCount = (all) => Object.values(all).reduce((a, n) => a + (n || 0), 0);
+  const buyDays = (all) => (state.dailyBuy ? TR.EVENT_DAYS : Math.min(TR.EVENT_DAYS, packCount(all)));
+  const baseOf = (all) => freePickaxes + banked() + TR.packPickaxes(all) + TR.PURCHASE_MISSION * buyDays(all);
+  const baseFor = (add) => { const all = { ...boughtNow() }; for (const [k, n] of Object.entries(add || {})) all[k] = (all[k] || 0) + n; return baseOf(all); };
   const boughtNow = () => (state.spent ? state.bought : {});
   const banked = () => Math.max(0, Math.floor(+$("banked").value || 0));
   const startFloor = () => Math.max(1, Math.min(TR.MAX_FLOOR, Math.floor(+$("floor").value || 1)));
@@ -999,8 +1053,26 @@
     if (progCache.key !== key) progCache = { key, prog: TR.progress(startFloor(), doneOn()) };
     return progCache.prog;
   }
-  const outcomeAt = (T) => TR.outcome(prog(), T, curWish());
-  const worthAt = (T) => val(TR.eventItems(prog(), outcomeAt(T), curWish()));
+  const outcomeAt = (T) => TR.play(prog(), T, curWish(), "avg");
+  const curLuck = () => TR.LUCK.find((l) => l.key === state.luck) || TR.LUCK[0];
+  // Worth by Pickaxe count and luck, cached for one run (many pack mixes share a total).
+  let worthMemo = new Map();
+  const worthLuck = (T, luck) => {
+    const k = luck + "|" + T;
+    if (!worthMemo.has(k)) worthMemo.set(k, val(TR.eventItems(prog(), TR.play(prog(), T, curWish(), luck), curWish())));
+    return worthMemo.get(k);
+  };
+  const worthAt = (T) => worthLuck(T, "avg");
+  // The exact 5-day plan for packs `add` on top of `had` (what's bought): which day each pack is bought,
+  // and how many floors to clear each day for the most Mithril. With `goal`, reaching that many floors comes first.
+  const schedFor = (add, had) => TR.packSchedule(had || boughtNow(), add || {}, state.dailyBuy, banked());
+  const planFor = (add, luck, goal, cap, had) => TR.playPlan(prog(), schedFor(add, had).map((d) => d.inc), curWish(), luck, goal, cap);
+  const planWorth = (out) => val(TR.eventItems(prog(), out, curWish()));
+  const MITH = `<img class="tok-ic" src="images/items/mithril.png" alt="">`;
+  function renderLuck() {
+    $("luckSeg").innerHTML = TR.LUCK.map((l) => `<button type="button" data-luck="${l.key}" aria-pressed="${l.key === curLuck().key}">${l.label}</button>`).join("");
+    $("luckNote").textContent = curLuck().note;
+  }
 
   // ---------- packs: every mix still on sale ----------
   function combos() {
@@ -1016,7 +1088,7 @@
   // Every mix, valued: what it adds over playing what you have.
   function priced(T0) {
     const base = worthAt(T0);
-    return combos().map((c) => ({ ...c, extra: worthAt(T0 + c.pickaxes) - base + val(TR.packItems(c.add)) }));
+    return combos().map((c) => ({ ...c, base: baseFor(c.add), extra: worthAt(baseFor(c.add)) - base + val(TR.packItems(c.add)) }));
   }
   const bestFor = (list, budget) => list.filter((c) => c.price <= budget + 1e-9)
     .reduce((b, c) => (!b || c.extra > b.extra + 1e-9 || (Math.abs(c.extra - b.extra) < 1e-9 && c.price < b.price) ? c : b), null);
@@ -1025,15 +1097,18 @@
   let pending = 0;
   function update() { cancelAnimationFrame(pending); pending = requestAnimationFrame(run); }
   function run() {
-    const bought = boughtNow(), T0 = freePickaxes + banked() + TR.packPickaxes(bought);
+    worthMemo = new Map();
+    const bought = boughtNow(), T0 = baseFor({});
     const list = hasPacks ? priced(T0) : [{ add: {}, price: 0, pickaxes: 0, extra: 0 }];
     const goal = renderGoalPick(T0, list, TR.spendUSD(bought));
     const pick = goal && goal.price ? goal : null;
 
     const all = { ...bought };
     if (pick) TR.PACKS.forEach((p) => { if (pick.add[p.key]) all[p.key] = (all[p.key] || 0) + pick.add[p.key]; });
-    const T = T0 + (pick ? pick.pickaxes : 0);
-    const out = outcomeAt(T), items = TR.eventItems(prog(), out, curWish()), pItems = TR.packItems(all);
+    const T = pick ? baseFor(pick.add) : T0;
+    const sched = schedFor(pick ? pick.add : {});
+    const goalF = state.mode === "floor" && goal && goal.floor ? goal.floor.j + 1 : undefined;
+    const luck = curLuck(), out = TR.playPlan(prog(), sched.map((d) => d.inc), curWish(), luck.key, goalF), items = TR.eventItems(prog(), out, curWish()), pItems = TR.packItems(all);
     const spend = TR.spendUSD(all), boughtUSD = TR.spendUSD(bought);
     const w = curWish(), fl = startFloor();
 
@@ -1042,17 +1117,22 @@
     const kpi = (l, v, sub) => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${sub}</div></div>`;
     const reach = fl + out.low - 1, reachHi = fl + out.high - 1;
     $("kpis").innerHTML =
-      kpi("Pickaxes", `${PICK}${fmt(T)}`, `${fmt(freePickaxes)} free${banked() ? ` + ${fmt(banked())} banked` : ""}${TR.packPickaxes(bought) ? ` + ${fmt(TR.packPickaxes(bought))} bought` : ""}${pick ? ` + ${fmt(pick.pickaxes)} planned` : ""}`) +
-      kpi("Floors cleared", fmt1(out.floors), out.high > out.low ? `${out.low ? `floor ${fmt(reach)}` : `none`} to floor ${fmt(reachHi)} for most players` : `up to floor ${fmt(reach)}`) +
+      kpi("Pickaxes", `${PICK}${fmt(out.pickaxes)}`, [`${fmt(freePickaxes)} daily missions`, sched.some((d) => d.purchase) ? `${fmt(sched.reduce((a, d) => a + d.purchase, 0))} purchase mission` : "",
+        out.missionPickaxes ? `${fmt(out.missionPickaxes)} floor missions` : "", banked() ? `${fmt(banked())} banked` : "",
+        TR.packPickaxes(bought) ? `${fmt(TR.packPickaxes(bought))} bought` : "", pick ? `${fmt(pick.pickaxes)} planned` : ""].filter(Boolean).join(" + ")) +
+      kpi("Floors cleared", fmt1(out.floors), luck.key === "avg" ? (out.high > out.low ? `${out.low ? `floor ${fmt(reach)}` : `none`} to floor ${fmt(reachHi)} for most players` : `up to floor ${fmt(reach)}`)
+        : out.floors ? `up to floor ${fmt(fl + out.floors - 1)} · ${luck.key === "unlucky" ? "3 in 4 players get this far" : "even with the worst luck"}` : "not even one floor at this luck") +
+      kpi("Mithril", `${MITH}${fmt(out.mithril)}`, out.mithril ? "from floor missions, if you follow the 5-day plan" : "too few Pickaxes for 6 floors in a day") +
       kpi("Ultimate Treasure", `${itemIcon(w[0], "tok-ic")}${fmt1(out.treasureQty)}`, `${w[0]} · ${fmt1(out.treasures)}× the reward, Supreme floors count 2`) +
       kpi("Spend", usd(spend), spend ? [boughtUSD ? `${usd(boughtUSD)} bought` : "", pick ? `${usd(pick.price)} for the goal` : ""].filter(Boolean).join(" + ") : "free to play");
     $("runTag").textContent = pick ? (state.mode === "budget" ? "Budget plan" : "Floor plan") : "Free Pickaxes";
-    $("runNote").textContent = `Averages worked out exactly from the Ultimate Treasure odds, starting on floor ${fl}${doneOn() ? ` with ${doneOn()} searches done` : ""}. "Most players" is the middle 80%.` +
-      (TR.MISC.length ? "" : " The other tiles aren't counted yet: their odds come when the event opens.");
+    renderLuck();
+    $("buySeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "yes") === !!state.dailyBuy)));
+    $("runNote").textContent = `${luck.key === "avg" ? "Averages" : luck.label + " results"} worked out exactly from the Ultimate Treasure odds, starting on floor ${fl}${doneOn() ? ` with ${doneOn()} searches done` : ""}. "Most players" is the middle 80%. The other tiles count at their average; Hero XP, resources and Gold aren't counted.`;
 
     renderGoal(pick, goal, out, boughtUSD, T);
     renderMilestones(out);
-    renderHow();
+    renderDays(sched, out, luck);
     renderOdds();
     const merged = new Map(items); for (const [k, v] of pItems) merged.set(k, (merged.get(k) || 0) + v);
     renderValue(merged, spend, pick ? { price: pick.price, extra: pick.extra } : null);
@@ -1071,14 +1151,15 @@
     $("paneFloor").hidden = !tabPicked || state.mode !== "floor";
     if (state.mode === "floor") return renderFloorCards(T0, list);
     $("budgetOtherRow").hidden = !hasPacks;
-    const freeWorth = worthAt(freePickaxes + banked());
+    // Each row is played out with its exact 5-day plan, against free Pickaxes alone.
+    const freeWorth = planWorth(planFor({}, "avg", undefined, false, {}));
     const rows = [];
     for (const b of hasPacks ? BUDGETS : [0]) {
       if (b < paid - 0.005) continue;
       const c = bestFor(list, b - paid) || list[0], total = paid + c.price;
       if (b && (!total || (rows.length && total <= rows[rows.length - 1].total + 1e-9))) continue;
-      const T = T0 + c.pickaxes, out = outcomeAt(T);
-      const worth = worthAt(T) + val(TR.packItems({ ...boughtNow() })) + val(TR.packItems(c.add));
+      const out = planFor(c.add, "avg");
+      const worth = planWorth(out) + val(TR.packItems({ ...boughtNow() })) + val(TR.packItems(c.add));
       rows.push({ ...c, budget: b, total, out, ratio: total ? (worth - freeWorth) / total : null });
     }
     $("budgetHint").innerHTML = hasPacks
@@ -1089,7 +1170,7 @@
       const on = state.budget != null && Math.abs(state.budget - o.budget) < 1e-9;
       return `<button type="button" class="brow" data-b="${o.budget}" aria-pressed="${on}">` +
         `<span class="b-amt">${o.budget ? "$" + fmt(o.budget) : "Free"}${o.total && Math.abs(o.total - o.budget) > 0.005 ? `<small>spend ${usd(o.total)}</small>` : ""}</span>` +
-        `<span class="b-get">≈ ${fmt1(o.out.floors)} floors · ${fmt1(o.out.treasureQty)} ${curWish()[0]}<small>${o.price ? `${comboText(o.add)} · ${fmt(o.pickaxes)} more Pickaxes` : paid ? "just what you've bought" : "your free and banked Pickaxes"}</small></span>` +
+        `<span class="b-get">≈ ${fmt1(o.out.floors)} floors · ${fmt1(o.out.treasureQty)} ${curWish()[0]} · <span class="b-mith">${MITH}${fmt(o.out.mithril)} Mithril</span><small>${o.price ? `${comboText(o.add)} · ${fmt(o.pickaxes)} more Pickaxes` : paid ? "just what you've bought" : "your free and banked Pickaxes"}</small></span>` +
         `<span class="b-val">${o.ratio ? `${fmt(o.ratio, 1)}× value${o === best ? '<span class="b-best">best</span>' : ""}<span class="b-bar" style="width:${Math.max(8, Math.round((o.ratio / maxR) * 64))}px"></span>` : `<small>no spend</small>`}</span></button>`;
     }).join("");
     if (state.budget == null) return null;
@@ -1103,14 +1184,39 @@
     const p = prog(), fl = startFloor(), w = curWish();
     const targets = TR.MILESTONES.map((m) => m.floor).filter((f) => f >= fl);
     if (state.floorTarget != null && !targets.includes(state.floorTarget)) state.floorTarget = null;
+    // Cheapest mix that brings you to `need` Pickaxes, and the value it adds at that luck.
+    const byPrice = list.filter((c) => c.price).sort((a, b) => a.price - b.price || b.pickaxes - a.pickaxes);
+    // Each is checked with the exact 5-day plan up to that floor, which also gives its Mithril.
+    const costAt = (j, luck) => {
+      const F = j + 1, need = TR.needFor(p, j, luck);
+      const own = planFor({}, luck, F, true);
+      if (own.plan.floors >= F) return { need, free: true, mithril: own.mithril };
+      // Packs can only help once they bring the Pickaxes, less the most the floor missions could pay back.
+      const baseNeed = need - TR.floorMissions(F).pickaxes;
+      let tries = 0;
+      for (const x of byPrice) {
+        if (x.base < baseNeed) continue;
+        if (++tries > 40) break;
+        const o = planFor(x.add, luck, F, true);
+        if (o.plan.floors >= F) return { need, c: x, mithril: o.mithril };
+      }
+      return { need, out: true };
+    };
+    const ownWorth = planWorth(planFor({}, "avg"));
     const cards = targets.map((f) => {
       const j = p.floors.indexOf(f);
-      const need = p.quantile(j, SURE), avg = p.mean(j), chance = p.chance(j, T0);
       const ult = p.floors.slice(0, j + 1).reduce((a, x) => a + TR.mult(x), 0);
       const rw = new Map([[w[0], ult * w[1]]]);
       TR.MILESTONES.filter((m) => m.floor >= fl && m.floor <= f).forEach((m) => m.items.forEach(([k, q]) => rw.set(k, (rw.get(k) || 0) + q)));
-      const cheap = hasPacks && chance < SURE ? list.filter((c) => c.price && p.chance(j, T0 + c.pickaxes) >= SURE).sort((a, b) => a.price - b.price || b.extra - a.extra)[0] : null;
-      return { f, j, need, avg, chance, rw, cheap, worst: p.worst(j), msEmpty: TR.MILESTONES.some((m) => m.floor >= fl && m.floor <= f && !m.items.length) };
+      const at = Object.fromEntries(TR.LUCK.map((l) => [l.key, costAt(j, l.key)]));
+      // The card's rewards are the same at every luck (with average luck's Mithril); only the cost changes.
+      // So the value is what clearing the floor gets you, over what your own Pickaxes get, plus the packs' items.
+      const mithril = at.avg.out ? null : at.avg.mithril;
+      const done = TR.outcomeFloors(p, j + 1, TR.needFor(p, j, "avg"), w);
+      done.missionItems = mithril ? [["Mithril", mithril]] : [];
+      const reach = val(TR.eventItems(p, done, w));
+      Object.values(at).forEach((a) => { if (a.c) { const extra = reach - ownWorth + val(TR.packItems(a.c.add)); a.c = { ...a.c, extra }; a.ratio = extra / a.c.price; } });
+      return { f, j, rw, at, mithril };
     });
     // Floors past FOLD sit behind "See more", unless one is the goal or nothing comes before them.
     const later = cards.filter((x) => x.f > FOLD), forced = state.floorTarget > FOLD || later.length === cards.length;
@@ -1118,35 +1224,34 @@
     $("floorMore").hidden = !later.length || forced;
     $("floorMore").textContent = moreFloors ? "Show fewer floors" : later.length ? `See more floors (${later[0].f}–${later[later.length - 1].f})` : "";
     $("floorMore").setAttribute("aria-expanded", String(moreFloors));
+    const row = (label, a) => `<span class="cc-luck"><span>${label}</span>` +
+      (a.free ? `<b class="cl-free">Free</b>` : a.out ? `<b class="cl-out">Out of reach</b>` : `<b>${usd(a.c.price)}</b><i>${fmt(a.ratio, 1)}×</i>`) + `</span>`;
     $("floorPick").innerHTML = shown.map((x) => {
-      const free = x.chance >= SURE, on = state.floorTarget === x.f;
-      const rwHtml = [...x.rw].map(([k, q]) => `<span>${itemIcon(k)}${fmt(q)} ${k}</span>`).join("") + (x.msEmpty ? `<span>+ milestone rewards (to be added)</span>` : "");
-      const cost = free ? `Free<small>your ${fmt(T0)} Pickaxes get there ${pct(x.chance)} of the time</small>`
-        : x.cheap ? `${usd(x.cheap.price)}<small>${comboText(x.cheap.add)}</small>`
-        : `${PICK}${fmt(Math.max(0, x.need - T0))} more Pickaxes<small>${fmt(x.need)} to be ${pct(SURE)} sure · ${fmt(x.worst)} at worst</small>`;
+      const on = state.floorTarget === x.f, free = x.at.unlucky.free;
+      const rwHtml = [...x.rw].map(([k, q]) => `<span>${itemIcon(k)}${fmt(q)} ${k}</span>`).join("") +
+        (x.mithril ? `<span class="b-mith">${MITH}≈ ${fmt(x.mithril)} Mithril</span>` : "");
       return `<button type="button" class="ch-card ${free ? "free" : ""}" data-f="${x.f}" aria-pressed="${on}">` +
-        `<span class="cc-top">Clear floor ${x.f}</span><span class="cc-rw">${rwHtml}</span><span class="cc-cost">${cost}</span>` +
-        `<span class="cc-chance">≈ ${fmt(x.avg)} Pickaxes on average · ${pct(x.chance)} with yours</span></button>`;
+        `<span class="cc-top">Clear floor ${x.f}</span><span class="cc-rw">${rwHtml}</span>` +
+        `<span class="cc-lucks">${row("Average luck", x.at.avg)}${row("Unlucky", x.at.unlucky)}</span></button>`;
     }).join("") || `<p class="pane-hint">You're past the last milestone floor.</p>`;
     if (state.floorTarget == null) return null;
-    const x = cards.find((c) => c.f === state.floorTarget);
-    if (x.cheap) return { ...x.cheap, floor: x };
-    return { price: 0, none: true, floor: x };
+    const x = cards.find((c) => c.f === state.floorTarget), a = x.at[curLuck().key];
+    if (a.c) return { ...a.c, floor: x, at: a };
+    return { price: 0, none: true, floor: x, at: a };
   }
 
   // ---------- step 3: your plan ----------
   function renderGoal(pick, goal, out, boughtUSD, T) {
     const box = $("goalBox"), w = curWish();
     if (!goal) { box.innerHTML = `<div class="goal-empty">No goal yet: this is your free Pickaxes played out. Pick a budget or a floor under Your goal.</div>`; return; }
-    const kicker = state.mode === "budget" ? `Goal · ${usd(state.budget)} budget · ${fmt(w[1])}× ${w[0]}` : `Goal · clear floor ${state.floorTarget} · ${fmt(w[1])}× ${w[0]}`;
+    const kicker = state.mode === "budget" ? `Goal · ${usd(state.budget)} budget · ${fmt(w[1])}× ${w[0]}` : `Goal · clear floor ${state.floorTarget} · ${curLuck().label.toLowerCase()} · ${fmt(w[1])}× ${w[0]}`;
     let title, body;
     if (state.mode === "floor") {
-      const x = goal.floor;
-      title = x.chance >= SURE && !pick ? `You'll clear floor ${x.f}` : `Clear floor ${x.f}`;
-      if (pick) body = buyList(pick, boughtUSD);
-      else if (x.chance >= SURE) body = `<div class="goal-line">Your ${fmt(T)} Pickaxes clear floor ${x.f} ${pct(x.chance)} of the time. It takes ${fmt(x.avg)} on average and ${fmt(x.worst)} at worst.</div>`;
-      else body = `<div class="goal-line">You need about <b>${fmt(x.need)}</b> Pickaxes to be ${pct(SURE)} sure (${fmt(x.avg)} on average, ${fmt(x.worst)} at worst). You have ${fmt(T)}, so that's <b>${fmt(Math.max(0, x.need - T))} more</b>.` +
-        `${hasPacks ? " Not enough packs are left to get there." : " The Pickaxe packs will be added when the event opens."}</div>`;
+      const x = goal.floor, a = goal.at, l = curLuck();
+      title = a.free ? `You'll clear floor ${x.f}` : `Clear floor ${x.f}`;
+      if (pick) body = buyList(pick, boughtUSD) + `<div class="note">${l.label}: about ${fmt(a.need)} Pickaxes to clear floor ${x.f}.</div>`;
+      else if (a.free) body = `<div class="goal-line">${l.label}: it takes about ${fmt(a.need)} Pickaxes, and you have ${fmt(T)}. Nothing to buy.</div>`;
+      else body = `<div class="goal-line">${l.label}: it takes about <b>${fmt(a.need)}</b> Pickaxes, ${fmt(Math.max(0, a.need - T))} more than you have, and not enough packs are left to get there.</div>`;
     } else {
       title = pick ? `Best buy for ${usd(state.budget)}` : state.budget ? "Nothing to buy" : "Free to play";
       body = pick ? buyList(pick, boughtUSD)
@@ -1157,25 +1262,41 @@
   }
   function buyList(pick, boughtUSD) {
     const owned = TR.PACKS.filter((p) => boughtNow()[p.key]).map((p) => KSNav.ownedRow(`${boughtNow()[p.key]}× ${p.name}`, usd(p.priceUSD * boughtNow()[p.key]))).join("");
-    return `<ul class="buy-list">${owned}${TR.PACKS.filter((p) => pick.add[p.key]).map((p) => `<li><span>${pick.add[p.key]}× ${p.name} <span class="pk-note">${fmt(p.pickaxes)} Pickaxes</span></span><span>${usd(p.priceUSD * pick.add[p.key])}</span></li>`).join("")}</ul>
+    return `<ul class="buy-list">${owned}${TR.PACKS.filter((p) => pick.add[p.key]).map((p) => `<li><span>${pick.add[p.key]}× ${p.name} <span class="pk-note">${fmt(p.pickaxes)} Pickaxes${pick.add[p.key] > p.perDay ? ` · ${p.perDay === 1 ? "one" : "two"} a day, over ${Math.ceil(pick.add[p.key] / p.perDay)} days` : ""}</span></span><span>${usd(p.priceUSD * pick.add[p.key])}</span></li>`).join("")}</ul>
       <div class="goal-total"><span>To buy</span><b>${usd(pick.price)}</b></div>
       ${boughtUSD > 0 ? `<div class="goal-sub"><span>Already bought</span><span>${usd(boughtUSD)}</span></div><div class="goal-sub"><span>Total spend</span><span>${usd(boughtUSD + pick.price)}</span></div>` : ""}
       <div class="note">+${fmt(pick.pickaxes)} Pickaxes.</div>`;
   }
   function clearGoal() { state.budget = null; state.floorTarget = null; $("budgetOther").value = ""; update(); }
 
-  function renderHow() {
-    const c = TR.oddsTable(1), s = TR.oddsTable(5);
-    const mean = (rows) => rows.reduce((a, r) => a + r.k * r.hit, 0);
-    const by = (rows, k) => rows[Math.min(rows.length, k) - 1].by;
-    $("howTag").textContent = `≈ ${fmt(mean(c), 1)} Pickaxes a floor`;
-    $("howSteps").innerHTML = [
-      `<b>Pick the Ultimate Treasure worth the most to you.</b> It's the same chance whichever you pick, so only its value matters. You can change it before each floor.`,
-      `<b>Keep digging until it shows.</b> The odds climb the longer you search a floor: ${pct(c[0].p)} a search at first, ${pct(c[6].p)} from the 7th and ${pct(c[12].p)} from the 13th. Moving on resets them.`,
-      `<b>A Common Chamber never takes more than ${TR.COMMON_PITY} Pickaxes.</b> It's about ${fmt(mean(c), 1)} on average, and ${pct(by(c, 6))} of floors are done within 6.`,
-      `<b>Every 5th floor is a Supreme Chamber</b> that pays the Ultimate Treasure twice over. It takes about ${fmt(mean(s), 1)} Pickaxes on average and never more than ${TR.SUPREME_PITY}.`,
-      `<b>Pickaxes carry over</b> to the next Treasure Raiders, and so does your place on a floor, so there's no need to spend them all.`,
-    ].map((t) => `<li>${t}</li>`).join("");
+  // ---------- the 5-day plan ----------
+  function renderDays(sched, out, luck) {
+    const plan = out.plan, fl = startFloor();
+    const floorsText = (d) => (d.floors === 1 ? `floor ${fl + d.from}` : `floors ${fl + d.from}–${fl + d.from + d.floors - 1}`);
+    $("daysTag").textContent = `≈ ${fmt(plan.mithril)} Mithril`;
+    $("daysIntro").innerHTML = `Floor missions count the floors you clear <b>that day</b>: 6 floors pay 1 Mithril, 10 floors 3 and 15 floors 6 in all. ` +
+      `So the plan saves Pickaxes for a few big days instead of digging a little every day. It still reaches every milestone floor your Pickaxes can, as a milestone is worth more than the Mithril it can cost.` +
+      (state.mode === "floor" && state.floorTarget != null ? ` It reaches floor ${state.floorTarget} first, then gets the most Mithril.` : "");
+    $("days").innerHTML = plan.days.map((d, i) => {
+      const s = sched[i];
+      const buys = TR.PACKS.flatMap((p) => {
+        const n = s.packs[p.key] || 0, h = s.packs[p.key + ":had"] || 0;
+        return [n ? `${n}× ${p.name}` : "", h ? `<span class="had">${h}× ${p.name} (bought)</span>` : ""];
+      }).filter(Boolean);
+      const buy = buys.length ? `Buy ${buys.join(" + ")}` : state.dailyBuy ? "Buy anything in the game, for the purchase mission" : "Nothing to buy";
+      const inc = [`${s.free} daily missions`, s.purchase ? `${s.purchase} purchase mission` : "", s.packPickaxes ? `${fmt(s.packPickaxes)} packs` : "", s.banked ? `${fmt(s.banked)} banked` : ""].filter(Boolean).join(" + ");
+      const pays = [d.missionPickaxes ? `${d.missionPickaxes} Pickaxes` : "", d.mithril ? `${d.mithril} Mithril` : ""].filter(Boolean).join(" + ");
+      const dig = d.floors ? `Clear <b>${d.floors} floor${d.floors > 1 ? "s" : ""}</b> · ${floorsText(d)}` : `<b>Don't dig</b> · save your Pickaxes`;
+      return `<li class="dp-day${d.mithril ? " big" : ""}"><span class="d-num">Day ${d.day}</span>` +
+        `<div class="d-main"><div>${dig}</div><div class="d-buy">${buy}</div>` +
+        `<div class="d-sub">+${fmt(s.inc)} Pickaxes in (${inc})${pays ? ` · floor missions pay ${pays}` : ""} · about ${fmt(Math.max(0, d.left))} left</div></div>` +
+        (d.mithril ? `<span class="d-mith">+${d.mithril}${MITH}</span>` : `<span class="d-mith none">—</span>`) + `</li>`;
+    }).join("");
+    $("daysSum").innerHTML = `<span><b>${fmt(plan.floors)} floors</b> cleared</span><span>${MITH}<b>${fmt(plan.mithril)} Mithril</b></span>` +
+      `<span><b>${fmt(plan.missionPickaxes)}</b> Pickaxes from floor missions</span>` + (plan.left > 0 ? `<span><b>${fmt(plan.left)}</b> Pickaxes left, they carry over</span>` : "");
+    $("daysNote").innerHTML = `Pickaxes per floor at ${luck.label.toLowerCase()}. Clear the day's first 1 and 3 floors early: their 3 and 10 Pickaxes help dig the rest. ` +
+      `If a floor takes more Pickaxes than planned, keep the big days whole, as that's where the Mithril is, and dig less on a smaller day. ` +
+      `Each pack can be bought ${TR.PACKS.some((p) => p.perDay > 1) ? "once a day (the Mythic twice)" : "once a day"}, and any day with a purchase pays the 10-Pickaxe mission.`;
   }
   function renderOdds() {
     const tbl = (rows) => `<thead><tr><th>Search</th><th>Weight</th><th>This search</th><th>Found by now</th></tr></thead><tbody>` +
@@ -1183,16 +1304,16 @@
     $("oddsCommon").innerHTML = tbl(TR.oddsTable(1));
     $("oddsSupreme").innerHTML = tbl(TR.oddsTable(5));
     $("oddsTag").textContent = `Guaranteed by search ${TR.COMMON_PITY} · Supreme ${TR.SUPREME_PITY}`;
-    $("oddsNote").innerHTML = `"This search" is the chance it finds the Ultimate Treasure if it hasn't shown yet. The weights are from the in-game rules. ` +
-      `<span class="ph-note" style="display:block">Placeholder until the event opens: the other tiles' total weight (${TR.OTHER_WEIGHT}).</span>`;
+    $("oddsNote").innerHTML = `"This search" is the chance it finds the Ultimate Treasure if it hasn't shown yet. From the in-game Chances of Contents: the Ultimate Treasure's weight against the other 24 tiles (weight 10 each, ${TR.OTHER_WEIGHT} in all). ` +
+      `Every tile you dig is gone, so each miss also takes 10 off the others' weight.`;
   }
 
   // The value of buying more: one more of each of the 4 cheapest packs with room left.
   function renderMore(all, T) {
     const base = worthAt(T);
     const opts = TR.PACKS.filter((p) => (all[p.key] || 0) < p.limit).sort((a, b) => a.priceUSD - b.priceUSD).slice(0, 4).map((p) => {
-      const extra = worthAt(T + p.pickaxes) - base + val(new Map(p.items));
-      return { name: p.name, price: p.priceUSD, extra, ratio: Math.max(0, extra) / p.priceUSD, sub: `${PICK}${fmt(p.pickaxes)} Pickaxes · +${fmt1(outcomeAt(T + p.pickaxes).floors - outcomeAt(T).floors)} floors` };
+      const T2 = baseOf({ ...all, [p.key]: (all[p.key] || 0) + 1 }), extra = worthAt(T2) - base + val(new Map(p.items));
+      return { name: p.name, price: p.priceUSD, extra, ratio: Math.max(0, extra) / p.priceUSD, sub: `${PICK}${fmt(p.pickaxes)} Pickaxes · +${fmt1(outcomeAt(T2).floors - outcomeAt(T).floors)} floors` };
     }).sort((a, b) => b.ratio - a.ratio || a.price - b.price);
     const verdict = (r) => (r >= 2 ? ["v-great", "Great value"] : r >= 1.3 ? ["v-good", "Good value"] : r >= 1 ? ["v-even", "About break-even"] : ["v-poor", "Not worth it"]);
     const best = opts[0], maxR = Math.max(2, ...opts.map((o) => o.ratio));
@@ -1243,7 +1364,11 @@
     const shown = v.rows.slice(0, 5);
     $("planValue").innerHTML =
       `<div class="pv-top"><div><div class="pv-kicker">Everything you get is worth</div><div class="pv-big">${usd(v.total)}</div><div class="pv-kicker">in regular packs</div></div>` +
-      (ratio == null ? `<div class="pv-ratio">Free<small>nothing spent</small></div>` : `<div class="pv-ratio${ratio < 1 ? " low" : ""}">${fmt(ratio, 1)}×<small>what you pay</small></div>`) + `</div>` +
+      (ratio == null ? `<div class="pv-ratio">Free<small>nothing spent</small></div>` : `<div class="pv-side"><div class="pv-ratio${ratio < 1 ? " low" : ""}">${fmt(ratio, 1)}×<small>what you pay</small></div>` +
+        `<details class="qtip"><summary aria-label="What this value counts">?</summary><div class="qtip-body">` +
+        `<p><b>This counts everything</b> you get from the event, including what your free Pickaxes earn: ${usd(v.total)} of items for the ${usd(pay)} you pay.</p>` +
+        `<p>The value under <b>Your goal</b> is only for what you pay for: what your packs add over playing for free` +
+        (goalCmp && goalCmp.price > 0 ? `, here <b>${usd(goalCmp.extra)}</b> for ${usd(goalCmp.price)} (${fmt(goalCmp.extra / goalCmp.price, 1)}×).` : ".") + `</p></div></details></div>`) + `</div>` +
       (pay > 0 ? `<div class="pv-bars"><span>You pay</span><i style="width:${w(pay)}"></i><b>${usd(pay)}</b><span>You get</span><i class="worth" style="width:${w(v.total)}"></i><b>${usd(v.total)}</b></div>` : "") +
       (goalCmp && goalCmp.price > 0 ? `<p class="pv-note">The goal's packs cost <b>${usd(goalCmp.price)}</b> and add <b>${usd(goalCmp.extra)}</b> of value (${fmt(goalCmp.extra / goalCmp.price, 1)}× what they cost).</p>` : "") +
       `<ul class="pv-items">${shown.map((r) => `<li>${itemIcon(r.item)}<span>${fmt(r.qty, r.qty < 10 ? 1 : 0)} ${r.item}</span><b>${usd(r.value)}</b></li>`).join("")}` +
@@ -1255,6 +1380,7 @@
   $("editWish").addEventListener("click", () => { editing = !editing; renderWishes(); update(); });
   INPUTS.forEach((k) => $(k).addEventListener("input", update));
   $("spentSeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.spent = b.dataset.v === "yes"; renderPacks(); update(); }; });
+  $("buySeg").querySelectorAll("button").forEach((b) => { b.onclick = () => { state.dailyBuy = b.dataset.v === "yes"; update(); }; });
   document.querySelectorAll(".goal-tabs [data-mode]").forEach((b) => { b.onclick = () => { state.mode = b.dataset.mode; tabPicked = true; update(); }; });
   $("budgets").addEventListener("click", (e) => {
     const b = e.target.closest("[data-b]"); if (!b) return;
@@ -1267,6 +1393,8 @@
     const f = +b.dataset.f; state.floorTarget = state.floorTarget === f ? null : f; update();
   });
   $("floorMore").addEventListener("click", () => { moreFloors = !moreFloors; update(); });
+  $("toDays").addEventListener("click", () => $("secDays").scrollIntoView({ behavior: "smooth", block: "start" }));
+  $("luckSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-luck]"); if (b) { state.luck = b.dataset.luck; update(); } });
   $("clearGoal2").addEventListener("click", () => { clearGoal(); });
   $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
   function goStep(n) {
@@ -1281,6 +1409,15 @@
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) goStep(+b.dataset.go); });
   document.body.classList.add("steps");
   goStep(1); window.scrollTo(0, 0);
+  try {
+    const all = KSTiers.rank(null, null, KSTiers.BUDGET), i = all.findIndex((e) => e.href === "treasureraiders.html");
+    if (i >= 0) {
+      const t = all[i], chip = $("tierChip");
+      chip.dataset.t = t.tier; chip.hidden = false;
+      chip.innerHTML = `<b>${t.tier}</b>Tier ${t.tier} · #${i + 1} of ${all.length} events for $${KSTiers.BUDGET}`;
+      chip.title = `$${fmt(t.spent)} on ${t.mix} gets ${fmt(t.ratio, 1)}× its price in value. Tap for the full tier list.`;
+    }
+  } catch (e) { /* tiers not available */ }
   renderWishes();
   renderPacks();
   update();
