@@ -345,12 +345,12 @@
   const SHEET = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQTRHqvowpJsZVEXMTkBAK2orlNrEuHnkpcbK_c_-dA4YNPxhzq95mzzxm3OxVjh33QylX-W1IIWj-c/pub?single=true&output=csv&gid=";
   const VALUES_URL = SHEET + "552825098";
   const VALUES_PAGE = "https://mirakingshot.github.io/ks-value-guide/masterlist.html";
-  // Saved 2026-12-13: dollars per item. Also used for items the live masterlist doesn't list.
+  // Saved 2026-12-15 (Value Guide masterlist): dollars per item. Also used for items the live masterlist doesn't list.
   const VALUES_SNAPSHOT = {
-    "Gems": { unit: 4.7 / 25000 }, "1hr General Speed": { unit: 0.1049 }, "5m General Speed": { unit: 0.0087 }, "5m Training Speed": { unit: 0.0087 },
-    "1h Const. Speedup": { unit: 0.1049 }, "1h Research Speed": { unit: 0.1049 }, "Lucky Hero Gear Chest": { unit: 0.1967 },
-    "Governor Gear Mats Chest": { unit: 0.1731 }, "Forgehammer": { unit: 0.1967 }, "100 XP Enhancement": { unit: 0.1124 },
-    "Custom Mythic Hero Gear Chest": { unit: 10.42 }, "Mythic General Hero Shard": { unit: 0.45 }, "Mithril": { unit: 4.53 }, "Random Governor Charm Material Chest": { unit: 0.2289 }, "Advanced Taming Mark": { unit: 0.7858 },
+    "Gems": { unit: 4.7 / 25000 }, "1hr General Speed": { unit: 0.104667 }, "5m General Speed": { unit: 0.00872222 }, "5m Training Speed": { unit: 0.00872222 },
+    "1h Const. Speedup": { unit: 0.104667 }, "1h Research Speed": { unit: 0.104667 }, "Lucky Hero Gear Chest": { unit: 0.19625 },
+    "Governor Gear Mats Chest": { unit: 0.172794 }, "Forgehammer": { unit: 0.19625 }, "100 XP Enhancement": { unit: 0.112143 },
+    "Custom Mythic Hero Gear Chest": { unit: 10.42 }, "Mythic General Hero Shard": { unit: 0.45 }, "Mithril": { unit: 4.52 }, "Random Governor Charm Material Chest": { unit: 0.228969 }, "Advanced Taming Mark": { unit: 0.785 },
   };
   const look = (name, values) => values[name] || VALUES_SNAPSHOT[name];
   function unitValue(name, values) {

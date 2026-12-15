@@ -914,6 +914,7 @@
 </main>
 
 <script src="nav.js"></script>
+<script src="itemvalues.js"></script>
 <script src="kingdom.js"></script>
 <script src="icons.js"></script>
 <script src="adventurestall.js"></script>
@@ -983,8 +984,7 @@
   const val = (items) => WV.valueItems(items, values.map).total;
   async function loadValues() {
     try {
-      const res = await fetch(WV.VALUES_URL); if (!res.ok) throw new Error("HTTP " + res.status);
-      const m = WV.parseValues(await res.text());
+      const m = await ItemValues.load(WV.VALUES_URL, WV.parseValues);
       if (!Object.keys(m).length) throw new Error("empty sheet");
       values.map = m; values.live = true;
     } catch (e) { values.error = e.message || String(e); }

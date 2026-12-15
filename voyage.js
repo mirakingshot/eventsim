@@ -378,21 +378,21 @@
     600025: ["Charm Guide", 1],
   };
 
-  // Snapshot of the masterlist (2026-11-17), used if the live sheet can't be loaded.
+  // Snapshot of the masterlist (2026-12-15), used if the live sheet can't be loaded.
   const VALUES_SNAPSHOT = {
-    "Gems": { unit: 4.7 / 25000, source: "Masters Acuity Master Treasure Pack ($50)" },
-    "Artisans Vision": { unit: 0.062, source: "Hope Market: Kindling Light Pack ($5)" },
-    "Gilded Threads": { unit: 0.0139, source: "Apprentice's Work - Gov Gear: Sublime ($5)" },
-    "Satin": { unit: 0.0001, source: "Apprentice's Work - Gov Gear: Sublime ($5)" },
-    "Mithril": { unit: 4.53, source: "Gear Imbuement ($5)" },
-    "1hr General Speed": { unit: 0.1049, source: "Custom Selection ($5)" },
-    "100 XP Enhancement": { unit: 0.1124, source: "Custom Arms ($5)" },
-    "Lucky Hero Gear Chest": { unit: 0.1967, source: "Custom Arms ($5)" },
-    "Forgehammer": { unit: 0.1967, source: "Custom Arms ($5)" },
-    "Charm Design": { unit: 0.0741, source: "Common Wishful Emporium ($5)" },
-    "Charm Guide": { unit: 0.0741, source: "Common Wishful Emporium ($5)" },
-    "Mythic General Hero Shard": { unit: 0.45, source: "tbh i really dont know" },
-    "Governor Gear Mats Chest": { unit: 0.1731, source: "Breakdown: Governor Gear Mats Chest" },
+    "Gems": { unit: 4.7 / 25000, source: "Baseline" },
+    "Artisans Vision": { unit: 0.0616825, source: "Hope Market ~ Kindling Light - Artisan Vision ($4.99)" },
+    "Gilded Threads": { unit: 0.0138889, source: "Master's Collection: Apprentice's Work - Sublime ($4.99)" },
+    "Satin": { unit: 0.000138889, source: "Master's Collection: Apprentice's Work - Sublime ($4.99)" },
+    "Mithril": { unit: 4.52, source: "Gear Imbuement ($4.99)" },
+    "1hr General Speed": { unit: 0.104667, source: "Common Custom Selection - Speedups ($4.99)" },
+    "100 XP Enhancement": { unit: 0.112143, source: "Common Custom Arms Set - Enhancement XP ($4.99)" },
+    "Lucky Hero Gear Chest": { unit: 0.19625, source: "Common Custom Arms Set - Lucky Chest ($4.99)" },
+    "Forgehammer": { unit: 0.19625, source: "Common Custom Arms Set - Forgehammer ($4.99)" },
+    "Charm Design": { unit: 0.0741, source: "Common Wishful Emporium 1 ($5)" },
+    "Charm Guide": { unit: 0.0741, source: "Common Wishful Emporium 1 ($5)" },
+    "Mythic General Hero Shard": { unit: 0.45, source: "Torxim Methodogly" },
+    "Governor Gear Mats Chest": { unit: 0.172794, source: "Chest contents" },
   };
 
   function parseCSV(t) {

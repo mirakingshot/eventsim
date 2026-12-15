@@ -71,8 +71,8 @@
   const itemsWorth = (items, valueItems, V) => valueItems(items, V).total;
 
   // ---------- Adventure Stall: coins (packs + milestone coins from points) ----------
-  function adventure(csv) {
-    const AS = window.AS, V = csv ? AS.parseValues(csv) : AS.VALUES_SNAPSHOT;
+  function adventure(values) {
+    const AS = window.AS, V = values || AS.VALUES_SNAPSHOT;
     const rate = top3(AS.SHOP.map((s) => { const v = V[s.item]; return v ? (v.unit * s.qty) / s.coins : 0; }));
     const packVal = Object.fromEntries(AS.PACKS.map((p) => [p.key, itemsWorth(AS.packItems({ [p.key]: 1 }), AS.valueItems, V)]));
     const coins = (add) => AS.run({ banked: 0, bought: add }).coins;
@@ -83,8 +83,8 @@
   }
 
   // ---------- Alchemy Junction: brews → orders (typical luck) → vouchers, plus milestones and path items ----------
-  function alchemy(csv, shopCsv) {
-    const AJ = window.AJ, cfg = AJ.DEFAULTS, V = csv ? AJ.parseValues(csv) : AJ.VALUES_SNAPSHOT;
+  function alchemy(values, shopCsv) {
+    const AJ = window.AJ, cfg = AJ.DEFAULTS, V = values || AJ.VALUES_SNAPSHOT;
     let shop = AJ.SHOP_SNAPSHOT;
     if (shopCsv) { const s = AJ.parseShop(shopCsv); if (s.length) shop = s; }
     const rate = top3(shop.map((s) => { const v = V[s.item]; return v ? (v.unit * s.qty) / s.tokens : 0; }));
@@ -106,8 +106,8 @@
   }
 
   // ---------- Finder's Fortune: Royal Cans valued by the Royal Can plan (this event + next), plus pack items ----------
-  function finders(csv) {
-    const FF = window.FF, V = csv ? FF.parseValues(csv) : FF.VALUES_SNAPSHOT;
+  function finders(values) {
+    const FF = window.FF, V = values || FF.VALUES_SNAPSHOT;
     const chVal = FF.CHAPTERS.map((_, i) => itemsWorth(FF.rewardItems([i]), FF.valueItems, V));
     const fresh = { ci: 0, s: 0 }, freeCleared = FF.progress(FF.COSTS, 0, 0, FF.FRESH_BONES).cleared;
     const gain = (list) => list.filter((i) => !freeCleared.includes(i)).reduce((a, i) => a + chVal[i], 0);
@@ -126,8 +126,8 @@
   }
 
   // ---------- Mystic Divination: tokens played until the Wish (simulated), plus pack items ----------
-  function mystic(csv) {
-    const MD = window.MD, V = csv ? MD.parseValues(csv) : MD.VALUES_SNAPSHOT;
+  function mystic(values) {
+    const MD = window.MD, V = values || MD.VALUES_SNAPSHOT;
     const set = MD.SETS.find((s) => s.group === MD.DEFAULT_GROUP), wish = set.wishes[0];
     const stats = MD.poolStats(set, V), wv = MD.unitValue(wish[0], V) * wish[1];
     const win = MD.strategies(stats, wv).find((x) => x.key === "win");
@@ -135,7 +135,7 @@
     // Played-out events depend only on the tokens. To keep big budgets quick, events are played at
     // every 25 tokens (1,000 each) and the totals in between are read off the line between them;
     // results are kept for the next budget.
-    const STEP = 25, key = csv ? "live" + csv.length : "saved";
+    const STEP = 25, key = values || "saved";
     if (mysticCache.key !== key) mysticCache = { key, m: new Map() };
     const at = (T) => {
       if (!mysticCache.m.has(T)) mysticCache.m.set(T, itemsWorth(MD.eventItems(set, stats, wish, MD.simulate(set, stats, win.decide, T, 1000, 20261207)), MD.valueItems, V));
@@ -156,8 +156,8 @@
   }
 
   // ---------- Treasure Raiders: Pickaxes (with the daily and floor missions) → floors cleared (average luck, the first Ultimate Treasure), plus pack items ----------
-  function raiders(csv) {
-    const TR = window.TR, V = csv ? TR.parseValues(csv) : TR.VALUES_SNAPSHOT;
+  function raiders(values) {
+    const TR = window.TR, V = values || TR.VALUES_SNAPSHOT;
     const prog = TR.progress(1, 0), treasure = TR.TREASURES[0], free = TR.EVENT_DAYS * TR.FREE_PER_DAY; // daily missions, no purchases
     const cache = new Map();
     const at = (T) => {
@@ -176,8 +176,8 @@
   }
 
   // ---------- Voyage (each one): Compasses → voyages → chests (best merge) and milestones, plus pack items ----------
-  function voyage(csv, evKey) {
-    const WV = window.WV, cfg = WV.DEFAULTS, V = csv ? WV.parseValues(csv) : WV.VALUES_SNAPSHOT;
+  function voyage(values, evKey) {
+    const WV = window.WV, cfg = WV.DEFAULTS, V = values || WV.VALUES_SNAPSHOT;
     const ev = WV.EVENTS.find((e) => e.key === evKey), set = WV.setForDay(ev, 250); // #1584's server age, as on the Voyage page
     const cache = new Map();
     const worth = (add) => {
@@ -198,8 +198,8 @@
   // Corsair Key Packs only give keys, so a mix's value is what its keys turn into. Value only grows
   // with keys, so the best mix is the most keys the budget buys (a knapsack over price), with and
   // without the Harbor Tome.
-  function buccaneer(csv, shopCsv) {
-    const BB = window.BB, AS = window.AS, V = csv ? AS.parseValues(csv) : AS.VALUES_SNAPSHOT;
+  function buccaneer(values, shopCsv) {
+    const BB = window.BB, AS = window.AS, V = values || AS.VALUES_SNAPSHOT;
     if (shopCsv) BB.applyShopCsv(shopCsv);
     const widget = Object.keys(V).find((k) => /custom hero widget/i.test(k));
     const priced = (m) => { const out = new Map(); for (const [k, v] of m) { const n = !V[k] && /custom hero widget/i.test(k) && widget ? widget : k; out.set(n, (out.get(n) || 0) + v); } return out; };
@@ -256,18 +256,18 @@
   const mixText = (r) => r.names.filter((p) => r.add[p.key]).map((p) => `${r.add[p.key] > 1 ? r.add[p.key] + "× " : ""}${shortName(p.name || p.key)}`).join(" + ");
 
   // Every recurring event, with its simulator link, for a budget (default $100). Returns them best first.
-  function rank(csv, shopCsv, spend) {
+  function rank(values, shopCsv, spend) {
     budget = spend || BUDGET;
     const list = [
-      { label: "Finder's Fortune", href: "findersfortune.html", run: () => finders(csv) },
-      { label: "Mystic Divination", href: "mysticdivination.html", run: () => mystic(csv) },
-      { label: "Treasure Raiders", href: "treasureraiders.html", run: () => raiders(csv) },
-      { label: "Adventure Stall", href: "adventurestall.html", run: () => adventure(csv) },
-      { label: "Buccaneer Bounty", href: "buccaneer.html", run: () => buccaneer(csv, shopCsv) },
-      { label: "Alchemy Junction", href: "alchemy.html", run: () => alchemy(csv, shopCsv) },
-      { label: "Voyage of Light", href: "voyage.html?event=light", run: () => voyage(csv, "light") },
-      { label: "Windward Voyage", href: "voyage.html?event=windward", run: () => voyage(csv, "windward") },
-      { label: "Wavebound Voyage", href: "voyage.html?event=wavebound", run: () => voyage(csv, "wavebound") },
+      { label: "Finder's Fortune", href: "findersfortune.html", run: () => finders(values) },
+      { label: "Mystic Divination", href: "mysticdivination.html", run: () => mystic(values) },
+      { label: "Treasure Raiders", href: "treasureraiders.html", run: () => raiders(values) },
+      { label: "Adventure Stall", href: "adventurestall.html", run: () => adventure(values) },
+      { label: "Buccaneer Bounty", href: "buccaneer.html", run: () => buccaneer(values, shopCsv) },
+      { label: "Alchemy Junction", href: "alchemy.html", run: () => alchemy(values, shopCsv) },
+      { label: "Voyage of Light", href: "voyage.html?event=light", run: () => voyage(values, "light") },
+      { label: "Windward Voyage", href: "voyage.html?event=windward", run: () => voyage(values, "windward") },
+      { label: "Wavebound Voyage", href: "voyage.html?event=wavebound", run: () => voyage(values, "wavebound") },
     ];
     return list.map((e) => {
       let r = null;

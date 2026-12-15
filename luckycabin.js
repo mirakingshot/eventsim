@@ -234,21 +234,21 @@
   const SHEET = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQTRHqvowpJsZVEXMTkBAK2orlNrEuHnkpcbK_c_-dA4YNPxhzq95mzzxm3OxVjh33QylX-W1IIWj-c/pub?single=true&output=csv&gid=";
   const VALUES_URL = SHEET + "552825098";
   const VALUES_PAGE = "https://mirakingshot.github.io/ks-value-guide/masterlist.html";
-  // Saved 2026-11-24: dollars per item.
+  // Saved 2026-12-15 (Value Guide masterlist): dollars per item.
   const VALUES_SNAPSHOT = {
     "Gems": { unit: 4.7 / 25000 },
-    "Truegold": { unit: 0.0715 },
-    "1hr General Speed": { unit: 0.1049 },
-    "5m Training Speed": { unit: 0.0087 },
-    "100 XP Enhancement": { unit: 0.1124 },
-    "Lucky Hero Gear Chest": { unit: 0.1967 },
-    "Forgehammer": { unit: 0.1967 },
-    "Governor Gear Mats Chest": { unit: 0.1731 },
+    "Truegold": { unit: 0.0713636 },
+    "1hr General Speed": { unit: 0.104667 },
+    "5m Training Speed": { unit: 0.00872222 },
+    "100 XP Enhancement": { unit: 0.112143 },
+    "Lucky Hero Gear Chest": { unit: 0.19625 },
+    "Forgehammer": { unit: 0.19625 },
+    "Governor Gear Mats Chest": { unit: 0.172794 },
     "Charm Guide": { unit: 0.0741 },
     "Charm Design": { unit: 0.0741 },
     "Mythic General Hero Shard": { unit: 0.45 },
-    "Mithril": { unit: 4.53 },
-    "Artisans Vision": { unit: 0.062 },
+    "Mithril": { unit: 4.52 },
+    "Artisans Vision": { unit: 0.0616825 },
   };
   function parseCSV(t) {
     const rows = []; let r = [], c = "", q = false;

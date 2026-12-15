@@ -369,6 +369,7 @@
 </main>
 
 <script src="nav.js"></script>
+<script src="itemvalues.js"></script>
 <script src="kingdom.js"></script>
 <script src="adventurestall.js"></script>
 <script src="alchemy.js"></script>
@@ -510,7 +511,7 @@
   const BUDGET_KEY = "ksn-tier-budget";
   let tierBudget = Number(localStorage.getItem(BUDGET_KEY));
   if (!T || !T.BUDGETS.includes(tierBudget)) tierBudget = T ? T.BUDGET : 100;
-  const tierData = { csv: null, shopCsv: null, live: false };
+  const tierData = { values: null, shopCsv: null, live: false };
   const tierCache = {};
   let tierJob = 0;
   if (T) {
@@ -541,7 +542,7 @@
     const job = ++tierJob;
     setTimeout(() => {
       if (job !== tierJob) return;
-      tierCache[key] = T.rank(tierData.csv, tierData.shopCsv, b);
+      tierCache[key] = T.rank(tierData.values, tierData.shopCsv, b);
       drawTiers(tierCache[key], b, tierData.live);
     }, 30);
   }
@@ -564,15 +565,16 @@
   }
   queueTiers();
   if (T && window.AS) {
-    // Live prices, Alchemy's shop, and Finder's packs (the popups tab adds packs like Power Pack 4).
-    Promise.all([window.AS.VALUES_URL, window.AJ ? window.AJ.SHOPS_URL : null, window.FF ? window.FF.POPUPS_URL : null].map((u) => (u ? fetch(u).then((r) => (r.ok ? r.text() : null)).catch(() => null) : null)))
-      .then(([csv, shopCsv, popups]) => {
+    // Live prices (the Value Guide masterlist), Alchemy's shop, and Finder's packs (the popups tab adds packs like Power Pack 4).
+    const text = (u) => (u ? fetch(u).then((r) => (r.ok ? r.text() : null)).catch(() => null) : null);
+    Promise.all([window.ItemValues ? window.ItemValues.load(window.AS.VALUES_URL, window.AS.parseValues).catch(() => null) : null, text(window.AJ && window.AJ.SHOPS_URL), text(window.FF && window.FF.POPUPS_URL)])
+      .then(([values, shopCsv, popups]) => {
         let packs = 0;
         try { packs = popups ? window.FF.applyPacks(popups) : 0; } catch (e) {}
-        const live = !!csv && Object.keys(window.AS.parseValues(csv)).length > 0;
+        const live = !!values && Object.keys(values).length > 0;
         if (!live && !packs) return;
         if (packs) for (const k in tierCache) delete tierCache[k];
-        if (live) Object.assign(tierData, { csv, shopCsv, live: true });
+        if (live) Object.assign(tierData, { values, shopCsv, live: true });
         queueTiers();
       });
   }

@@ -331,28 +331,28 @@
   const SHEET = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQTRHqvowpJsZVEXMTkBAK2orlNrEuHnkpcbK_c_-dA4YNPxhzq95mzzxm3OxVjh33QylX-W1IIWj-c/pub?single=true&output=csv&gid=";
   const VALUES_URL = SHEET + "552825098";
   const VALUES_PAGE = "https://mirakingshot.github.io/ks-value-guide/masterlist.html";
-  // Saved 2026-12-07: dollars per item.
+  // Saved 2026-12-15 (Value Guide masterlist): dollars per item.
   const VALUES_SNAPSHOT = {
     "Gems": { unit: 4.7 / 25000 },
-    "Truegold": { unit: 0.0715 },
+    "Truegold": { unit: 0.0713636 },
     "Mythic General Hero Shard": { unit: 0.45 },
-    "Forgehammer": { unit: 0.1967 },
-    "Mithril": { unit: 4.53 },
+    "Forgehammer": { unit: 0.19625 },
+    "Mithril": { unit: 4.52 },
     "Custom Mythic Hero Gear Chest": { unit: 10.42 },
-    "Lucky Hero Gear Chest": { unit: 0.1967 },
-    "Artisans Vision": { unit: 0.062 },
-    "Gilded Threads": { unit: 0.0139 },
-    "Satin": { unit: 0.0001 },
+    "Lucky Hero Gear Chest": { unit: 0.19625 },
+    "Artisans Vision": { unit: 0.0616825 },
+    "Gilded Threads": { unit: 0.0138889 },
+    "Satin": { unit: 0.000138889 },
     "Charm Design": { unit: 0.0741 },
     "Charm Guide": { unit: 0.0741 },
-    "Pet Food": { unit: 0.0003 },
-    "Pet Adv. Mats Chest": { unit: 0.2619 },
-    "Advanced Taming Mark": { unit: 0.7858 },
-    "100 XP Enhancement": { unit: 0.1124 },
-    "1hr General Speed": { unit: 0.1049 },
-    "1h Research Speed": { unit: 0.1049 },
-    "1h Training Speed": { unit: 0.1049 },
-    "5m General Speed": { unit: 0.0087 },
+    "Pet Food": { unit: 0.000314 },
+    "Pet Adv. Mats Chest": { unit: 0.261667 },
+    "Advanced Taming Mark": { unit: 0.785 },
+    "100 XP Enhancement": { unit: 0.112143 },
+    "1hr General Speed": { unit: 0.104667 },
+    "1h Research Speed": { unit: 0.104667 },
+    "1h Training Speed": { unit: 0.104667 },
+    "5m General Speed": { unit: 0.00872222 },
   };
   function parseCSV(t) {
     const rows = []; let r = [], c = "", q = false;

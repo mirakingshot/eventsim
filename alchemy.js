@@ -367,18 +367,18 @@
   const VALUES_PAGE = "https://mirakingshot.github.io/ks-value-guide/masterlist.html";
   const SHOP_PAGE = "https://mirakingshot.github.io/ks-value-guide/recurring.html?e=Alchemy%20Junction";
   const EVENT_NAME = "Alchemy Junction";
-  // Saved 2026-11-17: dollars per item.
+  // Saved 2026-12-15 (Value Guide masterlist): dollars per item.
   const VALUES_SNAPSHOT = {
     "Gems": { unit: 4.7 / 25000 },
-    "Truegold": { unit: 0.0715 },
-    "1hr General Speed": { unit: 0.1049 },
-    "1h Training Speed": { unit: 0.1049 },
-    "3hr General Speed": { unit: 0.3146666667 },
-    "5m Training Speed": { unit: 0.0087 },
-    "100 XP Enhancement": { unit: 0.1124 },
-    "Lucky Hero Gear Chest": { unit: 0.1967 },
-    "Forgehammer": { unit: 0.1967 },
-    "Governor Gear Mats Chest": { unit: 0.1731 },
+    "Truegold": { unit: 0.0713636 },
+    "1hr General Speed": { unit: 0.104667 },
+    "1h Training Speed": { unit: 0.104667 },
+    "3hr General Speed": { unit: 0.314 },
+    "5m Training Speed": { unit: 0.00872222 },
+    "100 XP Enhancement": { unit: 0.112143 },
+    "Lucky Hero Gear Chest": { unit: 0.19625 },
+    "Forgehammer": { unit: 0.19625 },
+    "Governor Gear Mats Chest": { unit: 0.172794 },
     "Charm Guide": { unit: 0.0741 },
     "Charm Design": { unit: 0.0741 },
     "Mythic General Hero Shard": { unit: 0.45 },

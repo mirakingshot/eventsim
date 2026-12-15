@@ -937,6 +937,7 @@
 </main>
 
 <script src="nav.js"></script>
+<script src="itemvalues.js"></script>
 <script src="kingdom.js"></script>
 <script src="icons.js"></script>
 <script src="adventurestall.js"></script>
@@ -1021,8 +1022,7 @@
   const val = (items) => TR.valueItems(items, data.values).total;
   async function loadData() {
     try {
-      const r = await fetch(TR.VALUES_URL); if (!r.ok) throw new Error("HTTP " + r.status);
-      const vm = TR.parseValues(await r.text());
+      const vm = await ItemValues.load(TR.VALUES_URL, TR.parseValues);
       if (!Object.keys(vm).length) throw new Error("empty sheet");
       data.values = vm; data.live = true;
     } catch (e) { data.error = e.message || String(e); }
@@ -1420,7 +1420,7 @@
     $("valueNote").innerHTML = (v.unpriced.length ? `Not priced on the masterlist, so not counted: ${v.unpriced.map((x) => `${fmt(x.qty, 1)} ${x.item}`).join(", ")}. ` : "") +
 
       (data.live ? `Prices load live from <a href="${TR.VALUES_PAGE}" target="_blank" rel="noopener">Mira's KS Value Guide masterlist</a>.`
-        : `Couldn't load the live <a href="${TR.VALUES_PAGE}" target="_blank" rel="noopener">masterlist</a>${data.error ? ` (${data.error})` : ""}, so these are the prices saved on 2026-12-13.`);
+        : `Couldn't load the live <a href="${TR.VALUES_PAGE}" target="_blank" rel="noopener">masterlist</a>${data.error ? ` (${data.error})` : ""}, so these are the prices saved on 2026-12-15.`);
   }
   function renderPlanValue(v, pay, ratio, goalCmp) {
     const top = Math.max(v.total, pay, 0.01);

@@ -250,14 +250,14 @@
   const VALUES_URL = SHEET + "552825098";
   const VALUES_PAGE = "https://mirakingshot.github.io/ks-value-guide/masterlist.html";
   const DERIVED_SPEEDS = { [SPEED]: 1 / 12, "3hr General Speed": 3 };
-  // Saved 2026-11-24: dollars per item.
+  // Saved 2026-12-15 (Value Guide masterlist): dollars per item.
   const VALUES_SNAPSHOT = withDerived({
     "Gems": { unit: 4.7 / 25000 },
-    "Lucky Hero Gear Chest": { unit: 0.1967 },
-    "Truegold": { unit: 0.0715 },
-    "1hr General Speed": { unit: 0.1049 },
-    "Forgehammer": { unit: 0.1967 },
-    "Governor Gear Mats Chest": { unit: 0.1731 },
+    "Lucky Hero Gear Chest": { unit: 0.19625 },
+    "Truegold": { unit: 0.0713636 },
+    "1hr General Speed": { unit: 0.104667 },
+    "Forgehammer": { unit: 0.19625 },
+    "Governor Gear Mats Chest": { unit: 0.172794 },
     "Mythic General Hero Shard": { unit: 0.45 },
   });
   // Other General Speed sizes are priced from the 1hr one when the masterlist has no row for them.
@@ -333,6 +333,6 @@
     LAST_CHEAP, canPlan,
     BONES_PER_CAN, START_BONES, DAILY_BONES, GUIDE_FREE_BONES, POPUP_BONES, ITEMS, CHAPTERS, COSTS, PACKS,
     FRESH_BONES, progress, budget, play, canLadder, canSchedule, rewardItems, packItems, combos, inOrder, ordered,
-    VALUES_URL, VALUES_PAGE, VALUES_SNAPSHOT, parseValues, valueItems, POPUPS_URL, applyPacks,
+    VALUES_URL, VALUES_PAGE, VALUES_SNAPSHOT, parseValues, withDerived, valueItems, POPUPS_URL, applyPacks,
   };
 })();

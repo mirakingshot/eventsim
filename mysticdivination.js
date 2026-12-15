@@ -284,12 +284,12 @@
   const SHEET = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQTRHqvowpJsZVEXMTkBAK2orlNrEuHnkpcbK_c_-dA4YNPxhzq95mzzxm3OxVjh33QylX-W1IIWj-c/pub?single=true&output=csv&gid=";
   const VALUES_URL = SHEET + "552825098";
   const VALUES_PAGE = "https://mirakingshot.github.io/ks-value-guide/masterlist.html";
-  // Saved 2026-12-07: dollars per item.
+  // Saved 2026-12-15 (Value Guide masterlist): dollars per item.
   const VALUES_SNAPSHOT = {
-    "Gems": { unit: 4.7 / 25000 }, "Truegold": { unit: 0.0715 }, "Forgehammer": { unit: 0.1967 },
-    "1hr General Speed": { unit: 0.1049 }, "3hr General Speed": { unit: 0.3147 }, "5m General Speed": { unit: 0.0087 },
-    "1h Const. Speedup": { unit: 0.1049 }, "1h Training Speed": { unit: 0.1049 }, "1h Research Speed": { unit: 0.1049 },
-    "5m Training Speed": { unit: 0.0087 }, "Charm Design": { unit: 0.0741 }, "100 XP Enhancement": { unit: 0.1124 },
+    "Gems": { unit: 4.7 / 25000 }, "Truegold": { unit: 0.0713636 }, "Forgehammer": { unit: 0.19625 },
+    "1hr General Speed": { unit: 0.104667 }, "3hr General Speed": { unit: 0.314 }, "5m General Speed": { unit: 0.00872222 },
+    "1h Const. Speedup": { unit: 0.104667 }, "1h Training Speed": { unit: 0.104667 }, "1h Research Speed": { unit: 0.104667 },
+    "5m Training Speed": { unit: 0.00872222 }, "Charm Design": { unit: 0.0741 }, "100 XP Enhancement": { unit: 0.112143 },
   };
   function parseCSV(t) {
     const rows = []; let r = [], c = "", q = false;
