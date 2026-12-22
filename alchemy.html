@@ -765,6 +765,7 @@
 <script src="treasureraiders.js"></script>
 <script src="voyage.js"></script>
 <script src="buccaneer.js"></script>
+<script src="winterwishes.js"></script>
 <script src="tiers.js"></script>
 <script src="sections.js"></script>
 <script>
@@ -1381,15 +1382,6 @@
     } else bar.hidden = false;
   }
   // Where this event sits in the home page's tier list ($100, saved prices).
-  try {
-    const all = KSTiers.rank(null, null, KSTiers.BUDGET), i = all.findIndex((e) => e.href === "alchemy.html");
-    if (i >= 0) {
-      const t = all[i], chip = $("tierChip");
-      chip.dataset.t = t.tier; chip.hidden = false;
-      chip.innerHTML = `<b>${t.tier}</b>Tier ${t.tier} · #${i + 1} of ${all.length} events for $${KSTiers.BUDGET}`;
-      chip.title = `$${fmt(t.spent)} on ${t.mix} gets ${fmt(t.ratio, 1)}× its price in value. Tap for the full tier list.`;
-    }
-  } catch (e) { /* tiers not available */ }
   $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
 
   fixPopup();
@@ -1399,7 +1391,8 @@
   fillMsGoal();
   fillShop();
   update();
-  loadData();
+  const loaded = loadData();
+  if (window.KSTiers) KSTiers.chip($("tierChip"), "alchemy.html", loaded); // live prices once the page's data is in
 })();
 </script>
 </body>

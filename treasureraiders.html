@@ -947,6 +947,7 @@
 <script src="mysticdivination.js"></script>
 <script src="treasureraiders.js"></script>
 <script src="voyage.js"></script>
+<script src="winterwishes.js"></script>
 <script src="tiers.js"></script>
 <script>
 (function () {
@@ -1477,19 +1478,11 @@
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) goStep(+b.dataset.go); });
   document.body.classList.add("steps");
   goStep(1); window.scrollTo(0, 0);
-  try {
-    const all = KSTiers.rank(null, null, KSTiers.BUDGET), i = all.findIndex((e) => e.href === "treasureraiders.html");
-    if (i >= 0) {
-      const t = all[i], chip = $("tierChip");
-      chip.dataset.t = t.tier; chip.hidden = false;
-      chip.innerHTML = `<b>${t.tier}</b>Tier ${t.tier} · #${i + 1} of ${all.length} events for $${KSTiers.BUDGET}`;
-      chip.title = `$${fmt(t.spent)} on ${t.mix} gets ${fmt(t.ratio, 1)}× its price in value. Tap for the full tier list.`;
-    }
-  } catch (e) { /* tiers not available */ }
   renderWishes();
   renderPacks();
   update();
-  loadData();
+  const loaded = loadData();
+  if (window.KSTiers) KSTiers.chip($("tierChip"), "treasureraiders.html", loaded); // live prices once the page's data is in
 })();
 </script>
 </body>

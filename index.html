@@ -307,7 +307,7 @@
           <div id="evSoon"></div>
         </section>
         <section class="card" aria-labelledby="tierTitle">
-          <div class="card-head"><h3 id="tierTitle">Recurring event tiers <span class="tier-info"><button type="button" class="tier-info-btn" aria-label="How tiers are worked out" aria-describedby="tierNote">i</button><span class="tier-note" id="tierNote" role="tooltip"></span></span></h3><span class="chip tag" id="tierChip">value of $100 spent</span></div>
+          <div class="card-head"><h3 id="tierTitle">Event tiers <span class="tier-info"><button type="button" class="tier-info-btn" aria-label="How tiers are worked out" aria-describedby="tierNote">i</button><span class="tier-note" id="tierNote" role="tooltip"></span></span></h3><span class="chip tag" id="tierChip">value of $100 spent</span></div>
           <div class="tier-budgets" id="tierBudgets" role="group" aria-label="Based on spending"><span>Based on</span></div>
           <div class="tiers" id="tierList"></div>
         </section>
@@ -378,6 +378,7 @@
 <script src="treasureraiders.js"></script>
 <script src="voyage.js"></script>
 <script src="buccaneer.js"></script>
+<script src="winterwishes.js"></script>
 <script src="tiers.js"></script>
 <script>
 (function () {
@@ -566,12 +567,10 @@
   queueTiers();
   if (T && window.AS) {
     // Live prices (the Value Guide masterlist), Alchemy's shop, and Finder's packs (the popups tab adds packs like Power Pack 4).
-    const text = (u) => (u ? fetch(u).then((r) => (r.ok ? r.text() : null)).catch(() => null) : null);
-    Promise.all([window.ItemValues ? window.ItemValues.load(window.AS.VALUES_URL, window.AS.parseValues).catch(() => null) : null, text(window.AJ && window.AJ.SHOPS_URL), text(window.FF && window.FF.POPUPS_URL)])
-      .then(([values, shopCsv, popups]) => {
-        let packs = 0;
-        try { packs = popups ? window.FF.applyPacks(popups) : 0; } catch (e) {}
-        const live = !!values && Object.keys(values).length > 0;
+    // The event pages' tier chips use the same KSTiers.live(), so they match this list.
+    T.live()
+      .then(({ values, shopCsv, packs }) => {
+        const live = !!values;
         if (!live && !packs) return;
         if (packs) for (const k in tierCache) delete tierCache[k];
         if (live) Object.assign(tierData, { values, shopCsv, live: true });

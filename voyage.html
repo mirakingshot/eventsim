@@ -924,6 +924,7 @@
 <script src="mysticdivination.js"></script>
 <script src="treasureraiders.js"></script>
 <script src="voyage.js"></script>
+<script src="winterwishes.js"></script>
 <script src="tiers.js"></script>
 <script>
 (function () {
@@ -1014,14 +1015,7 @@
     renderTier();
   }
   function renderTier() {
-    try {
-      const all = KSTiers.rank(null, null, KSTiers.BUDGET), i = all.findIndex((e) => e.href === `voyage.html?event=${state.event}`), chip = $("tierChip");
-      if (i < 0) { chip.hidden = true; return; }
-      const t = all[i];
-      chip.dataset.t = t.tier; chip.hidden = false;
-      chip.innerHTML = `<b>${t.tier}</b>Tier ${t.tier} · #${i + 1} of ${all.length} events for $${KSTiers.BUDGET}`;
-      chip.title = t.mix ? `$${fmt(t.spent, 2)} on ${t.mix} gets ${fmt(t.ratio, 1)}× its price in value. Tap for the full tier list.` : "Tap for the full tier list.";
-    } catch (e) { /* tiers not available */ }
+    if (window.KSTiers) KSTiers.chip($("tierChip"), `voyage.html?event=${state.event}`); // saved prices, then live ones
   }
 
   // ---------- step 2 inputs ----------

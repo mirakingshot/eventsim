@@ -28,17 +28,15 @@
       blurb: "Pick the shop items or brew milestone you want and see the cheapest packs to get there, with your luck.",
       tags: ["Shop wishlist", "Milestones", "Pack planner"],
     },
-    // Hidden until the Christmas Festival starts and its full pack list is in (the page is still at christmas.html):
-    // {
-    //   href: "christmas.html", label: "Christmas Festival", icon: "gift",
-    //   seasonal: "Christmas Festival", // one-time seasonal event
-    //   blurb: "Christmas Wishes: the Merry Gift Shop items you want and the packs that get you there. Snow Hunt: the shovels each stage takes and the cheapest Finder Sets.",
-    //   tags: ["Shop wishlist", "Stage planner", "Pack planner"],
-    //   children: [
-    //     { href: "christmas.html?event=wishes", label: "Christmas Wishes", params: { event: "wishes" }, isDefault: true },
-    //     { href: "christmas.html?event=snow", label: "Snow Hunt", params: { event: "snow" } },
-    //   ],
-    // },
+    {
+      href: "christmas.html", label: "Christmas Festival", icon: "gift",
+      seasonal: "Christmas Festival", // one-time seasonal event
+      blurb: "Winter Wishes: pick the Winter Gift Shop items you want and see the cheapest packs to get there, with your luck.",
+      tags: ["Shop wishlist", "Board odds", "Pack planner"],
+      children: [
+        { href: "christmas.html?event=wishes", label: "Winter Wishes", params: { event: "wishes" }, isDefault: true },
+      ],
+    },
     {
       href: "luckycabin.html", label: "Lucky Cabin", icon: "clover",
       seasonal: "Harvest Festival", retired: true, // one-time seasonal event: kept, marked retired

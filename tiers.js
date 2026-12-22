@@ -1,6 +1,6 @@
-// Event tiers for the home page: each recurring event ranked by what $100 spent on it gets you.
-// Needs the simulators' logic files (adventurestall.js, alchemy.js, buccaneer.js, findersfortune.js,
-// mysticdivination.js, treasureraiders.js, voyage.js) loaded first.
+// Event tiers for the home page: each event ranked by what $100 spent on it gets you (the recurring events, plus
+// seasonal ones while they run). Needs the simulators' logic files (adventurestall.js, alchemy.js, buccaneer.js,
+// findersfortune.js, mysticdivination.js, treasureraiders.js, voyage.js, winterwishes.js) loaded first.
 //
 // One rule for every event: a fresh player with the simulator's default settings spends up to $100
 // on the event's packs, picking the mix that adds the most value. Value is everything the packs add
@@ -252,6 +252,54 @@
     return { ...best, capped: false, stopped: false, names: [{ key: "tome", name: "Harbor Tome" }, ...BB.PACKS.map((p) => ({ key: p.key, name: "Key Pack " + p.tier }))] };
   }
 
+  // ---------- Winter Wishes (seasonal): Wish Boxes (typical luck, every board cleared) → Winter Credits and board items, plus pack items ----------
+  // Too many pack mixes to try them all (Winter Carol Pack 7 alone is 0–21), so candidate mixes come from a
+  // knapsack over price that scores each pack as (Wish Boxes × a guessed worth per box) + its own items, for a
+  // range of guesses; each candidate is then valued with the simulator, and the best one counts.
+  function wishes(values) {
+    const WW = window.WW, AS = window.AS, V = values || AS.VALUES_SNAPSHOT;
+    const rate = top3(WW.SHOP.filter((s) => !s.cosmetic).map((s) => { const v = V[s.item]; return v ? (v.unit * s.qty) / s.tokens : 0; }));
+    const startBoxes = WW.boxes({ bought: {} }).total;
+    const gain = (p) => p.wb + (p.doublesDaily ? WW.DAILY_WB * WW.EVENT_DAYS : 0);
+    const packVal = Object.fromEntries(WW.PACKS.map((p) => [p.key, itemsWorth(WW.packItems({ bought: { [p.key]: 1 } }), AS.valueItems, V)]));
+    const worthAt = (n) => { const o = WW.outcome(n, "typical"); return o.credits * rate + itemsWorth(o.items, AS.valueItems, V); };
+    const base = worthAt(startBoxes);
+    const value = (add) => {
+      const n = startBoxes + Object.entries(add).reduce((a, [k, c]) => a + c * gain(WW.PACKS.find((p) => p.key === k)), 0);
+      return worthAt(n) - base + Object.entries(add).reduce((a, [k, c]) => a + c * packVal[k], 0);
+    };
+    const B = Math.round(budget * 100);
+    const knap = (perBox) => {
+      let dp = new Float64Array(B + 1).fill(-1); dp[0] = 0;
+      const picks = [];
+      WW.PACKS.forEach((p) => {
+        const c = Math.round(p.priceUSD * 100), w = gain(p) * perBox + packVal[p.key], lim = WW.limitOf(p);
+        const nd = new Float64Array(B + 1).fill(-1), ch = new Uint8Array(B + 1);
+        for (let x = 0; x <= B; x++) for (let n = 0; n <= lim && n * c <= x; n++) {
+          const prev = dp[x - n * c];
+          if (prev >= 0 && prev + n * w > nd[x]) { nd[x] = prev + n * w; ch[x] = n; }
+        }
+        dp = nd; picks.push(ch);
+      });
+      let bx = 0;
+      for (let x = 0; x <= B; x++) if (dp[x] > dp[bx]) bx = x;
+      const add = {};
+      for (let i = WW.PACKS.length - 1, x = bx; i >= 0; i--) { const n = picks[i][x]; if (n) add[WW.PACKS[i].key] = n; x -= n * Math.round(WW.PACKS[i].priceUSD * 100); }
+      return { add, price: bx / 100 };
+    };
+    const cands = [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 1].map(knap).filter((m) => m.price);
+    const boxesOf = (add) => startBoxes + Object.entries(add).reduce((a, [k, c]) => a + c * gain(WW.PACKS.find((p) => p.key === k)), 0);
+    WW.outcome(Math.max(startBoxes, ...cands.map((m) => boxesOf(m.add))), "typical"); // simulate far enough once
+    let best = null;
+    for (const m of cands) {
+      const v = value(m.add);
+      if (!best || v > best.value + 1e-9 || (Math.abs(v - best.value) < 1e-9 && m.price < best.price)) best = { ...m, value: v };
+    }
+    if (!best) return null;
+    const all = WW.PACKS.reduce((a, p) => a + p.priceUSD * WW.limitOf(p), 0);
+    return { ...best, capped: all < budget - 1e-9, stopped: false, names: WW.PACKS, unit: "credit", rate };
+  }
+
   const shortName = (n) => n.replace(/ (Fortune Token|Adventure Coin|Sails Aloft|Searcher) Pack$/, "").replace(/ Pack$/, "");
   const mixText = (r) => r.names.filter((p) => r.add[p.key]).map((p) => `${r.add[p.key] > 1 ? r.add[p.key] + "× " : ""}${shortName(p.name || p.key)}`).join(" + ");
 
@@ -268,6 +316,7 @@
       { label: "Voyage of Light", href: "voyage.html?event=light", run: () => voyage(values, "light") },
       { label: "Windward Voyage", href: "voyage.html?event=windward", run: () => voyage(values, "windward") },
       { label: "Wavebound Voyage", href: "voyage.html?event=wavebound", run: () => voyage(values, "wavebound") },
+      { label: "Winter Wishes", href: "christmas.html", run: () => wishes(values) },
     ];
     return list.map((e) => {
       let r = null;
@@ -278,5 +327,42 @@
     }).filter(Boolean).sort((a, b) => b.ratio - a.ratio);
   }
 
-  window.KSTiers = { BUDGET, BUDGETS, TIERS, rank };
+  // What the live ranking uses, the same on every page: Value Guide masterlist prices (itemvalues.js), the shops tab
+  // (Alchemy's and Buccaneer's shops) and the popups tab (Finder's packs, applied to FF.PACKS). Loaded once per page.
+  // Resolves to { values, shopCsv, packs }; values is null if the prices couldn't be loaded.
+  let livePromise = null, liveData = null;
+  function live() {
+    return livePromise ||= (async () => {
+      const text = (u) => (u ? fetch(u).then((r) => (r.ok ? r.text() : null)).catch(() => null) : null);
+      const [values, shopCsv, popups] = await Promise.all([
+        window.ItemValues && window.AS ? window.ItemValues.load(window.AS.VALUES_URL, window.AS.parseValues).catch(() => null) : null,
+        text(window.AJ && window.AJ.SHOPS_URL), text(window.FF && window.FF.POPUPS_URL),
+      ]);
+      let packs = 0;
+      try { packs = popups ? window.FF.applyPacks(popups) : 0; } catch (e) { /* Finder's logic not loaded */ }
+      return (liveData = { values: values && Object.keys(values).length ? values : null, shopCsv, packs });
+    })();
+  }
+
+  // An event page's tier chip (el) for the event at href. Drawn at once from saved prices, then again from live ones
+  // after the page's own data has loaded (pass that load's promise as after), so it matches the home page's list.
+  function chip(el, href, after) {
+    const draw = (d) => {
+      try {
+        const all = rank(d && d.values, d && d.shopCsv, BUDGET), i = all.findIndex((e) => e.href === href);
+        if (i < 0) { el.hidden = true; return; }
+        const t = all[i], usd = t.spent.toLocaleString(undefined, { maximumFractionDigits: 0 });
+        el.dataset.t = t.tier; el.hidden = false;
+        el.innerHTML = `<b>${t.tier}</b>Tier ${t.tier} · #${i + 1} of ${all.length} events for $${BUDGET}`;
+        el.title = t.mix ? `$${usd} on ${t.mix} gets ${t.ratio.toFixed(1)}× its price in value. Tap for the full tier list.` : "Tap for the full tier list.";
+      } catch (e) { /* an event's logic isn't loaded */ }
+    };
+    const useLive = (d) => (d.values || d.packs ? d : null);
+    el.dataset.href = href; // a page that switches events (Voyage) redraws the chip; only the latest one is updated
+    if (liveData) return draw(useLive(liveData));
+    draw(null);
+    Promise.resolve(after).catch(() => {}).then(live).then((d) => { if (useLive(d) && el.dataset.href === href) draw(d); });
+  }
+
+  window.KSTiers = { BUDGET, BUDGETS, TIERS, rank, live, chip };
 })();
