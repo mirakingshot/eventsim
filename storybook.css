@@ -188,6 +188,13 @@ body.story:not(.kd-home) :is(.uc, .layout, .stepper-bar) { max-width: 1000px; ma
   .story .kpis.mini { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } /* the pages set theirs with !important */
 }
 body.story:not(.kd-home) .page-title h1 { font: 400 clamp(25px, 2.6vw, 32px)/1.1 "Lilita One", "Fredoka", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--st-title); }
+/* header lines: subtitle and tier, then the day-count pill with the event date, then "How this event works" */
+body.story:not(.kd-home) .sub-head { gap: 6px 14px; }
+.story .sub-head::before, .story .sub-head::after { content: ""; order: 1; flex-basis: 100%; } /* line breaks */
+.story .sub-head::after { order: 3; }
+.story .sub-head :is(.tag, .ksn-evstat) { order: 2; }
+.story .sub-head > details { order: 4; }
+@media (max-width: 900px) { .story .sub-head .tier-chip { order: 3; margin-top: 4px; } } /* phones: the tier goes under the date */
 :root .story .ksn-evstat { font-size: 14px; font-weight: 600; color: var(--st-title); }
 body.story:not(.kd-home) .sub-head h2 { font: 600 20px/1.3 "Fredoka", "Outfit", sans-serif; letter-spacing: .005em; color: var(--st-title); }
 body.story:not(.kd-home) .sub-head .tag, .story .tier-chip { background: rgba(255, 255, 255, .72); color: var(--st-title); font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .85); }

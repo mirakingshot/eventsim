@@ -463,7 +463,7 @@
       (now.length ? `<ul class="ksn-evlist">${now.map(row).join("")}</ul>` : `<p class="ksn-ev-none">No events running right now.</p>`) +
       (soon.length ? `<p class="ksn-ev-sub">Coming up</p><ul class="ksn-evlist">${soon.map(row).join("")}</ul>` : "");
   }
-  // On a simulator page: when its event last ran (or is running / starts next), next to the title.
+  // On a simulator page: when its event last ran (or is running / starts next), in the page header.
   function drawStatus() {
     const old = document.getElementById("ksnEvstat");
     if (old) old.remove();
@@ -486,7 +486,9 @@
     else { cls = "past"; text = `Event ended ${shortDate(last.st.end)}`; }
     const el = document.createElement("span");
     el.id = "ksnEvstat"; el.className = "ksn-evstat " + cls; el.textContent = text;
-    title.appendChild(el);
+    // New look: on the line under the subtitle, after the "7-day event" pill.
+    const tag = document.body.classList.contains("story") && document.querySelector(".sub-head .tag");
+    if (tag) tag.after(el); else title.appendChild(el);
   }
 
   window.KSNav = {
