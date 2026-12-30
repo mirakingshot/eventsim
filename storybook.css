@@ -180,6 +180,13 @@ body.story::before { content: ""; position: fixed; inset: -20px; z-index: -1; ba
   body.story:not(.kd-home) :is(.page-title, .sub-head > :is(.lede, details)) { max-width: 60%; }
   :root .story:not(.kd-home) .ksn-cal { top: 44px; right: 48px; }
 }
+/* the banner fills the panel (main caps its width); the steps and cards sit centered under it, four small tiles across where there is room */
+body.story:not(.kd-home) :is(.st-sky, .page-head, .sub-head, .board > *) { max-width: none; }
+body.story:not(.kd-home) :is(.uc, .layout, .stepper-bar) { max-width: 1000px; margin-left: auto; margin-right: auto; }
+@media (min-width: 1360px) {
+  .story .cart-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .story .kpis.mini { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } /* the pages set theirs with !important */
+}
 body.story:not(.kd-home) .page-title h1 { font: 400 clamp(25px, 2.6vw, 32px)/1.1 "Lilita One", "Fredoka", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--st-title); }
 :root .story .ksn-evstat { font-size: 14px; font-weight: 600; color: var(--st-title); }
 body.story:not(.kd-home) .sub-head h2 { font: 600 20px/1.3 "Fredoka", "Outfit", sans-serif; letter-spacing: .005em; color: var(--st-title); }

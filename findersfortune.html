@@ -552,8 +552,15 @@
   @media (max-width: 600px) { .ch-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ch-card { padding: 9px 10px; } }
 </style>
 <link rel="stylesheet" href="kingdom.css">
+<link rel="stylesheet" href="storybook.css">
+<style>
+  /* new-look fixes for this page only */
+  .story .ch-card[aria-pressed="true"] { background: var(--kd-primary) !important; border-color: var(--kd-primary) !important; box-shadow: 0 6px 16px rgba(116, 64, 154, .3); }
+  .story .ch-card[aria-pressed="true"] .cc-val b { color: #fff3c4; }
+  .story .mrow.v-good .m-bar i { background: var(--kd-gold); }
+</style>
 </head>
-<body>
+<body class="story">
 <main>
   <svg class="contours" viewBox="0 0 600 260" aria-hidden="true"><g fill="none" stroke-width="1" transform="rotate(-14 470 30)"><ellipse cx="470" cy="30" rx="60" ry="34"/><ellipse cx="470" cy="30" rx="84" ry="49"/><ellipse cx="470" cy="30" rx="108" ry="64"/><ellipse cx="470" cy="30" rx="132" ry="79"/><ellipse cx="470" cy="30" rx="156" ry="94"/><ellipse cx="470" cy="30" rx="180" ry="109"/><ellipse cx="470" cy="30" rx="204" ry="124"/><ellipse cx="470" cy="30" rx="228" ry="139"/><ellipse cx="470" cy="30" rx="252" ry="154"/><ellipse cx="470" cy="30" rx="276" ry="169"/><ellipse cx="470" cy="30" rx="300" ry="184"/></g></svg>
   <header class="page-head">
