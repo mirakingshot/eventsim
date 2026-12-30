@@ -1,10 +1,10 @@
 // Shared sidebar for Mira's Kingshot event simulators.
 // Include with <script src="nav.js"></script> on any page. It draws the left nav,
-// the Value Guide tile and a phone menu, and adds the "ksn-on" class to <body>.
+// the outside links and a phone menu, and adds the "ksn-on" class to <body>.
 //
 // To add a simulator, add an entry to PAGES (the home page lists it automatically).
 // Recurring events are listed first, alphabetically; one-time seasonal events set `seasonal` (the season's name)
-// and `retired: true` once they're over, which keeps the page but marks it retired.
+// and `retired: true` once they're over, which keeps the page but moves its link under Retired Events and takes it off the event tiers.
 // `children` are views inside one page (matched by URL parameters), so a page like
 // Voyage keeps its sub-events together.
 (function () {
@@ -30,7 +30,7 @@
     },
     {
       href: "christmas.html", label: "Christmas Festival", icon: "gift",
-      seasonal: "Christmas Festival", // one-time seasonal event
+      seasonal: "Christmas Festival", retired: true, // one-time seasonal event: kept under Retired Events
       blurb: "Winter Wishes: pick the Winter Gift Shop items you want and see the cheapest packs to get there, with your luck.",
       tags: ["Shop wishlist", "Board odds", "Pack planner"],
       children: [
@@ -38,8 +38,14 @@
       ],
     },
     {
+      href: "newyear.html", label: "New Year Event", icon: "burst",
+      seasonal: "New Year Event", // one-time seasonal event
+      blurb: "Pick the New Year’s Convoy items you want and see the Wow Coins they take and what they're worth.",
+      tags: ["Shop wishlist", "Live prices"],
+    },
+    {
       href: "luckycabin.html", label: "Lucky Cabin", icon: "clover",
-      seasonal: "Harvest Festival", retired: true, // one-time seasonal event: kept, marked retired
+      seasonal: "Harvest Festival", retired: true, // one-time seasonal event: kept under Retired Events
       blurb: "Pick the Lucky Shop items you want and see the cheapest Lucky Packs to get there, with your wheel luck.",
       tags: ["Shop wishlist", "Wheel odds", "Pack planner"],
     },
@@ -76,15 +82,11 @@
     // },
   ];
 
-  const GUIDE = {
-    href: "https://mirakingshot.github.io/ks-value-guide/",
-    title: "Mira's Master Value Guide",
-    text: "All individual item values have been sourced from normal packs and compiled here into a masterlist.",
-    cta: "Open the guide",
-  };
+  const GUIDE = { href: "https://mirakingshot.github.io/ks-value-guide/", label: "Mira's Value Guide", icon: "scroll" };
 
   // External links in the sidebar (open in a new tab).
   const LINKS = [
+    GUIDE,
     { href: "https://mirakingshot.github.io/", label: "My other projects", icon: "grid" },
   ];
 
@@ -97,12 +99,16 @@
     stall: '<path d="M4 10h16"/><path d="M5 10l1.5-5h11L19 10"/><path d="M4 10c0 1.4 1.1 2.2 2.7 2.2S9.3 11.4 9.3 10c0 1.4 1.1 2.2 2.7 2.2s2.7-.8 2.7-2.2c0 1.4 1.1 2.2 2.6 2.2S20 11.4 20 10"/><path d="M6 12.2V20h12v-7.8"/><path d="M10 20v-4.5h4V20"/>',
     cards: '<rect x="3.5" y="6" width="10" height="14" rx="1.8" transform="rotate(-10 8.5 13)"/><rect x="10.5" y="4" width="10" height="14" rx="1.8" transform="rotate(8 15.5 11)"/><path d="M15.6 8.6l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
     paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="10.5" cy="5.8" r="1.8"/><circle cx="14.5" cy="5.8" r="1.8"/><circle cx="18" cy="9" r="1.8"/><path d="M12.5 11c-2.6 0-5 3.2-5 5.6 0 1.6 1.2 2.4 2.6 2.4 1 0 1.6-.5 2.4-.5s1.4.5 2.4.5c1.4 0 2.6-.8 2.6-2.4 0-2.4-2.4-5.6-5-5.6z"/>',
+    burst: '<path d="M12 9V3.5M12 20.5V15M15 12h5.5M3.5 12H9M14.1 9.9l3.6-3.6M6.3 17.7l3.6-3.6M14.1 14.1l3.6 3.6M6.3 6.3l3.6 3.6"/>',
     gift: '<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11"/><path d="M12 9c-1.5-3.5-6-4-6-1.5S10 9 12 9zM12 9c1.5-3.5 6-4 6-1.5S14 9 12 9z"/>',
     chest: '<path d="M4 10a4 4 0 014-4h8a4 4 0 014 4v9a1 1 0 01-1 1H5a1 1 0 01-1-1z"/><path d="M4 11h16"/><rect x="10.5" y="9.5" width="3" height="4" rx=".8"/><path d="M8 6v14M16 6v14"/>',
     pickaxe: '<path d="M5 20L15.5 9.5"/><path d="M4.5 9C9 4 15 3.5 20 6.5c-3-.4-5.8.5-8 2.2"/><path d="M15.3 12.2C17 10 17.9 7.2 17.5 4c2.6 5 2.1 10.4-2.4 14.4"/>',
+    chev: '<path d="M7 10l5 5 5-5"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    past: '<path d="M4.5 9a8 8 0 111 7.5"/><path d="M4 4.5V9h4.5"/><path d="M12 8v4.5l3 1.8"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    scroll: '<path d="M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H8"/><path d="M7 4a2 2 0 00-2 2v1h4V6a2 2 0 00-2-2z"/><path d="M9 7v11a2 2 0 11-4 0v-1"/><path d="M12 9h4M12 13h4"/>',
     grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
     out: '<path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M18 14v4a1 1 0 01-1 1H6a1 1 0 01-1-1V7a1 1 0 011-1h4"/>',
   };
@@ -136,10 +142,10 @@
   .ksn-item { position: relative; }
   .ksn-item.on { background: var(--ksn-soft); color: var(--ksn-ink); font-weight: 600; }
   .ksn-item.on .ksn-ico { color: var(--ksn-accent); }
-  .ksn-retired { margin-left: auto; font-size: 10px; font-weight: 600; padding: 1px 7px; border-radius: 6px; background: var(--ksn-hover); color: var(--ksn-muted); letter-spacing: .02em; }
-  .ksn-item.ksn-old:not(.on) { color: var(--ksn-muted); }
-  .ksn-item.ksn-old { white-space: nowrap; }
-  .ksn-retired { flex: none; }
+  button.ksn-item { width: 100%; box-sizing: border-box; margin: 0; border: 0; box-shadow: none; background: none; color: inherit; font-family: inherit; line-height: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+  button.ksn-item:focus-visible { outline: 2px solid var(--ksn-accent); outline-offset: -2px; }
+  button.ksn-item .ksn-ico:last-child { margin-left: auto; margin-right: -1px; transition: transform .2s ease; }
+  button.ksn-item[aria-expanded="true"] .ksn-ico:last-child { transform: rotate(180deg); }
   .ksn-ext .ksn-out { width: 13px; height: 13px; margin-left: auto; opacity: .55; stroke-width: 2.2; }
   .ksn-item.on::before { content: ""; position: absolute; left: -13px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--ksn-accent); }
   .ksn-subs { list-style: none; margin: 2px 0 8px 23px; padding: 0 0 0 16px; border-left: 1.5px solid var(--ksn-line); }
@@ -150,34 +156,16 @@
   .ksn-subs a small { font-size: 11px; opacity: .8; }
   .ksn-subs a:hover { background: var(--ksn-hover); color: var(--ksn-ink); }
   .ksn-subs a.on { color: var(--ksn-ink); font-weight: 600; background: var(--ksn-soft); }
-  .ksn-subs a::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex: none; align-self: center; margin-right: -2px; background: #f06a6a; }
-  .ksn-subs li:nth-child(2) a::before { background: #74bd4f; }
-  .ksn-subs li:nth-child(3) a::before { background: #f2a93b; }
   .ksn-subs a span { margin-right: auto; }
-  .ksn-spacer { flex: 1; min-height: 18px; }
+  .ksn-subs[hidden] { display: none; }
+  .ksn-group { position: relative; }
+  .ksn-group .ksn-item { padding-right: 44px; }
+  .ksn-fold { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: 4px; top: 50%; width: 36px; height: 36px; margin-top: -18px; display: grid; place-items: center; border-radius: 10px; color: var(--ksn-muted); }
+  .ksn-fold:hover { color: var(--ksn-ink); }
+  .ksn-fold:focus-visible { outline: 2px solid var(--ksn-accent); outline-offset: -2px; }
+  .ksn-fold .ksn-ico { transition: transform .2s ease; }
+  .ksn-fold[aria-expanded="true"] .ksn-ico { transform: rotate(180deg); }
   .ksn-brand, .ksn-label, .ksn nav { flex-shrink: 0; }
-
-  /* Value Guide tile — a warm card with hills and a moon, like a balance card */
-  .ksn-tile {
-    flex-shrink: 0; display: block; position: relative; overflow: hidden; border-radius: 18px;
-    padding: 16px 16px 92px; color: var(--ksn-ink);
-    background: linear-gradient(170deg, #fffaf2 0%, #fde9cf 100%); border: 1px solid #f6e4cb;
-    box-shadow: 0 12px 28px rgba(200, 140, 60, .14); transition: transform .15s, box-shadow .15s;
-  }
-  .ksn-tile:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(200, 140, 60, .22); }
-  .ksn-tile-kicker { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 600; color: #b26c0a; letter-spacing: .04em; text-transform: uppercase; }
-  .ksn-tile-kicker .ksn-logo { width: 16px; height: 16px; }
-  .ksn-tile-title { font-size: 21px; font-weight: 700; line-height: 1.15; margin: 10px 0 6px; letter-spacing: -.01em; }
-  .ksn-tile-title em { font-style: normal; color: var(--ksn-accent); }
-  .ksn-tile-text { font-size: 12px; line-height: 1.45; color: var(--ksn-muted); margin-bottom: 12px; }
-  .ksn-tile-cta {
-    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px;
-    background: var(--ksn-grad); color: #fff; font-size: 12.5px; font-weight: 600;
-    box-shadow: 0 8px 18px rgba(240, 106, 106, .3);
-  }
-  .ksn-tile-cta .ksn-ico { width: 14px; height: 14px; stroke-width: 2.2; }
-  .ksn-tile-art { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; pointer-events: none; }
-  .ksn-tile-art svg { width: 100%; height: 100%; display: block; }
 
   .ksn-top { display: none; }
   .ksn-scrim { display: none; }
@@ -247,6 +235,11 @@
     .ksn-ev-go:hover { transform: translateX(2px); }
   }
   .ksn-ev-sub { margin: 10px 0 0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ksn-muted); }
+  /* placeholder rows while the events load */
+  .ksn-sk { animation: ksn-sk 1.3s ease-in-out infinite alternate; } @keyframes ksn-sk { from { opacity: .55; } }
+  .ksn-sk i { display: inline-block; height: .72em; border-radius: 9px; background: var(--ksn-line); } .ksn-sk :is(.ksn-ev-dot, .ksn-ev-go) { background: var(--ksn-line); box-shadow: none; }
+  .ksn-sk-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .ksn-sk { animation: none; } }
   .ksn-ev-none { font-size: 13px; color: var(--ksn-muted); margin: 4px 0 8px; }
   /* "Event ended ..." line next to a simulator's title */
   .ksn-evstat { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--ksn-muted); white-space: nowrap; }
@@ -286,15 +279,6 @@
   // and a shared id would point the visible logo at the hidden gradient.
   const LOGO = (id) => `<svg class="ksn-logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f06a6a"/><stop offset="1" stop-color="#f2a93b"/></linearGradient></defs><path d="M16 3l11 8-11 18L5 11z" fill="url(#${id})"/><path d="M5 11h22M16 3l-4 8 4 18 4-18z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/></svg>`;
 
-  // Soft hills and a crescent moon along the bottom of the tile.
-  const ART = `<svg viewBox="0 0 212 84" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <path d="M168 14a13 13 0 1 0 10 22 11 11 0 1 1-10-22z" fill="#f2a93b"/>
-    <circle cx="140" cy="20" r="1.4" fill="#f2a93b"/><circle cx="196" cy="48" r="1.2" fill="#f2a93b"/><circle cx="120" cy="40" r="1" fill="#f2a93b"/>
-    <path d="M0 62c22-14 40-18 62-8s38 10 58-4 46-14 70-2 22 10 22 10v26H0z" fill="#f9d7b0"/>
-    <path d="M0 72c26-10 48-8 70 0s44 6 66-4 52-6 76 6v14H0z" fill="#f6c393"/>
-    <path d="M0 80c30-6 60-4 92 0s70 2 120-6v14H0z" fill="#f2b07a"/>
-  </svg>`;
-
   const fileOf = (url) => {
     const p = new URL(url, location.href).pathname.split("/").pop();
     return p || "index.html";
@@ -307,35 +291,39 @@
   function itemHTML(p, cur) {
     const on = fileOf(p.href) === cur;
     let subs = "";
-    if (p.children && p.children.length) {
+    // One view only: the page link is enough. Several fold behind an arrow, open while you are on that page.
+    const many = p.children && p.children.length > 1, id = "ksn-sub-" + p.href.replace(/\W/g, "-");
+    if (many) {
       const hit = on ? p.children.find(matches) || p.children.find((c) => c.isDefault) : null;
-      subs = `<ul class="ksn-subs">${p.children.map((c) =>
+      subs = `<ul class="ksn-subs" id="${id}"${on ? "" : " hidden"}>${p.children.map((c) =>
         `<li><a href="${c.href}"${c === hit ? ' class="on" aria-current="page"' : ""}><span>${c.label}</span>${c.sub ? `<small>${c.sub}</small>` : ""}</a></li>`).join("")}</ul>`;
     }
-    const tag = p.retired ? `<span class="ksn-retired">Retired</span>` : "";
-    return `<a class="ksn-item${on ? " on" : ""}${p.retired ? " ksn-old" : ""}" href="${p.href}"${on ? ' aria-current="page"' : ""}>${svg(p.icon)}${p.label}${tag}</a>${subs}`;
+    const link = `<a class="ksn-item${on ? " on" : ""}" href="${p.href}"${on ? ' aria-current="page"' : ""}>${svg(p.icon)}${p.label}</a>`;
+    if (!many) return link;
+    return `<div class="ksn-group${on ? " on" : ""}">${link}<button type="button" class="ksn-fold" aria-expanded="${on}" aria-controls="${id}" aria-label="${p.label} events">${svg("chev")}</button></div>${subs}`;
+  }
+
+  // Seasonal events that are over share one fold, open while you are on one of their pages.
+  function retiredHTML(cur) {
+    const old = PAGES.filter((p) => p.seasonal && p.retired), open = old.some((p) => fileOf(p.href) === cur);
+    if (!old.length) return "";
+    return `<button type="button" class="ksn-item" aria-expanded="${open}" aria-controls="ksn-sub-retired">${svg("past")}Retired Events${svg("chev")}</button>
+      <ul class="ksn-subs" id="ksn-sub-retired"${open ? "" : " hidden"}>${old.map((p) =>
+        `<li><a href="${p.href}"${fileOf(p.href) === cur ? ' class="on" aria-current="page"' : ""}><span>${p.label}</span></a></li>`).join("")}</ul>`;
   }
 
   function render() {
     const cur = fileOf(location.href);
     return `
       <button type="button" class="ksn-burger ksn-close" aria-label="Close menu">${svg("close")}</button>
-      <a class="ksn-brand" href="${HOME.href}">${LOGO("ksnlg-side")}<span><b>Mira's KS</b><small>Event simulators</small></span></a>
+      <a class="ksn-brand" href="${HOME.href}">${LOGO("ksnlg-side")}<span><b>Mira's KS</b><small>Value Simulators</small></span></a>
       <nav aria-label="Site">${itemHTML(HOME, cur)}</nav>
       <div class="ksn-label">Recurring events</div>
       <nav aria-label="Recurring events">${PAGES.filter((p) => !p.seasonal).sort((a, b) => a.label.localeCompare(b.label)).map((p) => itemHTML(p, cur)).join("")}</nav>
       ${PAGES.some((p) => p.seasonal) ? `<div class="ksn-label">Seasonal events</div>
-      <nav aria-label="Seasonal events">${PAGES.filter((p) => p.seasonal).map((p) => itemHTML(p, cur)).join("")}</nav>` : ""}
+      <nav aria-label="Seasonal events">${PAGES.filter((p) => p.seasonal && !p.retired).map((p) => itemHTML(p, cur)).join("")}${retiredHTML(cur)}</nav>` : ""}
       <div class="ksn-label">More</div>
-      <nav aria-label="More">${LINKS.map((l) => `<a class="ksn-item ksn-ext" href="${l.href}" target="_blank" rel="noopener">${svg(l.icon)}${l.label}${svg("out", "ksn-ico ksn-out")}</a>`).join("")}</nav>
-      <div class="ksn-spacer"></div>
-      <a class="ksn-tile" href="${GUIDE.href}" target="_blank" rel="noopener">
-        <div class="ksn-tile-kicker">${LOGO("ksnlg-tile")}Where values come from</div>
-        <div class="ksn-tile-title">Mira's Master <em>Value</em> Guide</div>
-        <div class="ksn-tile-text">${GUIDE.text}</div>
-        <span class="ksn-tile-cta">${GUIDE.cta} ${svg("out")}</span>
-        <div class="ksn-tile-art">${ART}</div>
-      </a>`;
+      <nav aria-label="More">${LINKS.map((l) => `<a class="ksn-item ksn-ext" href="${l.href}" target="_blank" rel="noopener">${svg(l.icon)}${l.label}${svg("out", "ksn-ico ksn-out")}</a>`).join("")}</nav>`;
   }
 
   function mount() {
@@ -361,6 +349,13 @@
     top.querySelector(".ksn-burger").onclick = () => open(true);
     aside.querySelector(".ksn-close").onclick = () => open(false);
     scrim.onclick = () => open(false);
+    // On the menu itself, so the folds keep working after refresh() redraws it.
+    aside.addEventListener("click", (e) => {
+      const b = e.target.closest("button[aria-controls]");
+      if (!b) return;
+      const show = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", show); document.getElementById(b.getAttribute("aria-controls")).hidden = !show;
+    });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
     mountCal();
   }
@@ -437,7 +432,7 @@
     return `<button type="button" class="ksn-bell" aria-haspopup="dialog" aria-expanded="false" aria-controls="ksnEvpop" aria-label="Active events">${svg("cal")}<span class="ksn-badge" hidden></span></button>
       <div class="ksn-evpop" id="ksnEvpop" role="dialog" aria-label="Active events" hidden>
         <div class="ksn-evpop-head"><strong>Active events</strong><button type="button" class="ksn-evpop-x" aria-label="Close">${svg("close")}</button></div>
-        <div class="ksn-evpop-body"><p class="ksn-ev-none">Loading…</p></div>
+        <div class="ksn-evpop-body"><span class="ksn-sk-say">Loading</span><ul class="ksn-evlist ksn-sk" aria-hidden="true">${`<li class="ksn-ev"><span class="ksn-ev-dot"></span><div class="ksn-ev-main"><strong><i style="width:128px"></i></strong><span><i style="width:84px"></i></span></div><span class="ksn-ev-go"></span></li>`.repeat(2)}</ul></div>
       </div>`;
   }
   function mountCal() {

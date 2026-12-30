@@ -1,5 +1,5 @@
 // Event tiers for the home page: each event ranked by what $100 spent on it gets you (the recurring events, plus
-// seasonal ones while they run). Needs the simulators' logic files (adventurestall.js, alchemy.js, buccaneer.js,
+// seasonal ones until nav.js marks them `retired: true`). Needs the simulators' logic files (adventurestall.js, alchemy.js, buccaneer.js,
 // findersfortune.js, mysticdivination.js, treasureraiders.js, voyage.js, winterwishes.js) loaded first.
 //
 // One rule for every event: a fresh player with the simulator's default settings spends up to $100
@@ -303,7 +303,10 @@
   const shortName = (n) => n.replace(/ (Fortune Token|Adventure Coin|Sails Aloft|Searcher) Pack$/, "").replace(/ Pack$/, "");
   const mixText = (r) => r.names.filter((p) => r.add[p.key]).map((p) => `${r.add[p.key] > 1 ? r.add[p.key] + "× " : ""}${shortName(p.name || p.key)}`).join(" + ");
 
-  // Every recurring event, with its simulator link, for a budget (default $100). Returns them best first.
+  // Seasonal events that are over (nav.js) leave the ranking, and with it the "#3 of 9" counts on event pages.
+  const retired = (href) => !!window.KSNav && window.KSNav.pages.some((p) => p.retired && p.href === href.split("?")[0]);
+
+  // Every event still in play, with its simulator link, for a budget (default $100). Returns them best first.
   function rank(values, shopCsv, spend) {
     budget = spend || BUDGET;
     const list = [
@@ -318,7 +321,7 @@
       { label: "Wavebound Voyage", href: "voyage.html?event=wavebound", run: () => voyage(values, "wavebound") },
       { label: "Winter Wishes", href: "christmas.html", run: () => wishes(values) },
     ];
-    return list.map((e) => {
+    return list.filter((e) => !retired(e.href)).map((e) => {
       let r = null;
       try { r = e.run(); } catch (err) { /* leave it out if its logic isn't loaded */ }
       if (!r || !r.price) return null;
@@ -344,9 +347,24 @@
     })();
   }
 
+  // Where each retired event finished, for the chip on its page. Saved by hand from its last live ranking at the
+  // default budget, so it no longer moves with prices or other events. Without an entry, the chip stays hidden.
+  const SNAPSHOTS = {
+    "christmas.html": { tier: "S", rank: 1, of: 10, ratio: 3.11, when: "Dec 2026" },
+  };
+
   // An event page's tier chip (el) for the event at href. Drawn at once from saved prices, then again from live ones
   // after the page's own data has loaded (pass that load's promise as after), so it matches the home page's list.
   function chip(el, href, after) {
+    if (retired(href)) {
+      const s = SNAPSHOTS[href.split("?")[0]];
+      el.hidden = !s;
+      if (!s) return;
+      el.dataset.t = s.tier;
+      el.innerHTML = `<b>${s.tier}</b>Tier ${s.tier} · #${s.rank} of ${s.of} events for $${BUDGET} · ${s.when} snapshot`;
+      el.title = `Where this event finished in ${s.when}: $${BUDGET} of packs got ${s.ratio.toFixed(1)}× its price in value. Tap for the current tier list.`;
+      return;
+    }
     const draw = (d) => {
       try {
         const all = rank(d && d.values, d && d.shopCsv, BUDGET), i = all.findIndex((e) => e.href === href);

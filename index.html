@@ -65,29 +65,12 @@
   .sec-head h3 { font-size: 19px; font-weight: 600; margin: 0; }
   .sec-head span { font-size: 12.5px; font-weight: 600; color: var(--muted); }
 
-  /* simulator cards */
-  .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; }
-  .sim { --c: var(--amber); --c-soft: var(--amber-soft); --c-ink: var(--amber-ink);
-    display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 18px; border-radius: 16px;
-    background: var(--panel); box-shadow: var(--shadow); transition: box-shadow .15s; }
-  .sim:nth-child(3n+2) { --c: var(--green); --c-soft: var(--green-soft); --c-ink: var(--green-ink); }
-  .sim:nth-child(3n+3) { --c: var(--coral); --c-soft: var(--coral-soft); --c-ink: var(--coral-ink); }
-  .sim:hover { box-shadow: 0 12px 30px rgba(60, 50, 30, .1); }
-  .sim-icon { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; color: var(--c-ink); background: var(--c-soft); }
-  .sim-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .sim-name { font-weight: 600; font-size: 15px; }
-  .sim-blurb { font-size: 12.5px; color: var(--muted); margin: 2px 0 8px; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
   .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; padding: 2px 10px; border-radius: 999px; background: var(--stone); color: var(--ink); text-decoration: none; }
-  a.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--coral); }
-  a.chip:nth-of-type(2)::before { background: var(--green); }
-  a.chip:nth-of-type(3)::before { background: var(--amber); }
-  a.chip:hover { background: var(--ink); color: #fff; }
   .chip.tag { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
-  .open { text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 7px 18px; border-radius: 999px; background: var(--c); color: #fff; white-space: nowrap; }
 
   /* bottom cards */
   .duo { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 22px; margin-top: 30px; }
+  .duo-one { grid-template-columns: minmax(0, 1fr); }
   .card { position: relative; overflow: hidden; background: var(--panel); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); }
   .card h3 { font-size: 19px; font-weight: 600; margin: 0 0 4px; }
   .card p { color: var(--muted); font-size: 13px; margin: 0 0 16px; max-width: 42ch; }
@@ -97,24 +80,14 @@
   .guide-points { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; font-size: 12.5px; }
   .guide-points li { display: flex; gap: 8px; align-items: flex-start; }
   .guide-points li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-top: 7px; flex: none; }
-  .home-card { background: linear-gradient(170deg, #fffaf2 0%, #fde9cf 100%); padding-bottom: 120px; }
-  .home-card h3 { font-size: 24px; line-height: 1.2; font-weight: 600; max-width: 14ch; }
-  .home-card .shapes { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; }
-  .home-card .shapes svg { width: 100%; height: 100%; display: block; }
 
   .credits { margin: 30px auto 0; width: fit-content; font-size: 12.5px; color: var(--muted); }
-  /* Active events + event tiers */
+  /* Event calendar + event tiers */
   .duo-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); margin-top: 22px; }
   .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
   .card-head h3 { margin: 0; font-size: 16px; }
   .card-head .chip { flex: none; }
   .card-head .chip[hidden] { display: none; }
-  .live-chip { background: var(--green-soft); color: var(--green-ink); font-weight: 600; }
-  .live-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1.8s ease-out infinite; }
-  .live-chip.none { background: var(--stone); color: var(--muted); }
-  .live-chip.none::before { display: none; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(116, 189, 79, .55); } 100% { box-shadow: 0 0 0 7px rgba(116, 189, 79, 0); } }
-  @media (prefers-reduced-motion: reduce) { .live-chip::before, .jump .live::before { animation: none; } }
 
   /* mini calendar */
   .mcal { margin: 4px 0 14px; padding: 12px 12px 10px; border-radius: 14px; background: var(--stone); }
@@ -136,22 +109,16 @@
   .mcal-bars i.s { margin-left: 4px; border-top-left-radius: 2px; border-bottom-left-radius: 2px; }
   .mcal-bars i.e { margin-right: 4px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; }
   .mcal-day.past .mcal-bars { opacity: .45; }
+  .mcal-key { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 14px; }
+  .mcal-key a { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 2px; border-radius: 10px; color: inherit; text-decoration: none; }
+  .mcal-key a::before { content: ""; height: 5px; border-radius: 3px; background: var(--ev); }
+  .mcal-key b { display: block; font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .mcal-key .dates { display: block; font-size: 12px; color: var(--muted); }
+  .mcal-key .go { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--panel); }
+  .mcal-key .go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 150ms var(--ease-out); }
+  .card .mcal-none { margin: 12px 2px 2px; font-size: 12px; }
   .mcal-more { font-size: 9px; color: var(--muted); line-height: 1; }
 
-  .evs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .evs li { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px 10px 10px; border-radius: 12px; border: 1px solid var(--line); }
-  .evs li.dim { display: block; border: 0; padding: 4px 0; }
-  .evs .sw { align-self: stretch; border-radius: 3px; background: var(--ev); }
-  .evs .ev-text { min-width: 0; display: flex; flex-direction: column; }
-  .evs .ev-text b { font-weight: 600; font-size: 13.5px; }
-  .evs .ev-text span { font-size: 11.5px; color: var(--muted); }
-  .evs .ev-bar { height: 5px; margin-top: 7px; border-radius: 3px; background: var(--stone); overflow: hidden; }
-  .evs .ev-bar i { display: block; height: 100%; border-radius: 3px; background: var(--ev); }
-  .evs .left { color: var(--ink) !important; font-weight: 600; }
-  .evs a.go { text-decoration: none; font-size: 11.5px; font-weight: 600; padding: 5px 14px; border-radius: 999px; background: var(--stone); white-space: nowrap; }
-  .evs a.go:hover { background: var(--ink); color: #fff; }
-  .evs li.upcoming { border-style: dashed; }
-  .ev-sub { margin: 14px 0 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 
   /* hero shortcuts */
   .jump-head { display: flex; align-items: baseline; justify-content: space-between; max-width: 520px; margin: 0 0 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
@@ -167,8 +134,6 @@
   .jump .ji { flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--c-soft); color: var(--c-ink); }
   .jump .ji svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .jump .jl { font-size: 12.5px; font-weight: 600; line-height: 1.2; min-width: 0; }
-  .jump .live { position: absolute; top: -6px; right: 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 700; padding: 1px 7px 1px 6px; border-radius: 999px; background: var(--green); color: #fff; letter-spacing: .02em; }
-  .jump .live::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #fff; animation: pulse 1.8s ease-out infinite; }
   .dim { color: var(--muted); font-size: 13px; }
   .tiers { display: grid; gap: 6px; }
   .tier-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: stretch; }
@@ -184,7 +149,6 @@
   .tier-ev b { font-size: 12.5px; font-weight: 600; }
   .tier-ev span { font-size: 11px; color: var(--muted); }
   .tier-ev:hover b { color: var(--coral-ink); }
-  .tier-empty { font-size: 11.5px; color: var(--muted); padding: 0 8px; }
   .tier-budgets { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: -2px 0 12px; }
   .tier-budgets span { font-size: 11.5px; color: var(--muted); margin-right: 4px; }
   .tier-budgets button { font: inherit; font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 999px; border: 0; background: var(--stone); color: var(--ink); cursor: pointer; }
@@ -205,34 +169,29 @@
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
   @keyframes fade { from { opacity: 0; } }
   @keyframes grow { from { transform: scaleX(0); } }
-  .hero, .duo-top > .card, .sim, .duo:not(.duo-top) > .card { animation: rise 480ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+  .hero, .duo-top > .card, .duo:not(.duo-top) > .card { animation: rise 480ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
   .hero { --i: 0; } .duo-top > .card:nth-child(1) { --i: 2; } .duo-top > .card:nth-child(2) { --i: 3; }
   .jump { animation: rise 360ms var(--ease-out) backwards; animation-delay: calc(160ms + var(--i, 0) * 40ms); }
-  .evs li:not(.dim) { animation: rise 320ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
-  .evs .ev-bar i { transform-origin: left; animation: grow 700ms var(--ease-out) backwards; animation-delay: calc(120ms + var(--i, 0) * 50ms); }
-  .mcal:not(.nav) .mcal-grid { animation: fade 240ms var(--ease-out) backwards; }
+  .mcal:not(.nav, .filled) .mcal-grid { animation: fade 240ms var(--ease-out) backwards; }
   .duo:not(.duo-top) > .card { --i: 6; }
   .mcal:not(.nav) .mcal-bars i:not(.gap) { transform-origin: left; animation: grow 420ms var(--ease-out) backwards; animation-delay: calc(var(--d, 0) * 22ms); }
   .tier-ev { animation: rise 260ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 25ms); }
   .tiers.busy { transition: opacity 150ms ease; }
-  .jump, .sim, .tier-ev { transition: box-shadow 150ms ease, transform 150ms var(--ease-out); }
+  .jump, .tier-ev { transition: box-shadow 150ms ease, transform 150ms var(--ease-out); }
   .jump:hover { transform: none; }
   @media (hover: hover) and (pointer: fine) {
     .jump:hover { transform: translateY(-2px); }
-    .sim:hover { transform: translateY(-2px); }
-    .tier-ev:hover { transform: translateY(-1px); }
   }
-  .jump:active, .sim:active, .tier-ev:active { transform: scale(0.98); transition-duration: 100ms; }
+  .jump:active, .tier-ev:active { transform: scale(0.98); transition-duration: 100ms; }
   @media (prefers-reduced-motion: reduce) {
-    .hero, .duo-top > .card, .sim, .duo:not(.duo-top) > .card, .jump, .evs li:not(.dim), .tier-ev { animation-name: fade; }
-    .evs .ev-bar i, .mcal:not(.nav) .mcal-bars i:not(.gap) { animation: none; }
-    .jump:hover, .sim:hover, .tier-ev:hover, .jump:active, .sim:active, .tier-ev:active { transform: none; }
+    .hero, .duo-top > .card, .duo:not(.duo-top) > .card, .jump, .tier-ev { animation-name: fade; }
+    .mcal:not(.nav) .mcal-bars i:not(.gap) { animation: none; }
+    .jump:hover, .tier-ev:hover, .jump:active, .tier-ev:active { transform: none; }
   }
   .credits a { color: var(--coral); font-weight: 600; text-decoration: none; }
   .credits a:hover { text-decoration: underline; }
 
   @media (max-width: 1100px) {
-    .list { grid-template-columns: minmax(0, 1fr); }
     .duo { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 900px) {
@@ -243,14 +202,12 @@
     .hero-art { display: none; }
     .guide { grid-template-columns: minmax(0, 1fr); }
     .guide-art { height: 120px; }
-    .sim { grid-template-columns: 48px minmax(0, 1fr); }
-    .sim-icon { width: 48px; height: 48px; border-radius: 14px; }
-    .sim .open { grid-column: 1 / -1; justify-self: start; }
   }
 </style>
 <link rel="stylesheet" href="kingdom.css">
+<link rel="stylesheet" href="storybook.css">
 </head>
-<body>
+<body class="story">
 <main>
   <header class="page-head">
     <h1><span class="kd-w1">Mira's KS</span> <span class="kd-w2">Value Sim</span></h1>
@@ -265,7 +222,7 @@
           <span class="hero-kicker">Kingshot · free event planners</span>
           <h2 id="heroTitle">Know what a pack is worth before you buy it</h2>
           <p>Pick your goal and each simulator finds the cheapest packs to reach it, then prices everything you get at normal-pack value.</p>
-          <div class="jump-head"><span>Jump to a simulator</span><a href="#simulators">See all ↓</a></div>
+          <div class="jump-head"><span>Jump to a simulator</span></div>
           <nav class="jumps" id="jumps" aria-label="Simulators"></nav>
         </div>
         <div class="hero-art" aria-hidden="true">
@@ -300,23 +257,18 @@
       </section>
 
       <div class="duo duo-top">
-        <section class="card" aria-labelledby="evTitle">
-          <div class="card-head"><h3 id="evTitle">Active events</h3><span class="chip live-chip" id="evCount"></span></div>
-          <div class="mcal" id="mcal" aria-label="Event calendar"></div>
-          <ul class="evs" id="evList"><li class="dim">Loading…</li></ul>
-          <div id="evSoon"></div>
+        <section class="card" id="calCard" aria-labelledby="calTitle">
+          <div class="card-head"><h3 id="calTitle">Event calendar</h3></div>
+          <div class="mcal" id="mcal"></div>
         </section>
-        <section class="card" aria-labelledby="tierTitle">
+        <section class="card" id="tierCard" aria-labelledby="tierTitle">
           <div class="card-head"><h3 id="tierTitle">Event tiers <span class="tier-info"><button type="button" class="tier-info-btn" aria-label="How tiers are worked out" aria-describedby="tierNote">i</button><span class="tier-note" id="tierNote" role="tooltip"></span></span></h3><span class="chip tag" id="tierChip">value of $100 spent</span></div>
           <div class="tier-budgets" id="tierBudgets" role="group" aria-label="Based on spending"><span>Based on</span></div>
           <div class="tiers" id="tierList"></div>
         </section>
       </div>
 
-      <div class="sec-head" id="simulators"><h3>Simulators</h3><span id="simCount"></span></div>
-      <div class="list" id="simList"></div>
-
-      <div class="duo">
+      <div class="duo duo-one">
         <section class="card guide" aria-labelledby="guideTitle">
           <div class="guide-art" aria-hidden="true">
             <svg viewBox="0 0 140 120">
@@ -344,23 +296,6 @@
             <a class="btn sm green" href="https://mirakingshot.github.io/ks-value-guide/" target="_blank" rel="noopener">Visit the Value Guide ↗</a>
           </div>
         </section>
-
-        <section class="card home-card" aria-labelledby="homeTitle">
-          <h3 id="homeTitle">Built for #1584, open to everyone</h3>
-          <p>Rewards and pack data match #1584's server age. Other kingdoms may see different numbers.</p>
-          <a class="btn sm amber" href="https://mirakingshot.github.io/" target="_blank" rel="noopener">More by Mira ↗</a>
-          <div class="shapes" aria-hidden="true">
-            <svg viewBox="0 0 360 110" preserveAspectRatio="xMidYMax slice">
-              <circle cx="70" cy="118" r="52" fill="#f9d7b0"/>
-              <path d="M150 110l46-82 46 82z" fill="#f06a6a"/>
-              <circle cx="298" cy="118" r="56" fill="#a8d98c"/>
-              <path d="M96 40l14-10" stroke="#2b2b2e" stroke-width="3" stroke-linecap="round"/>
-              <path d="M316 24l10 10" stroke="#2b2b2e" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="196" cy="80" r="4" fill="#ffffff"/>
-              <rect x="30" y="28" width="9" height="9" rx="2" transform="rotate(20 34 32)" fill="#ffc94d"/>
-            </svg>
-          </div>
-        </section>
       </div>
 
       <footer class="credits">made with love by <a href="https://mirakingshot.github.io/" target="_blank" rel="noopener">Mira [238339221]</a></footer>
@@ -370,6 +305,7 @@
 
 <script src="nav.js"></script>
 <script src="itemvalues.js"></script>
+<script src="storybanner.js"></script>
 <script src="kingdom.js"></script>
 <script src="adventurestall.js"></script>
 <script src="alchemy.js"></script>
@@ -386,43 +322,40 @@
   const nav = window.KSNav;
   const pages = nav ? nav.pages : [];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  document.getElementById("simCount").textContent = `${pages.length} simulator${pages.length === 1 ? "" : "s"}`;
-  // Each simulator row is a block of links; the whole row opens the page, chips open a sub-view.
-  // Recurring events first, then seasonal ones (retired ones stay listed, marked as retired).
-  document.getElementById("simList").innerHTML = [...pages.filter((p) => !p.seasonal), ...pages.filter((p) => p.seasonal)].map((p, i) => {
-    const subs = (p.children || []).map((c) => `<a class="chip" href="${esc(c.href)}">${esc(c.label)}${c.sub ? " · " + esc(c.sub) : ""}</a>`).join("");
-    const season = p.seasonal ? `<span class="chip tag">${p.retired ? "Retired · " : ""}${esc(p.seasonal)}</span>` : "";
-    const tags = season + (p.tags || []).map((t) => `<span class="chip tag">${esc(t)}</span>`).join("");
-    return `<div class="sim" role="group" aria-label="${esc(p.label)}" style="--i:${4 + Math.min(i, 5)}">
-      <a class="sim-icon" href="${esc(p.href)}" aria-hidden="true" tabindex="-1">${nav.icon(p.icon, "")}</a>
-      <div>
-        <a class="sim-name" href="${esc(p.href)}" style="text-decoration:none">${esc(p.label)}</a>
-        <div class="sim-blurb">${esc(p.blurb || "")}</div>
-        <div class="chips">${subs}${tags}</div>
-      </div>
-      <a class="open" href="${esc(p.href)}">Open</a>
-    </div>`;
-  }).join("");
-
-  // ---------- Hero shortcuts: every current simulator, marked Live while its event runs ----------
-  const jumpPages = pages.filter((p) => !p.retired);
+  // ---------- Hero shortcuts: every current simulator, live ones first (A to Z), then coming soon (soonest first), then the rest (A to Z) ----------
+  const jumpPages = pages.filter((p) => !p.retired).sort((a, b) => a.label.localeCompare(b.label));
+  // Each keeps its icon colour when it moves.
+  const DOTS = ["#74409a", "#5f7a43", "#b75a22", "#b8456c", "#b75a22", "#b8456c", "#74409a", "#5f7a43"];
   document.getElementById("jumps").innerHTML = jumpPages.map((p, i) =>
-    `<a class="jump" style="--i:${i}" href="${esc(p.href)}"><span class="ji">${nav.icon(p.icon, "")}</span><span class="jl">${esc(p.label)}</span></a>`).join("");
-  // Live badges are added in place once the calendar loads, so the tiles don't replay their entrance.
-  function drawJumps(live) {
-    document.querySelectorAll("#jumps .jump").forEach((a, i) => {
-      if (live.has(jumpPages[i]) && !a.querySelector(".live")) a.insertAdjacentHTML("beforeend", '<span class="live">Live</span>');
+    `<a class="jump" style="--i:${i};--dot:${DOTS[i % DOTS.length]}" href="${esc(p.href)}"><span class="ji">${nav.icon(p.icon, "")}</span><span class="jl">${esc(p.label)}</span></a>`).join("");
+  // Live and Coming soon marks (a ring on the icon and a line under the name) are added in place once the calendar loads,
+  // so the tiles don't replay their entrance. `live` maps a page to its event's end date, `soon` to its start date.
+  function drawJumps(live, soon) {
+    const today = dayUTC(new Date());
+    const left = (end) => { const n = dayUTC(end) - today + 1; return n > 1 ? `${n} days left` : "last day"; };
+    const tiles = [...document.querySelectorAll("#jumps .jump")];
+    tiles.forEach((a, i) => {
+      const p = jumpPages[i], on = live.has(p);
+      if (!on && !soon.has(p)) return;
+      const when = on ? live.get(p) && left(live.get(p)) : md(soon.get(p));
+      a.classList.add(on ? "is-live" : "is-soon");
+      a.querySelector(".jl").insertAdjacentHTML("beforeend", `<span class="when"><b>${on ? "Live" : "Coming soon"}</b>${when ? ` <span>${when}</span>` : ""}</span>`);
     });
+    // The tiles start A to Z and sorting keeps ties in order, so only the group and a coming event's start date matter.
+    const group = (p) => (live.has(p) ? 0 : soon.has(p) ? 1 : 2);
+    const order = tiles.map((a, i) => ({ a, p: jumpPages[i] })).sort((x, y) => group(x.p) - group(y.p) || (group(x.p) === 1 ? soon.get(x.p) - soon.get(y.p) : 0));
+    if (order.every((o, i) => o.a === tiles[i])) return;
+    tiles.forEach((a) => { a.style.animation = "none"; });
+    document.getElementById("jumps").append(...order.map((o) => o.a));
   }
 
-  // ---------- Active events (from the Value Guide's events tab, via nav.js) ----------
+  // ---------- Event calendar (from the Value Guide's events tab, via nav.js) ----------
   // Dates follow the game's UTC reset, so the calendar works in UTC days.
   const DAY = 86400000;
   const PALETTE = ["#f06a6a", "#f2a93b", "#74bd4f", "#5aa6c8", "#9b7fd1", "#e9c94a", "#e57fb0", "#4fb3a2"];
   const dayUTC = (d) => Math.floor(d.getTime() / DAY);
   const md = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
-  let calEvents = [], calMonth = null;
+  let calEvents = [], calMonth = null, calState = "loading"; // then "ready", or "failed"
 
   function drawCal() {
     // Two weeks from the Monday in `calMonth` (a UTC day number).
@@ -432,7 +365,7 @@
     const vis = calEvents.filter((e) => e.e >= first && e.s < first + days);
     const ends = [];
     vis.forEach((e) => { let l = ends.findIndex((x) => x < e.s); if (l < 0) l = ends.length; ends[l] = e.e; e.lane = l; });
-    const lanes = Math.min(3, ends.length);
+    const lanes = Math.min(3, ends.length), wait = calState === "loading";
     const cells = [];
     for (let i = 0; i < lead; i++) cells.push(`<div class="mcal-day out"></div>`);
     for (let i = 0; i < days; i++) {
@@ -447,12 +380,20 @@
       const date = new Date(d * DAY).getUTCDate();
       const num = date === 1 || i === 0 ? new Date(d * DAY).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : date;
       cells.push(`<div class="mcal-day${d === today ? " today" : d < today ? " past" : ""}"${tip ? ` title="${esc(tip)}"` : ""}><span class="n${typeof num === "string" ? " wide" : ""}">${num}</span>` +
-        `<span class="mcal-bars">${bars}</span>${extra ? `<span class="mcal-more">+${extra}</span>` : ""}</div>`);
+        `<span class="mcal-bars">${wait ? `<i class="sk"></i>` : bars}</span>${extra ? `<span class="mcal-more">+${extra}</span>` : ""}</div>`);
     }
     const label = `${md(new Date(first * DAY))} – ${md(new Date((first + 13) * DAY))}`;
+    // The flower behind each go arrow.
+    const FLOWER = `<svg class="flower" viewBox="0 0 40 40"><circle cx="31.50" cy="20.00" r="6.4"/><circle cx="28.13" cy="28.13" r="6.4"/><circle cx="20.00" cy="31.50" r="6.4"/><circle cx="11.87" cy="28.13" r="6.4"/><circle cx="8.50" cy="20.00" r="6.4"/><circle cx="11.87" cy="11.87" r="6.4"/><circle cx="20.00" cy="8.50" r="6.4"/><circle cx="28.13" cy="11.87" r="6.4"/><circle cx="20" cy="20" r="13"/></svg>`;
+    // Legend: the events with a strip in these two weeks, each linking to its simulator.
+    const span = (e) => md(new Date(e.s * DAY)) + (e.e > e.s ? " – " + md(new Date(e.e * DAY)) : "");
+    const legend = vis.length ? `<ul class="mcal-key" aria-label="Events shown">${vis.map((e) => `<li style="--ev:${e.color}"><a href="${esc(e.href)}"><span><b>${esc(e.name)}</b><span class="dates">${span(e)}</span></span><span class="go" aria-hidden="true">${FLOWER}<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>`).join("")}</ul>`
+      : wait ? `<ul class="mcal-key sk-key"><li><a><span><b><i class="sk" style="width:104px"></i></b><span class="dates"><i class="sk" style="width:78px"></i></span></span><span class="go sk"></span></a></li></ul>`
+      : `<p class="mcal-none">${calState === "failed" ? "Couldn't load the event dates. Refresh the page to try again." : "No events in these two weeks."}</p>`;
     const box = document.getElementById("mcal");
+    box.setAttribute("aria-busy", String(wait));
     box.innerHTML = `<div class="mcal-head"><button type="button" data-step="-1" aria-label="Previous week">‹</button><b>${label}</b><button type="button" data-step="1" aria-label="Next week">›</button></div>` +
-      `<div class="mcal-grid">${["M", "T", "W", "T", "F", "S", "S"].map((d) => `<span class="mcal-dow">${d}</span>`).join("")}${cells.join("")}</div>`;
+      `<div class="mcal-grid">${["M", "T", "W", "T", "F", "S", "S"].map((d) => `<span class="mcal-dow">${d}</span>`).join("")}${cells.join("")}</div>` + legend;
     box.querySelectorAll("button").forEach((b) => (b.onclick = () => {
       const step = Number(b.dataset.step);
       calMonth += 7 * step;
@@ -467,43 +408,27 @@
   }
 
   if (nav && nav.events) {
+    // The dates are known already, so the calendar shows at once with placeholder strips until its events arrive.
+    const now0 = dayUTC(new Date());
+    calMonth = now0 - ((new Date(now0 * DAY).getUTCDay() + 6) % 7); // this week's Monday
+    drawCal();
     nav.events().then((all) => {
-      // Only events with a simulator here: the calendar, live list and Coming up all use this.
+      // Only events with a simulator here: the calendar and the shortcut marks use this.
       const events = all.filter((e) => e.view);
-      const today = dayUTC(new Date());
       // One color per event, kept in calendar order so neighbours differ.
       calEvents = events.filter((e) => e.st.start).sort((a, b) => a.st.start - b.st.start).map((e, i) => {
         e.color = PALETTE[i % PALETTE.length];
-        return { name: e.event, s: dayUTC(e.st.start), e: e.st.end ? dayUTC(e.st.end) : dayUTC(e.st.start), color: e.color };
+        return { name: e.event, s: dayUTC(e.st.start), e: e.st.end ? dayUTC(e.st.end) : dayUTC(e.st.start), color: e.color, href: e.view.href };
       });
-      const now = events.filter((e) => e.st.state === "active").sort((a, b) => (a.st.end || Infinity) - (b.st.end || Infinity));
-      const soon = events.filter((e) => e.st.state === "upcoming").sort((a, b) => a.st.start - b.st.start).slice(0, 4);
-      const go = (e) => (e.view ? `<a class="go" href="${esc(e.view.href)}">Simulator</a>` : "<span></span>");
-      const liveRow = (e, i) => {
-        const s = dayUTC(e.st.start || new Date()), end = e.st.end ? dayUTC(e.st.end) : today;
-        const len = end - s + 1, dayN = Math.min(len, today - s + 1), left = end - today;
-        const info = e.st.end ? `${left === 0 ? `<span class="left">Last day</span>` : `<span class="left">${plural(left + 1, "day")} left</span>`} · day ${dayN} of ${len} · ends ${md(e.st.end)}` : "Running now";
-        return `<li style="--ev:${e.color || "var(--green)"};--i:${i}"><span class="sw"></span><div class="ev-text"><b>${esc(e.event)}</b><span>${info}</span>` +
-          (e.st.end ? `<div class="ev-bar"><i style="width:${Math.round((dayN / len) * 100)}%"></i></div>` : "") + `</div>${go(e)}</li>`;
-      };
-      const soonRow = (e, i) => {
-        const n = dayUTC(e.st.start) - today;
-        const len = e.st.end ? dayUTC(e.st.end) - dayUTC(e.st.start) + 1 : 0;
-        return `<li class="upcoming" style="--ev:${e.color};--i:${now.length + i}"><span class="sw"></span><div class="ev-text"><b>${esc(e.event)}</b>` +
-          `<span><span class="left">${n === 1 ? "Tomorrow" : `In ${plural(n, "day")}`}</span> · ${md(e.st.start)}${len ? ` · ${plural(len, "day")}` : ""}</span></div>${go(e)}</li>`;
-      };
-      const cnt = document.getElementById("evCount");
-      cnt.textContent = now.length ? `${now.length} live` : "none live";
-      cnt.classList.toggle("none", !now.length);
-      document.getElementById("evList").innerHTML = now.length ? now.map(liveRow).join("") : `<li class="dim">No events running right now.</li>`;
-      document.getElementById("evSoon").innerHTML = soon.length ? `<p class="ev-sub">Coming up</p><ul class="evs">${soon.map(soonRow).join("")}</ul>` : "";
-      calMonth = today - ((new Date(today * DAY).getUTCDay() + 6) % 7); // this week's Monday
+      const now = events.filter((e) => e.st.state === "active");
+      calState = "ready";
+      document.getElementById("mcal").classList.add("filled"); // the dates are already showing, so only the strips animate in
       drawCal();
-      drawJumps(new Set(now.filter((e) => e.view).map((e) => e.view.page)));
+      // Latest first, so each page keeps its nearest start date.
+      const soon = events.filter((e) => e.st.state === "upcoming").sort((a, b) => b.st.start - a.st.start);
+      drawJumps(new Map(now.map((e) => [e.view.page, e.st.end])), new Map(soon.map((e) => [e.view.page, e.st.start])));
     }).catch(() => {
-      document.getElementById("evList").innerHTML = `<li class="dim">Couldn't load the event calendar.</li>`;
-      document.getElementById("evCount").hidden = true;
-      document.getElementById("mcal").hidden = true;
+      calState = "failed"; drawCal();
     });
   }
 
@@ -514,9 +439,11 @@
   if (!T || !T.BUDGETS.includes(tierBudget)) tierBudget = T ? T.BUDGET : 100;
   const tierData = { values: null, shopCsv: null, live: false };
   const tierCache = {};
-  let tierJob = 0;
+  let tierJob = 0, tierShown = 0; // tierShown: the budget whose list is on screen
+  let tierReady = false; // false while the first live prices load, so the list is drawn once instead of reshuffling
   if (T) {
-    const box = document.getElementById("tierBudgets");
+    const box = document.getElementById("tierBudgets").appendChild(document.createElement("div"));
+    box.className = "tier-pill"; box.style.setProperty("--n", T.BUDGETS.length);
     T.BUDGETS.forEach((b) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -525,56 +452,74 @@
       btn.addEventListener("click", () => {
         tierBudget = b;
         try { localStorage.setItem(BUDGET_KEY, String(b)); } catch (e) {}
-        queueTiers();
+        queueTiers(340); // after the highlight has slid across
       });
       box.appendChild(btn);
     });
   } else document.getElementById("tierBudgets").hidden = true;
-  // The ranking plays thousands of events, so let the page draw first and dim the old list meanwhile.
-  function queueTiers() {
+  // Placeholder rows shaped like the real ones: one number per row, its events. A new budget keeps the shape on screen, so nothing jumps.
+  function skeletonTiers() {
+    const list = document.getElementById("tierList"), rows = [...list.querySelectorAll(".tier-row")].map((r) => r.querySelectorAll(".tier-ev").length);
+    const ev = `<span class="tier-ev"><span class="tier-ic sk"></span><b><i class="sk" style="width:52px"></i><br><i class="sk" style="width:38px"></i></b><span class="tier-x"><i class="sk" style="width:34px"></i></span></span>`;
+    list.innerHTML = `<span class="sk-say">Loading event tiers</span>` + (rows.length ? rows : [2, 2, 2, 3]).map((n, i) =>
+      `<div class="tier-row sk-tile" style="--i:${i}" aria-hidden="true"><div class="tier-crest sk"></div><div class="tier-items">${ev.repeat(n)}</div></div>`).join("");
+  }
+  // The ranking plays thousands of events, so let the page draw first. A new budget shows placeholders; fresher prices just dim the list.
+  function queueTiers(wait = 30) {
     if (!T) return;
     const b = tierBudget, key = `${b}|${tierData.live}`;
     document.querySelectorAll("#tierBudgets button").forEach((btn) => btn.setAttribute("aria-pressed", String(Number(btn.dataset.b) === b)));
+    document.querySelector("#tierBudgets .tier-pill").style.setProperty("--at", T.BUDGETS.indexOf(b)); // slides the highlight
     document.getElementById("tierChip").textContent = `value of $${b} spent`;
     const list = document.getElementById("tierList");
     if (tierCache[key]) return drawTiers(tierCache[key], b, tierData.live);
-    list.classList.add("busy");
-    if (!list.children.length) list.innerHTML = `<span class="tier-empty">Calculating…</span>`;
+    list.setAttribute("aria-busy", "true");
     const job = ++tierJob;
+    if (tierShown !== b) { if (!list.querySelector(".sk-tile")) skeletonTiers(); tierShown = 0; } else list.classList.add("busy");
+    if (!tierReady) return;
     setTimeout(() => {
       if (job !== tierJob) return;
       tierCache[key] = T.rank(tierData.values, tierData.shopCsv, b);
       drawTiers(tierCache[key], b, tierData.live);
-    }, 30);
+    }, wait);
   }
   function drawTiers(list, budget, live) {
+    tierJob++; tierShown = budget; // drops any older ranking still queued
     document.getElementById("tierList").classList.remove("busy");
+    document.getElementById("tierList").removeAttribute("aria-busy");
     const x = (n) => (Math.floor(n * 100 + 1e-9) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "×";
     const usd = (n) => "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     let k = 0; // stagger order, top tier first
+    // Each tier with events is a gold-framed row: its crest, then the events side by side. Spend and pack mix are in the hover text.
+    const icon = (e) => { const p = pages.find((p) => p.href === e.href.split("?")[0]); return p ? `<span class="tier-ic">${nav.icon(p.icon, "")}</span>` : ""; };
     document.getElementById("tierList").innerHTML = T.TIERS.map((t) => {
       const evs = list.filter((e) => e.tier === t.tier);
-      return `<div class="tier-row" data-t="${t.tier}"><div class="tier-badge" aria-label="${t.tier} tier">${t.tier}</div><div class="tier-items">` +
-        (evs.length ? evs.map((e) => `<a class="tier-ev" style="--i:${k++}" href="${esc(e.href)}" title="${esc(e.mix)}"><b>${esc(e.label)}</b><span>${x(e.ratio)} · ${usd(e.spent)} → ${usd(e.value)}</span></a>`).join("")
-          : `<span class="tier-empty">—</span>`) + `</div></div>`;
+      if (!evs.length) return "";
+      return `<div class="tier-row" data-t="${t.tier}"><div class="tier-crest" role="img" aria-label="${t.tier} tier"><img src="images/story/tiers/${t.tier.toLowerCase()}.webp" alt="" width="264" height="330"><b aria-hidden="true">${t.tier}</b></div><div class="tier-items">` +
+        evs.map((e) => `<a class="tier-ev" style="--i:${k++}" href="${esc(e.href)}" title="${usd(e.spent)} → ${usd(e.value)}${e.mix ? " · " + esc(e.mix) : ""}">${icon(e)}<b>${esc(e.label)}</b><span class="tier-x">${(Math.floor(e.ratio * 100 + 1e-9) / 100).toFixed(2)}×</span></a>`).join("") + `</div></div>`;
     }).join("");
     const cut = T.TIERS.filter((t) => t.min > 0).map((t) => `${t.tier} ${x(t.min)}`).join(", ");
     document.getElementById("tierNote").innerHTML =
       `<p><b>Score</b> = value the best $${budget} of packs adds over free rewards ÷ $ spent. Fresh player, default settings, Value Guide prices${live ? "" : " (saved)"}.</p>` +
       `<p><b>Shops:</b> coins/vouchers count at the top 3 items' average value.</p>` +
-      `<p><b>Cut-offs:</b> ${cut}; F below. Unpriced rewards (e.g. Island Decorations) aren't counted. Hover an event for its pack mix.</p>`;
+      `<p><b>Cut-offs:</b> ${cut}; F below. Unpriced rewards (e.g. Island Decorations) aren't counted. Hover an event for its cost, worth and pack mix. Tiers with no events are hidden.</p>`;
   }
   queueTiers();
-  if (T && window.AS) {
+  const showTiers = () => { tierReady = true; queueTiers(); };
+  if (!T || !window.AS) showTiers();
+  else {
+    const late = setTimeout(showTiers, 2500); // slow connection: rank with the saved prices for now
     // Live prices (the Value Guide masterlist), Alchemy's shop, and Finder's packs (the popups tab adds packs like Power Pack 4).
     // The event pages' tier chips use the same KSTiers.live(), so they match this list.
     T.live()
+      .catch(() => ({}))
       .then(({ values, shopCsv, packs }) => {
+        clearTimeout(late);
         const live = !!values;
-        if (!live && !packs) return;
+        if (!live && !packs) { if (!tierReady) showTiers(); return; }
         if (packs) for (const k in tierCache) delete tierCache[k];
         if (live) Object.assign(tierData, { values, shopCsv, live: true });
-        queueTiers();
+        showTiers();
       });
   }
 })();

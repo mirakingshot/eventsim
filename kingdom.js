@@ -146,9 +146,49 @@ ${front}      <path d="M380 556c8 14 10 28 6 44M414 556c4 14 6 28 14 44" stroke-
       <g transform="translate(1180 46)"><rect x="0" y="22" width="44" height="20" fill="#fff6ea"/><rect x="6" y="6" width="9" height="36" fill="#fff6ea"/><rect x="29" y="6" width="9" height="36" fill="#fff6ea"/><path d="M3 7l7-14 7 14zM26 7l7-14 7 14z" fill="#f7a77f"/><path d="M33-7v-8"/><path class="kd-flag" d="M33-15h8l-2 2.5 2 2.5h-8z" fill="#ee6c4d"/></g>
     </g></svg>`;
   }
+  // Storybook look (storybook.css, pages with <body class="story">): the painted banner on the home page,
+  // and its castle behind each event page's title. Replaces the line-art scene; the page's own markup is unchanged.
+  function mountStory(main, board) {
+    const petals = `<span class="st-petals" aria-hidden="true">${"<i></i>".repeat(9)}</span>`;
+    if (document.body.classList.contains("kd-home")) {
+      const head = document.querySelector(".page-head"), hour = new Date().getHours();
+      const day = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+      head.innerHTML = `<span class="st-eyebrow">#1584 · ${day} UTC</span><h1>Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, Governor</h1><p class="st-sub">Know what a pack is worth before you buy it.</p>`;
+      const w = document.createElement("section");
+      w.className = "st-welcome"; w.setAttribute("aria-label", "Welcome");
+      w.innerHTML = `<img src="images/story/banner.webp" srcset="images/story/banner-small.webp 900w, images/story/banner.webp 1670w" sizes="(max-width: 900px) 100vw, 1200px" width="1670" height="942" alt="Mira's KS Value Sim: a red-haired witch in a purple hat resting in a flower meadow, looking out at a castle">${petals}`;
+      if (window.KDBanner) window.KDBanner(w);
+      // Until the painting arrives, its space shimmers and the extras drawn on top of it stay hidden.
+      const pic = w.querySelector("img");
+      if (!pic.complete) { w.classList.add("sk-tile", "is-loading"); ["load", "error"].forEach((n) => pic.addEventListener(n, () => w.classList.remove("sk-tile", "is-loading"), { once: true })); }
+      // Two columns like the Value Guide's dashboard: banner and event calendar on the left, event tiers on the right, shortcuts across the full width below.
+      const top = document.querySelector(".duo-top"), quick = document.querySelector(".hero");
+      const cols = document.createElement("div"), left = document.createElement("div");
+      cols.className = "st-cols"; left.className = "st-main";
+      quick.before(cols);
+      const tierCard = document.getElementById("tierCard"), calCard = document.getElementById("calCard"), right = document.createElement("div");
+      left.append(calCard); right.className = "st-right"; tierCard.classList.add("st-side"); right.append(tierCard); cols.append(left, right, quick); top.remove();
+      // Phones show the banner above the greeting, so it sits outside the columns there.
+      const phone = matchMedia("(max-width: 900px)"), place = () => (phone.matches ? head.after(w) : left.prepend(w));
+      place(); phone.addEventListener("change", place);
+      document.querySelectorAll(".hero h2, .hero > div > p, .hero-kicker").forEach((el) => { el.hidden = true; });
+      const hero = document.querySelector(".hero"); if (hero) { hero.removeAttribute("aria-labelledby"); hero.setAttribute("aria-label", "Simulators"); }
+      return;
+    }
+    const sky = document.createElement("div");
+    sky.className = "kd-sky st-sky"; sky.setAttribute("aria-hidden", "true"); sky.innerHTML = petals;
+    main.prepend(sky);
+    // The picture card ends just above the steps, and grows when "How this event works" is opened.
+    const size = () => sky.style.setProperty("--kd-sky-h", Math.round(board.getBoundingClientRect().top - main.getBoundingClientRect().top - sky.offsetTop) + "px");
+    size();
+    if ("ResizeObserver" in window) { const ro = new ResizeObserver(size); document.querySelectorAll(".page-head, .sub-head").forEach((el) => ro.observe(el)); ro.observe(main); }
+    addEventListener("load", size);
+    if (document.fonts) document.fonts.ready.then(size);
+  }
   function mountSky() {
     const main = document.querySelector("main"), board = document.querySelector(".board");
     if (!main || !board || main.querySelector(".kd-sky")) return;
+    if (document.body.classList.contains("story")) { mountStory(main, board); return; }
     const sky = document.createElement("div");
     sky.className = "kd-sky"; sky.setAttribute("aria-hidden", "true");
     sky.innerHTML = document.body.classList.contains("kd-home") ? skySVG() : hillsSVG();

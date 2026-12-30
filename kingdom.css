@@ -82,6 +82,7 @@ details.how summary { color: var(--kd-primary-ink); font-weight: 600; }
 details.how p { background: rgba(255, 255, 255, .8); padding: 10px 12px; border-radius: 12px; color: var(--ink); }
 .tier-chip { background: #fff; border-color: transparent; color: #7d665a; box-shadow: 0 2px 10px rgba(160, 90, 50, .1); }
 .tier-chip:hover { border-color: var(--kd-primary); color: var(--ink); }
+.tier-chip[hidden] { display: none; } /* no ranking to show */
 .page-head .tabs { background: rgba(255, 255, 255, .85); border-color: transparent; box-shadow: 0 2px 10px rgba(160, 90, 50, .1); }
 .page-head .tabs button[aria-pressed="true"] { background: var(--kd-primary); color: #fff; box-shadow: none; }
 
@@ -229,7 +230,6 @@ input, select { border-radius: 12px; }
 .kd-home .jump-head, .kd-home .jumps { max-width: none; }
 .kd-home .jumps { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 .jump { box-shadow: none; background: var(--pill); border-radius: 14px; }
-.jump .live, .live-chip::before { background: #6dbb5a; }
 .sim-icon, .jump .ji { border-radius: 50% 50% 12px 12px / 40% 40% 12px 12px; } /* arched windows */
 .sec-head h3, .card h3 { font-weight: 500; }
 .home-card { background: linear-gradient(170deg, #fff6e6 0%, #ffe0c2 100%); }
@@ -244,8 +244,6 @@ input, select { border-radius: 12px; }
 :root .ksn { background: #fffaf3; border-right: 1px solid #f6e6d6; view-transition-name: kd-nav; --ksn-accent: var(--kd-primary); --ksn-soft: var(--kd-yellow); --ksn-hover: #fdf1e4; --ksn-ink: var(--kd-ink); --ksn-muted: #a18a7d; --ksn-line: #f1e1d1; --ksn-grad: var(--kd-primary); }
 :root .ksn-brand b { font-weight: 600; }
 :root .ksn-item.on { color: var(--kd-ink); }
-:root .ksn-tile { background: linear-gradient(170deg, #fff6e6 0%, #ffe0c2 100%); border: 0; box-shadow: none; }
-:root .ksn-tile-title { font-weight: 500; }
 :root .ksn-evpop { border-radius: 20px; box-shadow: 0 16px 44px rgba(160, 90, 50, .18); }
 :root .ksn-bell:hover, :root .ksn-bell[aria-expanded="true"] { background: #fff; }
 :root .ksn-badge { background: var(--kd-primary); border-color: #fff6e6; }
@@ -271,7 +269,6 @@ input, select { border-radius: 12px; }
   :root body.ksn-open .ksn-scrim { z-index: 59; background: rgba(64, 39, 31, .35); animation: kd-fade .3s ease; }
   :root .ksn-close { top: 16px; right: 14px; }
   :root .ksn-brand { padding-bottom: 12px; }
-  :root .ksn-tile { padding-bottom: 80px; }
 
   /* calendar: the bell lives in the tab bar; its list opens as a sheet */
   :root .ksn-cal { position: fixed; top: auto; right: 0; bottom: 0; left: 0; width: 0; height: 0; z-index: 58; }
