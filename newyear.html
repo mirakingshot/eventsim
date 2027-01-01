@@ -757,7 +757,7 @@
         <summary><span class="fold-title">Voucher milestones</span><span class="pill-tag" id="msTag"></span></summary>
         <div class="fold-body">
           <div class="table-wrap"><table id="msTbl"></table></div>
-          <p class="note">Counts every Wow Voucher you use over the whole event. The 2027 items are named after their pictures, and aren't priced.</p>
+          <p class="note">Counts every Wow Voucher you use over the whole event. Cosmetics aren't priced.</p>
         </div>
       </details>
 
@@ -1155,7 +1155,7 @@
   function clearGoal() { state.cart = {}; state.prefs = {}; state.custom = {}; state.mode = "budget"; state.budget = null; $("budgetOther").value = ""; state.msGoal = null; update(); }
 
   const msName = (m) => (m.item === NY.COIN ? WC : m.item === NY.VOUCHER ? "Wow Vouchers" : m.item);
-  const msLabel = (m) => (/^\d/.test(m.item) ? (m.qty > 1 ? `${fmt(m.qty)}× ` : "") : fmt(m.qty) + " ") + msName(m);
+  const msLabel = (m) => (m.item !== NY.COIN && m.item !== NY.VOUCHER ? (m.qty > 1 ? `${fmt(m.qty)}× ` : "") : fmt(m.qty) + " ") + msName(m);
   function renderMsPick(base, now) {
     $("msPick").innerHTML = NY.MILESTONES.map((m) => {
       const done = state.used >= m.at, on = state.msGoal === m.at, buy = done || now.used >= m.at ? null : NY.cheapest(base, 0, state.luck, m.at);

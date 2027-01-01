@@ -94,12 +94,12 @@
     points: avg(SNAPS, (s) => s.p * s.points) + avg(CLOVERS, (p, n) => p * n * CLOVER_POINTS),
   };
 
-  // Wow Vouchers used over the whole event → reward. The game doesn't name the 2027 items, so these describe their pictures.
+  // Wow Vouchers used over the whole event → reward.
   const MILESTONES = [
     { at: 5, item: VOUCHER, qty: 2 }, { at: 10, item: COIN, qty: 200 }, { at: 15, item: VOUCHER, qty: 3 }, { at: 20, item: COIN, qty: 300 },
     { at: 25, item: VOUCHER, qty: 5 }, { at: 30, item: COIN, qty: 500 }, { at: 50, item: COIN, qty: 1000 }, { at: 70, item: VOUCHER, qty: 10 },
-    { at: 100, item: "2027 nameplate", qty: 1 }, { at: 150, item: COIN, qty: 2000 }, { at: 200, item: COIN, qty: 5000 },
-    { at: 250, item: "2027 background", qty: 1 }, { at: 400, item: COIN, qty: 10000 }, { at: 720, item: "2027 statue", qty: 10 },
+    { at: 100, item: "2027 Special Nameplate", qty: 1 }, { at: 150, item: COIN, qty: 2000 }, { at: 200, item: COIN, qty: 5000 },
+    { at: 250, item: "2027 Special Chat Skin", qty: 1 }, { at: 400, item: COIN, qty: 10000 }, { at: 720, item: "Island Decoration", qty: 10 },
   ];
 
   // ---------- packs ----------
