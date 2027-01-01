@@ -611,19 +611,14 @@
 </style>
 <style>
   /* ---------- New Year Event ---------- */
-  .uc { position: relative; overflow: hidden; display: flex; align-items: center; gap: 22px; margin: 0 0 24px; padding: 38px 28px 26px; border-radius: 24px; background: #fff3d3; box-shadow: 0 10px 26px rgba(84, 54, 104, .14); color: #582a4a; }
-  .uc::before { content: ""; position: absolute; inset: 0 0 auto; height: 12px; background: repeating-linear-gradient(-45deg, #e2ab45 0 16px, #74409a 16px 32px); }
-  .uc svg { flex: none; width: 76px; height: 76px; }
-  .uc h2 { margin: 0; font-size: 30px; line-height: 1.15; color: #582a4a; }
-  .uc p { margin: 6px 0 0; font-size: 16px; line-height: 1.45; color: #674f68; }
-  @media (max-width: 600px) { .uc { gap: 14px; padding: 30px 18px 20px; } .uc svg { width: 54px; height: 54px; } .uc h2 { font-size: 23px; } .uc p { font-size: 14.5px; } }
   [data-view][hidden] { display: none !important; }
   .extra-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 13.5px; font-weight: 500; }
   .extra-row small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
   .extra-row input { width: 96px; text-align: right; flex: none; }
+  .extra-row input[type="checkbox"] { width: 24px; height: 24px; margin: 6px 0; }
   .ctile .stepper input { flex: 1; width: 0; min-width: 0; padding: 2px; border: 0; background: none; text-align: center; font: inherit; font-size: 13px; font-weight: 600; appearance: textfield; -moz-appearance: textfield; }
   .ctile .stepper input::-webkit-inner-spin-button { display: none; }
-  @media (max-width: 900px) { .ctile .stepper input { font-size: 16px; } } /* smaller text makes iPhones zoom in on tap */
+  @media (max-width: 900px) { .ctile .stepper input { font-size: 16px; padding: 2px 0; } .story .ctile .stepper .ct-max { min-width: 0; padding: 0 8px; margin-left: 2px; } } /* smaller text makes iPhones zoom in on tap */
   .cosm { font-size: 10px; color: var(--muted); font-weight: 500; }
 </style>
 <link rel="stylesheet" href="kingdom.css">
@@ -642,18 +637,14 @@
   <div class="sub-head">
     <h2>Wow Coin planner</h2>
     <span class="tag">7-day event</span>
+    <a class="tier-chip" id="tierChip" href="index.html#tierTitle" hidden></a>
     <details class="how">
       <summary>How this event works</summary>
-      <p>Each match costs 1 Wow Voucher. You open Wow Boxes to fill a 3×3 grid with four-leaf clovers, and two clovers of the same design make a Snap, which pays Wow Points and Wow Coins.
-        Wow Points unlock chests with item rewards. A Bonanza happens when all nine designs are different, all nine are identical, or you get enough Snaps in one match, and it opens the Bounty Gift stage. Wow Coins are spent in the New Year’s Convoy.</p>
+      <p>Each match costs 1 Wow Voucher and ends with up to 8 Snaps. 1 to 7 Snaps pay Wow Coins, from 5 up to 400, and you spend those in the New Year’s Convoy.
+        Snaps and Lucky Clovers also pay 2 Wow Points each, and every 50 points open a Wow Chest with one item reward. 8 Snaps, or a Bonanza (all nine clovers different or all identical), open the Bounty Gift stage. Every voucher you use counts toward the milestones. Free vouchers come from the Daily Free Pack and New Voyage, and the Wow Spree daily missions pay extra Wow Coins for revealing 5, 20, 40 and 70 Lucky Clovers in a day. Playing 20 matches in a day also pays 2 Mythic General Hero Shards, and 35 pays 3 more.</p>
     </details>
   </div>
   <div class="board">
-  <!-- Take this banner (and the .uc styles) out once the event's odds and packs are in. -->
-  <section class="uc" aria-labelledby="ucTitle">
-    <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M18 30v36M58 30v36" stroke="#582a4a" stroke-width="5" stroke-linecap="round"/><path d="M10 67h16M50 67h16" stroke="#582a4a" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="17" r="7" fill="#dd6a3a"/><circle cx="58" cy="17" r="7" fill="#dd6a3a"/><clipPath id="ucBar"><rect x="5" y="26" width="66" height="22" rx="6"/></clipPath><g clip-path="url(#ucBar)"><path d="M5 26h66v22H5z" fill="#fff"/><path d="M-3 48l14-22h12L9 48zM21 48l14-22h12L33 48zM45 48l14-22h12L57 48z" fill="#74409a"/></g><rect x="5" y="26" width="66" height="22" rx="6" fill="none" stroke="#582a4a" stroke-width="3"/></svg>
-    <div><h2 id="ucTitle">Under construction</h2><p>This page will be updated when the event opens.</p></div>
-  </section>
   <nav class="stepper-bar" id="stepBar" aria-label="Steps">
     <button type="button" data-go="1"><span>1</span>Your goal</button>
     <button type="button" data-go="2"><span>2</span>What you have</button>
@@ -661,11 +652,12 @@
   </nav>
 
   <div class="layout">
+
     <section class="panel goal-hero" id="secGoal" data-step="1">
       <div class="hero-head">
         <div>
           <h2>What do you want from the New Year’s Convoy?</h2>
-          <p class="note">Wow Coins buy everything in this shop. Pick how many of each item you'd like, best value first.</p>
+          <p class="note">Pick shop items, a milestone, or both. You'll see the cheapest way to get there.</p>
         </div>
         <div class="rank-wrap">
           <button type="button" class="rank-pill" aria-haspopup="true" aria-describedby="rankPop"><svg class="rank-i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><path d="M8 7.3v4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Best value</button>
@@ -678,51 +670,144 @@
           </div>
         </div>
       </div>
-      <div id="shopGrid" class="cart-grid custom-grid"></div>
-      <div class="cart-total" id="cartTotal" aria-live="polite"></div>
-      <p class="note" id="shopNote"></p>
+      <div class="goal-tabs" role="tablist" aria-label="Kind of goal">
+        <button type="button" role="tab" id="tabShop" aria-controls="paneShop" aria-selected="false">Budget <b id="tabShopN"></b></button>
+        <button type="button" role="tab" id="tabCustom" aria-controls="paneCustom" aria-selected="false">Shop <b id="tabCustomN"></b></button>
+        <button type="button" role="tab" id="tabMs" aria-controls="paneMs" aria-selected="false">Milestone <b id="tabMsN"></b></button>
+      </div>
+      <p class="pane-hint tab-pick" id="tabPick">Pick <b>Budget</b> to tap the items you want and choose a spend, <b>Shop</b> to set exact amounts, or <b>Milestone</b> to aim for a milestone.</p>
+      <div id="paneShop" role="tabpanel" aria-labelledby="tabShop" hidden>
+        <div class="cart-head">
+          <h3 class="sub-step"><span>a</span>Tap the items you'd like</h3>
+        </div>
+        <p class="pane-hint">Best value first, with the cosmetics at the end. Your Wow Coins go to the ones you pick, best value first, up to each item's limit.</p>
+        <div id="cart" class="cart-grid"></div>
+        <button type="button" class="ghost show-all" id="cartMore" hidden></button>
+        <h3 class="sub-step"><span>b</span>Pick a budget</h3>
+        <div class="luck-wrap"><span class="luck-label">Luck</span><div class="luck-seg" id="luckSegGoal" role="group" aria-label="Luck"></div></div>
+        <p class="pane-hint" id="luckNoteGoal" style="margin:6px 0 12px"></p>
+        <p class="pane-hint" id="budgetHint"></p>
+        <div id="budgets" class="budget-list" role="group" aria-label="Budget"></div>
+        <label class="budget-other">Or type an amount <span class="bo-in">$<input type="number" id="budgetOther" min="0" step="1" inputmode="decimal" placeholder="0"></span></label>
+        <div class="cart-total" id="cartTotal"></div>
+        <details class="more-opts">
+          <summary>Where extra Wow Coins go</summary>
+          <select id="shopItem" aria-label="Leftover Wow Coins go on"></select>
+          <p class="note" style="margin-top:6px">After your items. Once that item hits its limit, the rest goes on the next-best items.</p>
+        </details>
+      </div>
+      <div id="paneCustom" role="tabpanel" aria-labelledby="tabCustom" hidden>
+        <p class="pane-hint">Pick exactly how many of each shop item you want. Best value first. The price pill at the top right shows what your picks cost in event packs. Tap it for details.</p>
+        <div class="custom-tools" role="group" aria-label="Shop tools"><button type="button" class="ghost" id="customClear">Clear</button></div>
+        <div id="customGrid" class="cart-grid custom-grid"></div>
+        <div class="cart-total" id="customTotal"></div>
+      </div>
+      <div id="paneMs" role="tabpanel" aria-labelledby="tabMs" hidden>
+        <p class="pane-hint">Using Wow Vouchers unlocks these, and you get every one before it too. Tap one to aim for it. Luck doesn't change the cost.</p>
+        <div class="ms-pick" id="msPick"></div>
+      </div>
+      <p class="note" id="limitNote"></p>
       <div class="row goal-foot">
-        <button type="button" class="ghost" id="clearGoal">Clear goal</button>
+        <button type="button" class="ghost" id="clearGoal2">Clear goal</button>
         <button type="button" class="next-btn" data-go="2">Next: what you have →</button>
       </div>
     </section>
 
+    <aside class="plan-col" data-step="3">
+      <section class="panel answer" id="secPlan">
+        <div class="panel-head"><h2>Your plan</h2><span class="pill-tag" id="runTag"></span></div>
+        <div class="goal-box" id="goalBox" aria-live="polite"></div>
+        <div class="plan-value" id="planValue"></div>
+        <div class="luck-wrap"><span class="luck-label">Luck</span><div class="luck-seg" id="luckSeg" role="group" aria-label="Luck"></div></div>
+        <p class="note" id="luckNote"></p>
+        <div class="kpis mini" id="kpis"></div>
+        <p class="note" id="creditBreak"></p>
+        <p class="note" id="bountyNote"></p>
+      </section>
+      <section class="panel more-panel" id="secMore">
+        <div class="panel-head"><h2>The value of buying more</h2><span class="pill-tag" id="moreTag"></span></div>
+        <p class="more-sum" id="moreSum"></p>
+        <div class="more-list" id="moreList"></div>
+        <p class="note">One more of each event pack still on sale, on top of your plan. Value is what the extra items would cost in regular packs, at the luck you picked.</p>
+      </section>
+    </aside>
+
     <section class="panel have" id="secHave" data-step="2">
       <div class="panel-head"><h2>What you already have</h2><span class="pill-tag" id="haveTag"></span></div>
       <div class="have-grid">
-        <div class="extra-row"><label for="haveCoins">Wow Coins <small>To spend in the New Year’s Convoy</small></label><input type="number" id="haveCoins" min="0" step="1" inputmode="numeric"></div>  
-        <div class="extra-row"><label for="haveVouchers">Wow Vouchers <small>1 voucher plays 1 match</small></label><input type="number" id="haveVouchers" min="0" step="1" inputmode="numeric"></div>  
+        <div class="extra-row"><label for="haveCoins">Wow Coins <small>To spend in the New Year’s Convoy</small></label><input type="number" id="haveCoins" min="0" step="1" inputmode="numeric"></div>
+        <div class="extra-row"><label for="haveVouchers">Wow Vouchers <small>The ones in your bag right now</small></label><input type="number" id="haveVouchers" min="0" step="1" inputmode="numeric"></div>
+        <div class="extra-row"><label for="usedVouchers">Wow Vouchers already used <small>The count under the reward at the top left of the game</small></label><input type="number" id="usedVouchers" min="0" step="1" inputmode="numeric"></div>
+        <div class="extra-row"><label for="daysLeft">Days left, counting today <small>Leave today out if you've claimed its free pack and dailies</small></label><input type="number" id="daysLeft" min="0" max="7" step="1" inputmode="numeric"></div>
+        <div class="extra-row"><label for="ownYear">Year's Renewal <small>$4.99 New Voyage pass · tick it if you've bought it</small></label><input type="checkbox" id="ownYear"></div>
+        <div class="extra-row"><label for="ownIncan">Incandescent Renewal <small>$19.99 New Voyage pass · tick it if you've bought it</small></label><input type="checkbox" id="ownIncan"></div>
+        <div class="extra-row"><label for="pathLeft">New Voyage path vouchers left <small id="pathSub"></small></label><input type="number" id="pathLeft" min="0" step="1" inputmode="numeric"></div>
       </div>
+      <div id="freeRows"></div>
       <div class="row goal-foot">
         <button type="button" class="ghost" data-go="1">← Back</button>
         <button type="button" class="next-btn" data-go="3">See your plan →</button>
       </div>
     </section>
 
-    <aside class="plan-col" data-step="3">
-      <section class="panel answer" id="secPlan">
-        <div class="panel-head"><h2>Your plan</h2></div>
-        <div class="goal-box" id="goalBox" aria-live="polite"></div>
-        <div class="plan-value" id="planValue"></div>
-        <div class="kpis mini" id="kpis"></div>
-        <div class="callout" id="costNote" style="margin:14px 0 0"><b>Pack costs are coming.</b> The clover odds, chests and voucher packs aren't out yet. Once the event opens, this page will show how many Wow Vouchers your goal takes and the cheapest packs to get them. Your picks are saved until then.</div>
-      </section>
-    </aside>
-
     <div class="details-group" data-step="3">
       <p class="details-kicker">The details</p>
+
+      <details class="panel fold" id="secMs">
+        <summary><span class="fold-title">Voucher milestones</span><span class="pill-tag" id="msTag"></span></summary>
+        <div class="fold-body">
+          <div class="table-wrap"><table id="msTbl"></table></div>
+          <p class="note">Counts every Wow Voucher you use over the whole event. The 2027 items are named after their pictures, and aren't priced.</p>
+        </div>
+      </details>
+
+      <details class="panel fold" id="secRound">
+        <summary><span class="fold-title">How a match pays</span><span class="pill-tag" id="roundTag"></span></summary>
+        <div class="fold-body">
+          <div class="table-wrap"><table id="roundTbl"></table></div>
+          <h3>Wow Chest</h3>
+          <div class="table-wrap"><table id="chestTbl"></table></div>
+          <p class="note" id="roundNote"></p>
+        </div>
+      </details>
+
       <details class="panel fold" id="secShop">
         <summary><span class="fold-title">New Year’s Convoy</span><span class="pill-tag" id="shopTag"></span></summary>
         <div class="fold-body">
           <div class="table-wrap"><table id="shopTbl"></table></div>
-          <p class="note" id="priceNote"></p>
+          <p class="note" id="shopNote"></p>
         </div>
       </details>
-      <div class="row" style="justify-content:center;margin-top:18px"><button type="button" class="ghost" data-go="1">← Change goal</button><button type="button" class="ghost" id="reset">Reset all to defaults</button></div>
+
+      <details class="panel fold" id="secGet">
+        <summary><span class="fold-title">What you get</span><span class="pill-tag" id="getTag"></span></summary>
+        <div class="fold-body">
+          <div class="table-wrap"><table id="totalTbl"></table></div>
+          <p class="note">Wow Chest items are averages, so some totals have decimals. "Worth" is what that many items cost in regular packs.</p>
+        </div>
+      </details>
+
+      <details class="panel fold" id="secValue">
+        <summary><span class="fold-title">Price comparison</span><span class="pill-tag" id="valueTag"></span></summary>
+        <div class="fold-body">
+          <p class="note" style="margin:0 0 14px">What everything you get would cost if you bought it through regular packs instead.</p>
+          <div class="kpis" id="valueKpis"></div>
+          <div class="callout" id="goalValue" style="margin:14px 0 0"></div>
+          <h3>By item</h3>
+          <div class="table-wrap"><table id="valueTbl"></table></div>
+          <p class="note" id="valueNote"></p>
+        </div>
+      </details>
+
+      <div class="row" style="justify-content:center;margin-top:18px"><button type="button" class="ghost" data-go="1">← Change goal</button><button class="ghost" id="reset">Reset all to defaults</button></div>
     </div>
   </div>
 
   <footer class="credits">made with love by <a href="https://mirakingshot.github.io/" target="_blank" rel="noopener">Mira [238339221]</a></footer>
+  </div>
+  <div class="wish-pill" id="wishPill" hidden>
+    <button type="button" class="wp-head" id="wpToggle" aria-expanded="false" aria-controls="wpMore"><span class="wp-coin" aria-hidden="true">$</span><span class="wp-txt"><b id="wpMain"></b><small id="wpSub" class="wp-sub" hidden></small></span><span class="wp-chev" aria-hidden="true"></span></button>
+    <div class="wp-more" id="wpMore" hidden></div>
   </div>
 </main>
 
@@ -731,7 +816,15 @@
 <script src="kingdom.js"></script>
 <script src="icons.js"></script>
 <script src="adventurestall.js"></script>
+<script src="alchemy.js"></script>
+<script src="findersfortune.js"></script>
+<script src="mysticdivination.js"></script>
+<script src="treasureraiders.js"></script>
+<script src="voyage.js"></script>
+<script src="buccaneer.js"></script>
+<script src="winterwishes.js"></script>
 <script src="newyear.js"></script>
+<script src="tiers.js"></script>
 <script>
 // One step at a time: goal, what you have, your plan.
 (function () {
@@ -757,113 +850,487 @@
   const fmt = (n, d) => (isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: d == null ? 0 : d }) : "—");
   const usd = (n) => "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const usdItem = (n) => (n >= 1 ? usd(n) : "$" + n.toFixed(4));
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const STORE = "new-year-v1", MAX = 99999;
+  const pct = (x) => (x * 100).toLocaleString(undefined, { maximumFractionDigits: 1 }) + "%";
+  const WC = "Wow Coins";
+  const STORE = "new-year-v1";
+
+  let state = { coins: 0, vouchers: 0, used: 0, days: null, owned: {}, path: null, luck: "typical", cart: {}, prefs: {}, budget: null, mode: "budget", custom: {}, msGoal: null, rest: "" };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || "null");
+    if (saved) {
+      Object.assign(state, saved);
+      if (!saved.custom && Object.keys(saved.cart || {}).length) { state.custom = { ...saved.cart }; state.mode = "custom"; } // picks saved before the event opened
+    }
+  } catch (e) { /* storage unavailable */ }
+  const save = () => { try { state.rest = $("shopItem").value; localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* ignore */ } };
   const whole = (v) => Math.max(0, Math.floor(+v || 0));
+  // The event runs Jan 1–7, 2027 (UTC days). Until someone types a number, the days left follow the date.
+  const END = Date.UTC(2027, 0, 8);
+  const autoDays = () => { const d = Math.ceil((END - Date.now()) / 864e5); return d < 1 ? NY.EVENT_DAYS : Math.min(NY.EVENT_DAYS, d); };
+  const daysLeft = () => (state.days == null ? autoDays() : state.days);
+  const user = () => ({ coins: state.coins, vouchers: state.vouchers, used: state.used, days: daysLeft(), owned: { ...state.owned }, path: state.path });
+  const luck = () => NY.luck(state.luck);
 
-  let state = { cart: {}, coins: 0, vouchers: 0 };
-  try { Object.assign(state, JSON.parse(localStorage.getItem(STORE) || "null") || {}); } catch (e) { /* storage unavailable */ }
-  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* ignore */ } };
-
-  // Saved prices until the live ones load (the Adventure Stall snapshot covers most of this shop).
-  const EXTRA_VALUES = { "Governor Gear Mats Chest": { unit: 0.1728 } };
-  const data = { values: Object.assign({}, AS.VALUES_SNAPSHOT, EXTRA_VALUES), shop: NY.SHOP_SNAPSHOT, liveValues: false, liveShop: false };
-  const perCoin = (s) => { const v = data.values[s.item]; return v && !s.cosmetic ? (v.unit * s.qty) / s.tokens : 0; };
-  const sorted = () => data.shop.slice().sort((a, b) => perCoin(b) - perCoin(a) || a.cosmetic - b.cosmetic);
+  // ---------- values ----------
+  // Saved prices if the live masterlist can't load (the Adventure Stall snapshot covers most of this shop).
+  const EXTRA_VALUES = { "Governor Gear Mats Chest": { unit: 0.1728 }, "3hr General Speed": { unit: 0.314 } };
+  const data = { values: Object.assign({}, AS.VALUES_SNAPSHOT, EXTRA_VALUES), shop: NY.SHOP_SNAPSHOT, live: false, liveShop: false, error: null };
+  const perCredit = (s) => { if (s.cosmetic) return 0; const v = data.values[s.item]; return v ? (v.unit * s.qty) / s.tokens : 0; };
+  const shopSorted = () => data.shop.slice().sort((a, b) => perCredit(b) - perCredit(a) || (a.cosmetic ? 1 : 0) - (b.cosmetic ? 1 : 0));
   const tileColor = (item) => (/truegold/i.test(item) ? "amber" : /speed/i.test(item) ? "green" : /hero|forge|mithril/i.test(item) ? "coral" : "stone");
-
-  // ---------- goal ----------
-  function setPick(s, v) {
-    const n = Math.min(whole(v), s.limit || MAX);
-    if (n) state.cart[s.id] = n; else delete state.cart[s.id];
-    update();
+  const shortItem = (n) => n.replace(/ \(Permanent\)$/, "").replace(/ Chest$/, "").replace(/Mythic General /, "").replace(/^1hr? /, "1h ");
+  const valueOf = (items) => AS.valueItems(items, data.values).total;
+  function mergeMaps(...ms) {
+    const out = new Map();
+    ms.forEach((m) => { for (const [k, v] of m) out.set(k, (out.get(k) || 0) + v); });
+    return out;
   }
+  // Everything a set of purchases gets at the chosen luck: shop items (wishlist first), Wow Chest and milestone items, pack items.
+  function haul(u, cart) {
+    const r = NY.run(u, state.luck);
+    const shop = NY.shopSpend(shopSorted(), r.coins, cart, $("shopItem").value);
+    const packs = NY.packItems(u);
+    return { r, shop, packs, items: mergeMaps(shop.items, r.items, packs) };
+  }
+
+  // ---------- what you have ----------
+  function renderHave(now) {
+    const v = now.vouchers, d = daysLeft();
+    $("freeRows").innerHTML = `<div class="fixed-row"><div>Daily Free Packs <small>${NY.DAILY_FREE} Wow Voucher a day, for the ${d} day${d === 1 ? "" : "s"} left</small></div><b>${fmt(v.free)}</b></div>` +
+      `<div class="fixed-row"><div>New Voyage dailies <small>${NY.DAILY_MISSIONS * (now.doubled ? 2 : 1)} Wow Vouchers a day${now.doubled ? ", doubled by Year's Renewal" : " · Year's Renewal doubles them"}</small></div><b>${fmt(v.missions)}</b></div>` +
+      `<div class="fixed-row"><div>Wow Spree daily missions <small>Lucky Clovers revealed in a day: ${NY.SPREE.map((s) => `${s.clovers} pays ${fmt(s.coins)}`).join(", ")}</small></div><b style="white-space:nowrap">~${fmt(now.spreeCoins)} coins</b></div>` +
+      `<div class="fixed-row"><div>Snap rounds missions <small>Mythic Hero Shards for matches played in a day: ${NY.ROUNDS.map((r) => `${r.matches} pays ${r.qty}`).join(", ")}. Counted with your matches spread evenly, before any packs</small></div><b style="white-space:nowrap">${fmt(now.roundShards)} shards</b></div>`;
+    $("pathSub").textContent = ["Free path " + NY.FREE_PATH, ...NY.PACKS.filter((p) => NY.owns(user(), p)).map((p) => `${p.name} ${p.vouchers}`)].join(" + ") + ". Lower it if you've collected some.";
+    if (document.activeElement !== $("pathLeft")) $("pathLeft").value = v.path;
+    $("haveTag").textContent = `${fmt(state.coins)} coins · ${fmt(v.total)} voucher${v.total === 1 ? "" : "s"}`;
+  }
+
+  // ---------- goal: budget-led ----------
+  function renderCart() {
+    const box = $("cart"); box.innerHTML = "";
+    const list = shopSorted(), SHOW = 6;
+    let rank = 0;
+    list.forEach((s) => {
+      const on = !!state.prefs[s.id], n = state.cart[s.id] || 0;
+      if (!s.cosmetic) rank++;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ctile ptile c-" + tileColor(s.item) + (on ? " picked" : "") + (rank > SHOW && !on && !s.cosmetic ? " extra" : "");
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = `<span class="ct-top"><span class="ct-qty">${fmt(s.qty)}×</span><span class="pt-check">${on ? "✓" : ""}</span></span>` +
+        `<span class="ct-name">${itemIcon(s.item, "ct-ic")}<span>${s.item}${s.cosmetic ? ` <span class="cosm">· cosmetic</span>` : ""}</span></span>` +
+        `<span class="pt-rank">${s.cosmetic ? "Cosmetic" : `#${rank} value`} · ${fmt(s.tokens)} coins</span>` +
+        (on ? `<span class="pt-get${n ? "" : " none"}">${n ? `You get ${fmt(n * s.qty)}${n >= s.limit && s.limit > 1 ? " (max)" : ""}` : state.budget == null ? "Pick a budget" : "Not enough coins"}</span>` : "");
+      b.onclick = () => { if (on) delete state.prefs[s.id]; else state.prefs[s.id] = true; if (state.mode === "custom") { state.mode = "budget"; state.cart = {}; } update(); };
+      box.appendChild(b);
+    });
+    const hidden = box.querySelectorAll(".ctile.extra").length, more = $("cartMore");
+    more.hidden = !hidden && !box.classList.contains("all");
+    more.textContent = box.classList.contains("all") ? "Show fewer items" : `Show all ${list.length} items`;
+  }
+
+  const BUDGETS = [0, 1, 5, 10, 20, 25, 30, 50, 100, 200, 300, 500, 750, 1000];
+  const prefList = () => shopSorted().filter((s) => state.prefs[s.id]);
+  // What a budget gets: the pack mix within it that's worth the most, and how its Wow Coins go on your items.
+  function budgetOutcomes(list, base = user()) {
+    const prefs = prefList(), cart = Object.fromEntries(prefs.map((s) => [s.id, s.limit]));
+    return list.map((B) => {
+      const [pl, h, value] = NY.mixesWithin(base, B).map((m) => { const x = haul(NY.withPlan(base, m), cart); return [m, x, valueOf(x.items)]; }).reduce((a, m) => (m[2] > a[2] + 1e-9 ? m : a));
+      const got = {}; prefs.forEach((s) => { if (h.shop.got[s.id]) got[s.id] = h.shop.got[s.id]; });
+      return { budget: B, price: pl.price, credits: h.r.coins, got, value, plan: pl };
+    });
+  }
+  function renderBudgets() {
+    const prefs = prefList();
+    document.querySelector(".budget-other").style.display = prefs.length ? "" : "none";
+    if (!prefs.length) { $("budgetHint").textContent = "Tap some items above to see what each budget gets you."; $("budgets").innerHTML = ""; return; }
+    const all = budgetOutcomes(BUDGETS), free = all[0], rows = [];
+    all.forEach((o) => {
+      if ((o.budget && rows.length && o.price <= rows[rows.length - 1].price + 1e-9)) return; // nothing more to buy
+      o.ratio = o.price > 0 ? (o.value - free.value) / o.price : null;
+      rows.push(o);
+    });
+    const best = rows.filter((r) => r.ratio).reduce((a, r) => (!a || r.ratio > a.ratio ? r : a), null);
+    const maxR = best ? best.ratio : 1;
+    $("budgetHint").innerHTML = `What each budget gets you at ${luck().label.toLowerCase()} luck, and how much value it adds for every dollar you spend on event packs.`;
+    $("budgets").innerHTML = rows.map((o) => {
+      const gets = prefs.filter((s) => o.got[s.id]).map((s) => `${fmt(o.got[s.id] * s.qty)} ${shortItem(s.item)}`).join(" · ") || "Not enough for your items";
+      const on = state.budget != null && Math.abs(state.budget - o.budget) < 1e-9;
+      return `<button type="button" class="brow" data-b="${o.budget}" aria-pressed="${on}">` +
+        `<span class="b-amt">${o.budget ? "$" + fmt(o.budget) : "Free"}${o.price && Math.abs(o.price - o.budget) > 0.005 ? `<small>spend ${usd(o.price)}</small>` : ""}</span>` +
+        `<span class="b-get">${gets}<small>${fmt(o.credits)} ${WC}</small></span>` +
+        `<span class="b-val">${o.ratio ? `${fmt(o.ratio, 1)}× value${o === best ? '<span class="b-best">best</span>' : ""}<span class="b-bar" style="width:${Math.max(8, Math.round((o.ratio / maxR) * 64))}px"></span>` : `<small>no spend</small>`}</span></button>`;
+    }).join("");
+  }
+  // ---------- goal: exact shop picks ----------
   // The tiles are drawn once per price load, then updated in place so typing in one isn't interrupted.
-  let tiles = [];
-  function drawShop() {
-    const box = $("shopGrid"); box.innerHTML = "";
-    tiles = sorted().map((s, i) => {
+  let tiles = [], drawnFor = null;
+  function setCustom(s, v) {
+    const n = Math.min(whole(v), s.limit);
+    if (n) state.custom[s.id] = n; else delete state.custom[s.id];
+    state.mode = "custom"; state.budget = null; $("budgetOther").value = ""; update();
+  }
+  function drawCustom() {
+    const box = $("customGrid"); box.innerHTML = "";
+    let rank = 0;
+    tiles = shopSorted().map((s) => {
+      if (!s.cosmetic) rank++;
       const t = document.createElement("div");
-      t.innerHTML = `<span class="ct-top"><span class="ct-qty">${fmt(s.qty)}×</span><span class="pt-rank">${s.cosmetic ? "cosmetic" : perCoin(s) ? `#${i + 1} value` : "not priced"}</span></span>` +
-        `<span class="ct-name">${itemIcon(s.item, "ct-ic")}<span>${esc(s.item)}</span></span><span class="ct-cost">${fmt(s.tokens)} coins${s.limit ? ` · up to ${fmt(s.limit)}` : ""}</span>` +
-        `<div class="stepper"><button type="button" aria-label="One fewer ${esc(s.item)}">−</button><input type="number" min="0" max="${s.limit || MAX}" step="1" inputmode="numeric" aria-label="How many ${esc(s.item)}, ${fmt(s.tokens)} coins each"><button type="button" aria-label="One more ${esc(s.item)}">+</button></div>`;
-      const [minus, plus] = t.querySelectorAll("button"), input = t.querySelector("input"), now = () => state.cart[s.id] || 0;
-      minus.onclick = () => setPick(s, now() - 1);
-      plus.onclick = () => setPick(s, now() + 1);
-      input.oninput = () => setPick(s, input.value);
+      t.innerHTML = `<span class="ct-top"><span class="ct-qty">${fmt(s.qty)}×</span><span class="pt-rank">${s.cosmetic ? "cosmetic" : `#${rank} value`}</span></span>` +
+        `<span class="ct-name">${itemIcon(s.item, "ct-ic")}<span>${s.item}</span></span>` +
+        `<span class="ct-cost">${fmt(s.tokens)} coins · ${s.noLimit ? "limit unknown" : `up to ${fmt(s.limit)}`}</span>` +
+        `<div class="stepper"><button type="button" aria-label="One fewer ${s.item}">−</button><input type="number" min="0" max="${s.limit}" step="1" inputmode="numeric" aria-label="How many ${s.item}, ${fmt(s.tokens)} coins each"><button type="button" aria-label="One more ${s.item}">+</button>` +
+        (s.limit > 1 && !s.noLimit ? `<button type="button" class="ct-max" aria-label="Max ${s.item}">Max</button>` : "") + `</div>`;
+      const [minus, plus, max] = t.querySelectorAll("button"), input = t.querySelector("input"), now = () => state.custom[s.id] || 0;
+      minus.onclick = () => setCustom(s, now() - 1);
+      plus.onclick = () => setCustom(s, now() + 1);
+      if (max) max.onclick = () => setCustom(s, s.limit);
+      input.oninput = () => setCustom(s, input.value);
       input.onfocus = () => input.select();
       input.onblur = () => { input.value = now(); };
       box.appendChild(t);
-      return { s, t, minus, plus, input };
+      return { s, t, minus, plus, max, input };
     });
-    $("rankList").innerHTML = sorted().map((s) => {
-      const pc = perCoin(s);
-      return `<li${pc ? "" : ' class="unpriced"'}>${itemIcon(s.item)}<span class="rk-name">${esc(s.item)} (${fmt(s.tokens)})</span><span class="rk-val">${pc ? usd(pc * 1000) : s.cosmetic ? "cosmetic" : "not priced"}</span></li>`;
-    }).join("");
   }
-  function drawPicks() {
-    tiles.forEach(({ s, t, minus, plus, input }) => {
-      const n = state.cart[s.id] || 0;
+  function renderCustom(have) {
+    const key = shopSorted().map((s) => s.id + s.limit).join();
+    if (drawnFor !== key) { drawCustom(); drawnFor = key; }
+    tiles.forEach(({ s, t, minus, plus, max, input }) => {
+      const n = state.custom[s.id] || 0;
       t.className = "ctile c-" + tileColor(s.item) + (n ? " picked" : "");
-      minus.disabled = n <= 0; plus.disabled = n >= (s.limit || MAX);
+      minus.disabled = n <= 0; plus.disabled = n >= s.limit; if (max) max.disabled = n >= s.limit;
       if (document.activeElement !== input || whole(input.value) !== n) input.value = n;
+    });
+    const c = NY.coinsFor(data.shop, state.custom);
+    $("customTotal").innerHTML = c ? `<span>${fmt(c)} ${WC}</span><span>you have ${fmt(have)}</span>` : "";
+  }
+  // Floating pill (top right): what the custom picks cost in event packs. Tap for details.
+  function renderPill(plan, nCart) {
+    const pill = $("wishPill"), on = state.mode === "custom" && plan; // plan: for the shop picks alone
+    pill.hidden = !on;
+    if (!on) return;
+    const main = plan.have >= plan.need ? "Free with what you have" : plan.buy ? `≈ ${usd(plan.buy.price)}` : "Out of reach";
+    $("wpToggle").setAttribute("aria-label", `Your shop picks: ${main}. Tap for details`);
+    if ($("wpMain").textContent !== main) {
+      $("wpMain").textContent = main;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) $("wpMain").animate([{ transform: "scale(1.18)", color: "#f5c35a" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+    }
+    const picks = shopSorted().filter((s) => state.cart[s.id] > 0), buy = plan.have < plan.need && plan.buy;
+    $("wpMore").innerHTML = `<p class="wp-k">Your shop picks</p><ul class="wp-list">` +
+      picks.map((s) => `<li>${itemIcon(s.item)}<span>${fmt(state.cart[s.id] * s.qty)} ${s.item}</span><small>${fmt(state.cart[s.id] * s.tokens)}</small></li>`).join("") + `</ul>` +
+      `<div class="wp-row"><span>Coins needed</span><b>${fmt(plan.need)}</b></div>` +
+      `<div class="wp-row"><span>You have</span><b>${fmt(plan.have)}</b></div>` +
+      (buy ? `<ul class="wp-buy">${buy.add.map((p) => `<li><span>${p.n > 1 ? p.n + "× " : ""}${p.name}</span><span>${usd(p.priceUSD * p.n)}</span></li>`).join("")}</ul>` : "") +
+      `<div class="wp-row wp-tot"><span>Est. cost</span><b>${plan.have >= plan.need ? "Free" : buy ? usd(buy.price) : "Out of reach"}</b></div>` +
+      `<p class="wp-note">${nCart} pick${nCart === 1 ? "" : "s"} · ${luck().label.toLowerCase()} luck. Changes as you pick.</p>`;
+  }
+  // A chosen budget sets how many of each picked item go on the wishlist; custom picks set them directly.
+  function syncBudget() {
+    if (state.mode === "custom") { state.cart = { ...state.custom }; return null; }
+    if (state.budget == null) return null;
+    const o = budgetOutcomes([state.budget])[0];
+    state.cart = { ...o.got };
+    return o.plan;
+  }
+  function renderLuck() {
+    [["luckSeg", "luckNote"], ["luckSegGoal", "luckNoteGoal"]].forEach(([seg, note]) => {
+      $(seg).innerHTML = "";
+      NY.LUCK.forEach((l) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = l.label; b.setAttribute("aria-pressed", String(l.key === state.luck));
+        b.onclick = () => { state.luck = l.key; update(); };
+        $(seg).appendChild(b);
+      });
+      $(note).textContent = luck().note;
     });
   }
 
-  // ---------- plan ----------
-  function update() {
-    const need = NY.coinsFor(data.shop, state.cart), left = Math.max(0, need - state.coins);
-    const v = AS.valueItems(NY.itemsFor(data.shop, state.cart), data.values), picks = NY.picked(sorted(), state.cart);
-    drawPicks();
-    $("cartTotal").innerHTML = need ? `<span>${fmt(need)} Wow Coins</span><span>worth ${usd(v.total)} in regular packs</span>` : "";
-    $("haveTag").textContent = `${fmt(state.coins)} coins · ${fmt(state.vouchers)} voucher${state.vouchers === 1 ? "" : "s"}`;
-    $("goalBox").innerHTML = need
-      ? `<div class="goal-head"><div><div class="goal-kicker">Goal · needs ${fmt(need)} Wow Coins</div><div class="goal-title">${left ? `${fmt(left)} more to win` : "Already covered"}</div></div></div>` +
-        `<ul class="buy-list">${picks.map(({ s, n }) => `<li><span>${fmt(n * s.qty)} ${esc(s.item)}</span><span>${fmt(n * s.tokens)} coins</span></li>`).join("")}</ul>`
-      : `<div class="goal-empty">Pick items under Your goal to see the Wow Coins they take.</div>`;
-    $("planValue").innerHTML = need
-      ? `<div class="pv-top"><div><div class="pv-kicker">Your picks are worth</div><div class="pv-big">${usd(v.total)}</div><div class="pv-kicker">in regular packs</div></div></div>` +
-        `<ul class="pv-items">${v.rows.map((r) => `<li>${itemIcon(r.item)}<span>${fmt(r.qty)} ${esc(r.item)}</span><b>${usd(r.value)}</b></li>`).join("")}` +
-        (v.unpriced.length ? `<li class="pv-none"><span>Not priced, not counted: ${v.unpriced.map((x) => `${fmt(x.qty)} ${esc(x.item)}`).join(", ")}</span></li>` : "") + "</ul>"
-      : "";
-    const kpi = (l, val, sub) => `<div class="kpi"><div class="label">${l}</div><div class="value">${val}</div><div class="sub">${sub}</div></div>`;
-    $("kpis").innerHTML = kpi("Coins needed", fmt(need), "for your picks") + kpi("Coins you have", fmt(state.coins), "to spend in the shop") +
-      kpi("Still to win", fmt(left), left ? "from matches" : need ? "all covered" : "nothing picked yet") + kpi("Wow Vouchers", fmt(state.vouchers), `${fmt(state.vouchers)} match${state.vouchers === 1 ? "" : "es"} to play`);
-    $("shopTbl").innerHTML = `<thead><tr><th>Item</th><th>Coins</th><th>Worth</th><th>Per 1,000</th><th>You want</th></tr></thead><tbody>` + sorted().map((s) => {
-      const val = data.values[s.item], n = state.cart[s.id] || 0, pc = perCoin(s);
-      return `<tr class="${n ? "chosen-shop" : ""}"><td>${itemIcon(s.item)}${esc(s.item)}${s.cosmetic ? ' <span class="cosm">· cosmetic</span>' : ""}</td><td>${fmt(s.tokens)}</td><td>${val ? usdItem(val.unit * s.qty) : "—"}</td><td>${pc ? `<b>${usd(pc * 1000)}</b>` : "—"}</td><td>${n ? `<b>${fmt(n)}×</b>` : "—"}</td></tr>`;
-    }).join("") + "</tbody>";
-    $("shopTag").textContent = `${data.shop.length} items`;
-    save();
+  function fillShop() {
+    const sel = $("shopItem"), prev = sel.value || state.rest;
+    const list = shopSorted().filter((s) => !s.cosmetic);
+    sel.innerHTML = list.map((s, i) => `<option value="${s.id}">${s.item} (${fmt(s.tokens)} coins)${i === 0 ? " · best value" : ""}</option>`).join("");
+    if (list.some((s) => s.id === prev)) sel.value = prev;
+    $("rankList").innerHTML = shopSorted().map((s) => {
+      const pc = perCredit(s);
+      return `<li${pc ? "" : ' class="unpriced"'}>${itemIcon(s.item)}<span class="rk-name">${s.item} (${fmt(s.tokens)})</span>` +
+        `<span class="rk-val">${pc ? usd(pc * 1000) : s.cosmetic ? "cosmetic" : "not priced"}</span></li>`;
+    }).join("");
   }
-  function drawNotes() {
-    const guide = `<a href="${NY.SHOP_PAGE}" target="_blank" rel="noopener">Mira's KS Value Guide</a>`;
-    $("shopNote").textContent = data.shop.some((s) => !s.limit) ? "Purchase limits aren't out yet, so check the shop in game before you count on big amounts." : "";
-    $("priceNote").innerHTML = data.loading ? `Loading the latest prices from ${guide}…`
-      : data.liveShop && data.liveValues ? `Shop prices and item values load live from ${guide}.`
-      : `Couldn't load the live ${data.liveShop ? "item values" : data.liveValues ? "shop prices" : "shop prices or item values"} from ${guide}, so this uses the last saved ones.`;
+  // A price changed in the sheet changes the row's id: move saved picks to the same item at its new price, and drop items that are gone.
+  function keepPicks() {
+    [state.custom, state.prefs, state.cart].forEach((m) => Object.keys(m || {}).forEach((id) => {
+      if (data.shop.some((s) => s.id === id)) return;
+      const [item, qty] = id.split("|"), now = data.shop.find((s) => s.item.toLowerCase() === item && String(s.qty) === qty && !(s.id in m));
+      if (now) m[now.id] = m[id];
+      delete m[id];
+    }));
   }
   async function loadData() {
-    data.loading = true; drawNotes();
     const [values, shop] = await Promise.allSettled([
       ItemValues.load(AS.VALUES_URL, AS.parseValues),
       fetch(NY.SHOPS_URL).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }).then(NY.parseShop),
     ]);
-    if (values.status === "fulfilled" && Object.keys(values.value).length) { data.values = values.value; data.liveValues = true; }
-    if (shop.status === "fulfilled" && shop.value.length) { data.shop = shop.value; data.liveShop = true; }
-    data.loading = false;
-    drawShop(); drawNotes(); update();
+    if (values.status === "fulfilled" && Object.keys(values.value).length) { data.values = values.value; data.live = true; }
+    if (shop.status === "fulfilled" && shop.value.length) { data.shop = shop.value; data.liveShop = true; keepPicks(); }
+    fillShop(); renderRound(); update();
+  }
+
+  // ---------- main ----------
+  function update() {
+    const budgetPlan = syncBudget();
+    const base = user(), need = NY.coinsFor(data.shop, state.cart), now = NY.run(base, state.luck);
+    const ms = NY.MILESTONES.find((m) => m.at === state.msGoal) || null;
+    // The packs for `need` Wow Coins and, with at, that many vouchers used. A budget's own mix is kept if it gets there.
+    const planFor = (need, at) => {
+      if (!need && !at) return null;
+      const covered = now.coins >= need && now.used >= at;
+      const buy = covered ? { price: 0, add: [], vouchers: 0 }
+        : need && budgetPlan && NY.run(NY.withPlan(base, budgetPlan), state.luck).used >= at ? budgetPlan : NY.cheapest(base, need, state.luck, at);
+      return { need, have: now.coins, covered, buy, ms: at ? ms : null, used: now.used, extra: buy ? 0 : NY.extraFor(base, need, state.luck, at) };
+    };
+    const plan = planFor(need, ms ? ms.at : 0);
+    const buying = plan && plan.buy && plan.buy.add.length;
+    const u = buying ? NY.withPlan(base, plan.buy) : base;
+    const h = haul(u, state.cart), r = h.r;
+    const spend = NY.spendUSD(u);
+    const msN = NY.MILESTONES.filter((m) => r.used >= m.at).length, nextMs = NY.MILESTONES.find((m) => r.used < m.at);
+
+    const kpi = (l, v, sub) => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${sub}</div></div>`;
+    $("kpis").innerHTML =
+      kpi(WC, fmt(r.coins), buying ? `${fmt(now.coins)} + ${fmt(r.coins - now.coins)} from goal packs` : "to spend in the shop") +
+      kpi("Matches played", fmt(r.played), `${fmt(r.vouchers.total)} voucher${r.vouchers.total === 1 ? "" : "s"} + ${fmt(r.back)} from milestones`) +
+      kpi("Wow Chests", fmt(r.chests, 1), `on average, ${NY.CHEST_POINTS} Wow Points each`) +
+      kpi("Spend", usd(spend), spend ? "for the goal" : "free to play");
+    $("runTag").textContent = luck().label + " luck";
+    $("creditBreak").textContent = `${WC}: ` + (state.coins ? `${fmt(state.coins)} you have + ` : "") + `${fmt(r.matchCoins)} from matches + ${fmt(r.msCoins)} from milestones + about ${fmt(r.spreeCoins)} from Wow Spree missions, with your matches spread evenly over the days left. ` +
+      `Your Wow Vouchers: ${fmt(r.vouchers.have)} you have + ${fmt(r.vouchers.free)} from Daily Free Packs + ${fmt(r.vouchers.missions)} from New Voyage dailies + ${fmt(r.vouchers.path)} from its path` + (r.vouchers.packs ? ` + ${fmt(r.vouchers.packs)} from packs` : "") + ".";
+    $("bountyNote").innerHTML = `<b>Not counted yet:</b> Bounty Gift prizes, about ${fmt(r.bounty, 1)} on average in this plan. The game lists their odds but not what they pay, so you should end up with a bit more than this.`;
+
+    renderGoal(plan, now);
+    renderCart(); renderBudgets(); renderCustom(now.coins); renderLuck();
+    const nCart = Object.values(state.cart).filter((n) => n > 0).length, custom = state.mode === "custom";
+    $("tabShopN").textContent = (!custom && nCart) || ""; $("tabCustomN").textContent = (custom && nCart) || "";
+    $("tabMsN").textContent = ms ? "1" : "";
+    renderPill(ms ? planFor(need, 0) : plan, nCart);
+    renderMsPick(base, now);
+    renderHave({ ...now, doubled: NY.doubled(base) });
+    renderMilestones(r.used);
+    renderShop(r.coins, h.shop);
+    renderTotals(h.shop.items, r.items, h.packs);
+    $("getTag").textContent = `${h.items.size} item${h.items.size === 1 ? "" : "s"} · worth ${usd(valueOf(h.items))}`;
+    let goalCmp = null;
+    if (buying) goalCmp = { price: plan.buy.price, extra: valueOf(h.items) - valueOf(haul(base, state.cart).items) };
+    renderValue(h.items, spend, goalCmp);
+    renderMore(moreOptions(u));
+    save();
+  }
+
+  function renderGoal(plan, now) {
+    const box = $("goalBox");
+    const need = plan ? plan.need : 0;
+    $("cartTotal").innerHTML = need ? `<span>${fmt(need)} ${WC}</span><span>you have ${fmt(plan.have)}</span>` : "";
+    if (!plan) {
+      box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">Without buying packs</div>` +
+        `<div class="goal-title">${fmt(now.coins)} ${WC} to spend</div></div></div>` +
+        `<div class="goal-empty">Pick items and a budget under Your goal to see the cheapest packs.</div>`;
+      return;
+    }
+    let body;
+    const wants = [need && `${fmt(need)} ${WC}`, plan.ms && `${fmt(plan.ms.at)} Wow Vouchers used`].filter(Boolean).join(" and ");
+    const have = [need && `${fmt(plan.have)} ${WC}`, plan.ms && `${fmt(plan.used)} Wow Vouchers used by the end`].filter(Boolean).join(" and ");
+    if (plan.covered) body = `<div class="goal-line"><span class="ok">✓ Already covered</span> with your ${have}. Nothing more to buy.</div>`;
+    else if (!plan.buy) body = `<div class="goal-line">Out of reach with the event packs: even all of them leave you short of ${wants}${need ? ` at ${luck().label.toLowerCase()} luck` : ""}.</div>` +
+      (isFinite(plan.extra) ? `<div class="note">With every event pack you'd need about <b>${fmt(plan.extra)} more Wow Vouchers</b> from other places.</div>` : "");
+    else {
+      const days = Math.max(...plan.buy.add.map((p) => (p.once ? 1 : Math.ceil(p.n / p.perDay))));
+      const owned = NY.PACKS.filter((p) => NY.owns(user(), p)).map((p) => KSNav.ownedRow(p.name, usd(p.priceUSD))).join("");
+      body = `<ul class="buy-list">${owned}${plan.buy.add.map((p) => `<li><span>${p.n > 1 ? p.n + "× " : ""}${p.name} <small class="note">· ${p.once ? "New Voyage" : `${p.perDay} a day`}</small></span><span>${usd(p.priceUSD * p.n)}</span></li>`).join("")}</ul>
+      <div class="goal-total"><span>To buy</span><b>${usd(plan.buy.price)}</b></div>
+      <div class="note">These packs add ${fmt(plan.buy.vouchers)} Wow Vouchers${plan.buy.add.some((p) => p.doublesDaily) ? ", doubled dailies included" : ""}.${days > 1 ? ` Voucher packs have a daily limit, so this takes ${days} days of buying.` : ""}</div>`;
+    }
+    const title = [need && (state.mode === "custom" ? "Your shop picks" : state.budget != null ? `Your items on a ${state.budget ? usd(state.budget) : "free"} budget` : "Shop wishlist"), plan.ms && `${fmt(plan.ms.at)} voucher milestone`].filter(Boolean).join(" + ");
+    const why = plan.ms ? `<div style="margin:-4px 0 8px"><div class="goal-sub"><span>Milestone: ${msLabel(plan.ms)}</span><span>${fmt(plan.ms.at)} used</span></div></div>` : "";
+    box.innerHTML = `<div class="goal-head"><div><div class="goal-kicker">Goal · needs ${wants}</div><div class="goal-title">${title}</div></div><button class="ghost" type="button" id="clearGoal">Clear</button></div>${why}${body}`;
+    $("clearGoal").onclick = clearGoal;
+  }
+  function clearGoal() { state.cart = {}; state.prefs = {}; state.custom = {}; state.mode = "budget"; state.budget = null; $("budgetOther").value = ""; state.msGoal = null; update(); }
+
+  const msName = (m) => (m.item === NY.COIN ? WC : m.item === NY.VOUCHER ? "Wow Vouchers" : m.item);
+  const msLabel = (m) => (/^\d/.test(m.item) ? (m.qty > 1 ? `${fmt(m.qty)}× ` : "") : fmt(m.qty) + " ") + msName(m);
+  function renderMsPick(base, now) {
+    $("msPick").innerHTML = NY.MILESTONES.map((m) => {
+      const done = state.used >= m.at, on = state.msGoal === m.at, buy = done || now.used >= m.at ? null : NY.cheapest(base, 0, state.luck, m.at);
+      return `<button type="button" class="ms-chip${done ? " reached" : ""}" data-ms="${m.at}" aria-pressed="${on}"${done && !on ? " disabled" : ""}>` +
+        `<span class="mc-top">${itemIcon(m.item)}${msLabel(m)}</span><small>${fmt(m.at)} vouchers used</small>` +
+        `<span class="mc-cost">${done ? "Reached" : now.used >= m.at ? "Free with what you have" : buy ? `${usd(buy.price)} in packs` : "Out of reach"}</span></button>`;
+    }).join("");
+  }
+  function renderMilestones(used) {
+    let reached = 0;
+    $("msTbl").innerHTML = `<thead><tr><th>Vouchers used</th><th class="l">Reward</th><th>Status</th></tr></thead><tbody>` +
+      NY.MILESTONES.map((m) => {
+        const ok = used >= m.at; if (ok) reached++;
+        return `<tr class="${state.msGoal === m.at ? "goal" : ok ? "reached" : ""}"><td>${fmt(m.at)}</td><td class="l">${msLabel(m)}</td><td>${ok ? '<span class="covered">Reached</span>' : `${fmt(m.at - used)} more`}</td></tr>`;
+      }).join("") + "</tbody>";
+    $("msTag").textContent = `${reached} of ${NY.MILESTONES.length} reached`;
+  }
+
+  const odds = (p) => (p * 100).toLocaleString(undefined, { maximumFractionDigits: 3 }) + "%";
+  function renderRound() {
+    $("roundTbl").innerHTML = `<thead><tr><th>Match</th><th>Chance</th><th>${WC}</th><th>Wow Points</th></tr></thead><tbody>` +
+      NY.SNAPS.map((s) => `<tr><td>${s.label}</td><td>${odds(s.p)}</td><td>${s.bounty ? "Bounty Gift" : `<b>${fmt(s.coins)}</b>`}</td><td>${s.points}</td></tr>`).join("") + "</tbody>";
+    $("chestTbl").innerHTML = `<thead><tr><th>Item</th><th>Qty</th><th>Chance</th><th>Worth</th></tr></thead><tbody>` +
+      NY.CHEST.map((c) => { const v = data.values[c.item]; return `<tr><td>${itemIcon(c.item)}${c.item}</td><td>${c.qty}</td><td>${odds(c.p)}</td><td>${v ? usd(v.unit * c.qty) : "—"}</td></tr>`; }).join("") + "</tbody>";
+    $("roundTag").textContent = `about ${fmt(NY.AVERAGE.coins)} coins a match`;
+    const chest = valueOf(new Map(NY.CHEST.map((c) => [c.item, c.qty * c.p])));
+    $("roundNote").innerHTML = `A match pays about ${fmt(NY.AVERAGE.coins)} ${WC} and ${fmt(NY.AVERAGE.points, 1)} Wow Points on average, with Lucky Clovers (2 points each) counted in. That opens a Wow Chest about every ${fmt(NY.CHEST_POINTS / NY.AVERAGE.points, 1)} matches, and a chest is worth about ${usd(chest)}. ` +
+      `About 1 match in ${fmt(1 / NY.AVERAGE.bounty)} opens the Bounty Gift stage: ${NY.BOUNTY.map((b) => `${odds(b.p)} for ${b.label}`).join(", ")}.`;
+  }
+
+  function renderShop(credits, shop) {
+    const chosen = $("shopItem").value;
+    $("shopTbl").innerHTML = `<thead><tr><th>Item</th><th>Coins</th><th>Limit</th><th>Worth</th><th>Per 1,000</th><th>You buy</th></tr></thead><tbody>` +
+      shopSorted().map((s) => {
+        const v = data.values[s.item];
+        const n = shop.got[s.id] || 0, want = state.cart[s.id] || 0;
+        return `<tr class="${want || s.id === chosen ? "chosen-shop" : ""}"><td>${itemIcon(s.item)}${s.item}${s.cosmetic ? ` <span class="cosm">· cosmetic</span>` : ""}${want ? '<span class="tag">wishlist</span>' : ""}</td><td>${fmt(s.tokens)}</td><td>${s.noLimit ? "?" : fmt(s.limit)}</td>` +
+          `<td>${v ? usdItem(v.unit * s.qty) : "—"}</td><td>${v && !s.cosmetic ? `<b>${usd(perCredit(s) * 1000)}</b>` : "—"}</td><td>${n ? `<b>${fmt(n)}×</b>${n >= s.limit ? ' <span class="covered">max</span>' : ""}` : "—"}</td></tr>`;
+      }).join("") + "</tbody>";
+    $("shopTag").textContent = `${fmt(credits)} ${WC}`;
+    $("shopNote").innerHTML = (shop.short ? `<b>${fmt(shop.short)} wishlist purchase${shop.short > 1 ? "s" : ""} not covered</b> by your ${fmt(credits)} ${WC}. ` : "") +
+      (shop.left ? `${fmt(shop.left)} ${WC} left over. ` : "") +
+      `Ranked by regular-pack value per Wow Coin. ` + (data.liveShop ? `Shop prices load live from <a href="${NY.SHOP_PAGE}" target="_blank" rel="noopener">Mira's KS Value Guide</a>.` : "Couldn't load the live shop prices, so this uses the last saved ones.");
+    $("limitNote").textContent = data.shop.some((s) => s.assumed) ? "Purchase limits aren't confirmed yet. These are from the Christmas shop, and the items it didn't have show no limit, so check them in game." : "";
+  }
+
+  function renderTotals(shop, board, packs) {
+    const ids = [...new Set([...shop.keys(), ...board.keys(), ...packs.keys()])];
+    const tot = (id) => (shop.get(id) || 0) + (board.get(id) || 0) + (packs.get(id) || 0);
+    ids.sort((a, b) => tot(b) - tot(a));
+    const c = (v) => `<td>${v ? fmt(v, v < 10 ? 1 : 0) : "—"}</td>`;
+    const worth = (id) => { const v = data.values[id]; return v ? usd(v.unit * tot(id)) : "—"; };
+    $("totalTbl").innerHTML = `<thead><tr><th>Item</th><th>Shop</th><th>Matches</th><th>Packs</th><th>Total</th><th>Worth</th></tr></thead><tbody>` +
+      (ids.length ? ids.map((id) => `<tr><td>${itemIcon(id)}${id}</td>${c(shop.get(id))}${c(board.get(id))}${c(packs.get(id))}<td><b>${fmt(tot(id), tot(id) < 10 ? 1 : 0)}</b></td><td>${worth(id)}</td></tr>`).join("")
+        : `<tr><td colspan="6" class="note">Nothing yet.</td></tr>`) + "</tbody>";
+  }
+
+  // The worth of everything in the plan, shown right in Your plan.
+  function renderPlanValue(v, pay, ratio, goalCmp) {
+    $("wpSub").hidden = ratio == null; $("wpSub").textContent = ratio == null ? "" : `${fmt(ratio, 1)}× value`;
+    const gain = goalCmp ? goalCmp.extra : 0, top = Math.max(gain, pay, 0.01);
+    const w = (x) => `${Math.round((x / top) * 100)}%`;
+    const shown = v.rows.slice(0, 5);
+    $("planValue").innerHTML =
+      `<div class="pv-top"><div><div class="pv-kicker">Everything you get is worth</div><div class="pv-big">${usd(v.total)}</div><div class="pv-kicker">in regular packs</div></div>` +
+      (ratio == null ? `<div class="pv-ratio">Free<small>nothing spent</small></div>` : `<div class="pv-ratio${ratio < 1 ? " low" : ""}">${fmt(ratio, 1)}×<small>value from packs</small></div>`) + `</div>` +
+      (pay > 0 ? `<div class="pv-bars"><span>You pay</span><i style="width:${w(pay)}"></i><b>${usd(pay)}</b><span>Packs add</span><i class="worth" style="width:${w(gain)}"></i><b>${usd(gain)}</b></div>` : "") +
+      `<ul class="pv-items">${shown.map((r) => `<li>${itemIcon(r.item)}<span>${fmt(r.qty, r.qty < 10 ? 1 : 0)} ${r.item}</span><b>${usd(r.value)}</b></li>`).join("")}` +
+      (v.rows.length > shown.length ? `<li class="pv-none"><span>+ ${v.rows.length - shown.length} more worth ${usd(v.rows.slice(5).reduce((a, r) => a + r.value, 0))}</span></li>` : "") +
+      (v.unpriced.length ? `<li class="pv-none"><span>Not priced, not counted: ${v.unpriced.map((x) => `${fmt(x.qty)} ${x.item}`).join(", ")}</span></li>` : "") + `</ul>`;
+  }
+  // The value of buying more: what each pack not in the plan would add.
+  const verdict = (r) => (r >= 2 ? ["v-great", "Great value"] : r >= 1.3 ? ["v-good", "Good value"] : r >= 1 ? ["v-even", "About break-even"] : ["v-poor", "Not worth it"]);
+  function renderMore(opts) {
+    opts.forEach((o) => (o.ratio = o.price > 0 ? Math.max(0, o.extra) / o.price : 0));
+    opts.sort((a, b) => b.ratio - a.ratio || a.price - b.price);
+    const best = opts[0], maxR = Math.max(2, ...opts.map((o) => o.ratio));
+    $("moreTag").textContent = best ? `Best next: ${fmt(best.ratio, 1)}×` : "Nothing left";
+    $("moreSum").innerHTML = !best ? "Every event pack is already in your plan, so there's nothing more to buy."
+      : best.ratio >= 1.3 ? `Buying more is still worth it. The best next buy is <b>${best.name}</b> for ${usd(best.price)}: it adds <b>${usd(best.extra)}</b> of value (${fmt(best.ratio, 1)}× what it costs).`
+      : best.ratio >= 1 ? `Buying more is about break-even now. The best next buy, <b>${best.name}</b> for ${usd(best.price)}, adds ${usd(best.extra)} of value.`
+      : `Buying more isn't worth it now. Even the best next buy, <b>${best.name}</b> for ${usd(best.price)}, adds only ${usd(Math.max(0, best.extra))} of value.`;
+    $("moreList").innerHTML = opts.map((o) => {
+      const [cls, word] = verdict(o.ratio);
+      return `<div class="mrow ${cls}"><span class="m-name">${o.name}<span class="verdict">${word}</span><small>${usd(o.price)} · ${o.sub}</small></span>` +
+        `<span class="m-val">+${usd(Math.max(0, o.extra))}<small>${fmt(o.ratio, 1)}× its price</small></span>` +
+        `<span class="m-bar"><i style="width:${Math.min(100, Math.round((o.ratio / maxR) * 100))}%"></i></span></div>`;
+    }).join("");
+  }
+  function moreOptions(u) {
+    const now = valueOf(haul(u, state.cart).items);
+    return NY.PACKS.filter((p) => NY.left(u, p) > 0).map((p) => ({
+      name: (NY.count(u, p) ? "Another " : "") + p.name, price: p.priceUSD, extra: valueOf(haul(NY.withPlan(u, { add: [{ key: p.key, n: 1 }] }), state.cart).items) - now,
+      sub: `+${fmt(p.vouchers + (p.doublesDaily ? NY.DAILY_MISSIONS * daysLeft() : 0))} Wow Vouchers${p.doublesDaily ? " with doubled dailies" : ""}, plus ${p.once ? `items · ${p.cosmetic}` : `${fmt(p.items[0][1])} Gems · ${NY.left(u, p)} left`}`,
+    }));
+  }
+  function renderValue(items, spend, goalCmp) {
+    const v = AS.valueItems(items, data.values);
+    const ratio = spend > 0 && goalCmp ? goalCmp.extra / spend : null; // what the packs add, not the free rewards
+    const kpi = (l, val, sub) => `<div class="kpi"><div class="label">${l}</div><div class="value">${val}</div><div class="sub">${sub}</div></div>`;
+    $("valueKpis").innerHTML =
+      kpi("Worth in regular packs", usd(v.total), "what these items cost in normal packs") +
+      kpi("You spend", usd(spend), spend > 0 ? "on event packs" : "free to play") +
+      kpi("Value", ratio == null ? "Free" : `${fmt(ratio, 1)}×`, ratio == null ? "nothing spent" : `your packs add ${usd(goalCmp.extra)}`);
+    renderPlanValue(v, spend, ratio, goalCmp);
+    $("valueTag").textContent = ratio == null ? `Worth ${usd(v.total)} · free` : `Worth ${usd(v.total)} · packs add ${fmt(ratio, 1)}× their price`;
+    $("goalValue").innerHTML = goalCmp ? `The goal's packs cost <b>${usd(goalCmp.price)}</b> and add items worth <b>${usd(goalCmp.extra)}</b> in regular packs` +
+      (goalCmp.price > 0 ? ` (${fmt(goalCmp.extra / goalCmp.price, 1)}× what you pay).` : ".") : "";
+    $("goalValue").style.display = goalCmp ? "" : "none";
+    $("valueTbl").innerHTML = `<thead><tr><th>Item</th><th>Qty</th><th>Regular price each</th><th>Worth</th></tr></thead><tbody>` +
+      (v.rows.length ? v.rows.map((x) => `<tr><td>${itemIcon(x.item)}${x.item}</td><td>${fmt(x.qty, x.qty < 10 ? 1 : 0)}</td><td>${usdItem(x.unit)}</td><td><b>${usd(x.value)}</b></td></tr>`).join("")
+        : `<tr><td colspan="4" class="note">Nothing yet.</td></tr>`) + "</tbody>";
+    $("valueNote").innerHTML = (v.unpriced.length ? `Not priced on the masterlist, so not counted: ${v.unpriced.map((x) => `${fmt(x.qty)} ${x.item}`).join(", ")}. ` : "") +
+      `Wow Vouchers and ${WC} themselves aren't counted; their worth is the items they get you. VIP XP, resource chests and crates in the packs, cosmetics, the other daily rewards Year's Renewal doubles, and Bounty Gift prizes aren't counted either. New Voyage paths are assumed fully collected. ` +
+      (data.live ? `Prices load live from <a href="${AS.VALUES_PAGE}" target="_blank" rel="noopener">Mira's KS Value Guide masterlist</a>.`
+        : `Couldn't load the live <a href="${AS.VALUES_PAGE}" target="_blank" rel="noopener">masterlist</a>, so these are saved prices.`);
   }
 
   // ---------- wiring ----------
-  [["haveCoins", "coins"], ["haveVouchers", "vouchers"]].forEach(([id, key]) => {
+  [["haveCoins", "coins"], ["haveVouchers", "vouchers"], ["usedVouchers", "used"]].forEach(([id, key]) => {
     $(id).value = state[key];
     $(id).addEventListener("input", () => { state[key] = whole($(id).value); update(); });
   });
+  [["ownYear", "year"], ["ownIncan", "incan"]].forEach(([id, key]) => {
+    $(id).checked = !!state.owned[key];
+    $(id).addEventListener("change", () => { if ($(id).checked) state.owned[key] = true; else delete state.owned[key]; state.path = null; update(); });
+  });
+  $("pathLeft").addEventListener("input", () => { const v = $("pathLeft").value; state.path = v === "" ? null : Math.min(NY.pathMax(user()), whole(v)); update(); });
+  $("pathLeft").addEventListener("blur", update);
+  $("daysLeft").value = daysLeft();
+  $("daysLeft").addEventListener("input", () => { const v = $("daysLeft").value; state.days = v === "" ? null : Math.min(NY.EVENT_DAYS, whole(v)); update(); });
+  $("daysLeft").addEventListener("blur", () => { $("daysLeft").value = daysLeft(); });
   $("rankMore").href = NY.SHOP_PAGE;
-  $("clearGoal").addEventListener("click", () => { state.cart = {}; update(); });
+  $("shopItem").addEventListener("change", update);
+  $("clearGoal2").addEventListener("click", clearGoal);
+  $("customClear").addEventListener("click", () => { state.custom = {}; update(); });
+  $("cartMore").addEventListener("click", () => { $("cart").classList.toggle("all"); renderCart(); });
+  $("budgets").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-b]"); if (!b) return;
+    const v = +b.dataset.b; state.mode = "budget"; state.budget = state.budget === v ? null : v; $("budgetOther").value = "";
+    if (state.budget == null) state.cart = {};
+    update();
+  });
+  $("budgetOther").addEventListener("input", () => {
+    const v = parseFloat($("budgetOther").value);
+    state.mode = "budget"; state.budget = isFinite(v) && v >= 0 ? v : null; if (state.budget == null) state.cart = {};
+    update();
+  });
+  // Goal tabs: shop items by budget, exact shop picks, or a milestone.
+  function showTab(k) {
+    $("tabPick").hidden = true;
+    [["shop", "tabShop", "paneShop"], ["custom", "tabCustom", "paneCustom"], ["ms", "tabMs", "paneMs"]].forEach(([key, tab, pane]) => {
+      $(tab).setAttribute("aria-selected", String(key === k)); $(pane).hidden = key !== k;
+    });
+  }
+  $("tabShop").onclick = () => showTab("shop");
+  $("tabCustom").onclick = () => showTab("custom");
+  $("tabMs").onclick = () => showTab("ms");
+  $("msPick").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ms]"); if (!b) return;
+    const v = +b.dataset.ms; state.msGoal = state.msGoal === v ? null : v; update();
+    $("msPick").querySelector(`[data-ms="${v}"]`).focus({ preventScroll: true });
+  });
+  if (state.mode === "custom" && Object.keys(state.custom || {}).length) showTab("custom");
+  if (state.msGoal && $("tabPick").hidden === false && !Object.values(state.cart || {}).some((n) => n > 0)) showTab("ms");
+  if (!$("tabPick").hidden && (Object.keys(state.prefs || {}).length || state.budget != null)) showTab("shop");
+  $("wpToggle").onclick = (e) => { e.stopPropagation(); const o = $("wpMore").hidden; $("wpMore").hidden = !o; $("wpToggle").setAttribute("aria-expanded", String(o)); };
+  document.addEventListener("click", (e) => { if (!$("wpMore").hidden && !$("wishPill").contains(e.target)) { $("wpMore").hidden = true; $("wpToggle").setAttribute("aria-expanded", "false"); } });
   $("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } location.reload(); });
-  drawShop(); update(); loadData();
+
+  fillShop();
+  renderRound();
+  update();
+  const loaded = loadData();
+  if (window.KSTiers) KSTiers.chip($("tierChip"), "newyear.html", loaded); // live prices once the page's data is in
 })();
 </script>
 </body>

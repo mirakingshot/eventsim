@@ -415,7 +415,7 @@
   function parseShop(csv) {
     return parseCSV(csv)
       .filter((r) => (r.reoccuring || r.recurring || r.reoccurring || "").trim().toLowerCase() === EVENT_NAME.toLowerCase() && r.item)
-      .map((r) => ({ item: r.item, tokens: money(r.tokens), qty: money(r.qty) > 0 ? money(r.qty) : 1, limit: money(r.limit) > 0 ? money(r.limit) : shopLimit(r.item) }))
+      .map((r) => ({ item: r.item, tokens: money(r.tokens), qty: money(r.qty) > 0 ? money(r.qty) : 1, limit: money(r.limits || r.limit) > 0 ? money(r.limits || r.limit) : shopLimit(r.item) }))
       .filter((r) => r.tokens > 0);
   }
 

@@ -40,8 +40,8 @@
     {
       href: "newyear.html", label: "New Year Event", icon: "burst",
       seasonal: "New Year Event", // one-time seasonal event
-      blurb: "Pick the New Year’s Convoy items you want and see the Wow Coins they take and what they're worth.",
-      tags: ["Shop wishlist", "Live prices"],
+      blurb: "Pick the New Year’s Convoy items you want and see the cheapest Wow Voucher packs to get there, with your luck.",
+      tags: ["Shop wishlist", "Match odds", "Pack planner"],
     },
     {
       href: "luckycabin.html", label: "Lucky Cabin", icon: "clover",
