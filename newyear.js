@@ -40,8 +40,8 @@
   };
   // Saved 2027-01-01.
   const SHOP_SNAPSHOT = [
-    ["Lucky Hero Gear Chest", 22, 1, 25], ["City Skin", 45000, 1, 1], ["Truegold", 13, 1, 1600], ["Mithril", 800, 1, 30], ["Mythic General Hero Shard", 100, 1, 100],
-    ["Lucky Hero Gear Chest", 33, 1, 600], ["Forgehammer", 33, 1, 600], ["General Master Emblem", 70, 1, 260], ["Masters Manuscript", 110, 100, 260], ["Elite Spices", 70, 1, 200],
+    ["Lucky Hero Gear Chest", 22, 1, 175], ["City Skin", 45000, 1, 1], ["Truegold", 13, 1, 1600], ["Mithril", 800, 1, 30], ["Mythic General Hero Shard", 100, 1, 100],
+    ["Lucky Hero Gear Chest", 33, 1, 600], ["Forgehammer", 33, 1, 600], ["General Master Emblem", 70, 1, 260], ["Masters Manuscript", 110, 100, 200], ["Elite Spices", 70, 1, 200],
     ["Governor Gear Mats Chest", 33, 1, 600], ["Artisans Vision", 13, 1, 1600], ["Charm Design", 14, 1, 1300], ["Charm Guide", 14, 1, 1300], ["1hr General Speed", 15, 1, 1200],
     ["1h Training Speed", 18, 1, 9999], ["Island Decoration", 2500, 1, 48],
   ].map(([item, tokens, qty, limit]) => entry(item, tokens, qty, limit));
@@ -190,8 +190,8 @@
     return Math.round(r * spreeDay(q + 1) + (days - r) * spreeDay(q));
   }
 
-  // Play this many matches in a day → shards. Separate missions, so a 35-match day pays both.
-  const ROUNDS = [{ matches: 20, qty: 2 }, { matches: 35, qty: 3 }], ROUND_ITEM = "Mythic General Hero Shard";
+  // Play this many matches in a day → shards. Separate missions, so a 35-match day pays all of them.
+  const ROUNDS = [{ matches: 5, qty: 1 }, { matches: 20, qty: 2 }, { matches: 35, qty: 3 }], ROUND_ITEM = "Mythic General Hero Shard";
   // Shards from n matches spread evenly over the days left.
   function roundShards(n, days) {
     if (!days) return 0;
