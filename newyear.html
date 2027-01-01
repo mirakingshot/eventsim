@@ -641,7 +641,7 @@
     <details class="how">
       <summary>How this event works</summary>
       <p>Each match costs 1 Wow Voucher and ends with up to 8 Snaps. 1 to 7 Snaps pay Wow Coins, from 5 up to 400, and you spend those in the New Year’s Convoy.
-        Snaps and Lucky Clovers also pay 2 Wow Points each, and every 50 points open a Wow Chest with one item reward. 8 Snaps, or a Bonanza (all nine clovers different or all identical), open the Bounty Gift stage. Every voucher you use counts toward the milestones. Free vouchers come from the Daily Free Pack and New Voyage, and the Wow Spree daily missions pay extra Wow Coins for revealing 5, 20, 40 and 70 Lucky Clovers in a day. Playing 5 matches in a day also pays 1 Mythic General Hero Shard, 20 pays 2 more, and 35 another 3.</p>
+        Snaps and Lucky Clovers also pay 2 Wow Points each, and every 50 points open a Wow Chest with one item reward. 8 Snaps, or a Bonanza (all nine clovers different or all identical), open the Bounty Gift stage, which pays 3,000, 2,000 or 1,000 Wow Coins. Every voucher you use counts toward the milestones. Free vouchers come from the Daily Free Pack and New Voyage, and the Wow Spree daily missions pay extra Wow Coins for revealing 5, 20, 40 and 70 Lucky Clovers in a day. Playing 5 matches in a day also pays 1 Mythic General Hero Shard, 20 pays 2 more, 35 another 3, and 60 another 4.</p>
     </details>
   </div>
   <div class="board">
@@ -1103,7 +1103,7 @@
     $("runTag").textContent = luck().label + " luck";
     $("creditBreak").textContent = `${WC}: ` + (state.coins ? `${fmt(state.coins)} you have + ` : "") + `${fmt(r.matchCoins)} from matches + ${fmt(r.msCoins)} from milestones + about ${fmt(r.spreeCoins)} from Wow Spree missions, with your matches spread evenly over the days left. ` +
       `Your Wow Vouchers: ${fmt(r.vouchers.have)} you have + ${fmt(r.vouchers.free)} from Daily Free Packs + ${fmt(r.vouchers.missions)} from New Voyage dailies + ${fmt(r.vouchers.path)} from its path` + (r.vouchers.packs ? ` + ${fmt(r.vouchers.packs)} from packs` : "") + ".";
-    $("bountyNote").innerHTML = `<b>Not counted yet:</b> Bounty Gift prizes, about ${fmt(r.bounty, 1)} on average in this plan. The game lists their odds but not what they pay, so you should end up with a bit more than this.`;
+    $("bountyNote").innerHTML = `<b>Bounty Gifts</b> are counted in the coins from matches. Expect about ${fmt(r.bounty, 1)} on average in this plan, each worth 1,000 to 3,000 ${WC}. They're rare, so they're a big part of being lucky or unlucky.`;
 
     renderGoal(plan, now);
     renderCart(); renderBudgets(); renderCustom(now.coins); renderLuck();
@@ -1183,7 +1183,7 @@
     $("roundTag").textContent = `about ${fmt(NY.AVERAGE.coins)} coins a match`;
     const chest = valueOf(new Map(NY.CHEST.map((c) => [c.item, c.qty * c.p])));
     $("roundNote").innerHTML = `A match pays about ${fmt(NY.AVERAGE.coins)} ${WC} and ${fmt(NY.AVERAGE.points, 1)} Wow Points on average, with Lucky Clovers (2 points each) counted in. That opens a Wow Chest about every ${fmt(NY.CHEST_POINTS / NY.AVERAGE.points, 1)} matches, and a chest is worth about ${usd(chest)}. ` +
-      `About 1 match in ${fmt(1 / NY.AVERAGE.bounty)} opens the Bounty Gift stage: ${NY.BOUNTY.map((b) => `${odds(b.p)} for ${b.label}`).join(", ")}.`;
+      `About 1 match in ${fmt(1 / NY.AVERAGE.bounty)} opens the Bounty Gift stage: ${NY.BOUNTY.map((b) => `${odds(b.p)} for ${b.label} (${fmt(b.coins)} ${WC})`).join(", ")}. That's ${fmt(NY.BOUNTY_COINS)} on average.`;
   }
 
   function renderShop(credits, shop) {
@@ -1269,7 +1269,7 @@
       (v.rows.length ? v.rows.map((x) => `<tr><td>${itemIcon(x.item)}${x.item}</td><td>${fmt(x.qty, x.qty < 10 ? 1 : 0)}</td><td>${usdItem(x.unit)}</td><td><b>${usd(x.value)}</b></td></tr>`).join("")
         : `<tr><td colspan="4" class="note">Nothing yet.</td></tr>`) + "</tbody>";
     $("valueNote").innerHTML = (v.unpriced.length ? `Not priced on the masterlist, so not counted: ${v.unpriced.map((x) => `${fmt(x.qty)} ${x.item}`).join(", ")}. ` : "") +
-      `Wow Vouchers and ${WC} themselves aren't counted; their worth is the items they get you. VIP XP, resource chests and crates in the packs, cosmetics, the other daily rewards Year's Renewal doubles, and Bounty Gift prizes aren't counted either. New Voyage paths are assumed fully collected. ` +
+      `Wow Vouchers and ${WC} themselves aren't counted; their worth is the items they get you. VIP XP, resource chests and crates in the packs, cosmetics, and the other daily rewards Year's Renewal doubles aren't counted either. New Voyage paths are assumed fully collected. ` +
       (data.live ? `Prices load live from <a href="${AS.VALUES_PAGE}" target="_blank" rel="noopener">Mira's KS Value Guide masterlist</a>.`
         : `Couldn't load the live <a href="${AS.VALUES_PAGE}" target="_blank" rel="noopener">masterlist</a>, so these are saved prices.`);
   }

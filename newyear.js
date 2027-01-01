@@ -5,12 +5,11 @@
 //
 // Model (from the in-game Rules, Chances of Rewards and Limited Packs screens, 2027-01-01):
 // - A match costs 1 Wow Voucher. It ends with 1 to 8 Snaps or a Bonanza, at the listed rates. 1 to 7 Snaps pay Wow Coins;
-//   8 Snaps and a Bonanza open the Bounty Gift stage instead.
+//   8 Snaps and a Bonanza open the Bounty Gift stage instead, which pays 3,000, 2,000 or 1,000 Wow Coins.
 // - Wow Points: 2 per Snap, 2 per Lucky Clover, 20 for a Bonanza. 50 points open a Wow Chest, which gives one item.
 // - Every voucher used counts toward the Total Wow Voucher Usage Reward milestones.
 //
 // Not known yet:
-// - BOUNTY prizes: the three rates are listed, but not what each set of gems pays. They count as nothing until they're filled in.
 // - How many of the other doubled daily rewards (Hero XP, fireworks, 5m speedups) Year's Renewal adds. They aren't counted.
 // - Shop limits come from the sheet's "limits" column. If one is blank, CHRISTMAS_LIMITS fills in for items the Winter Gift Shop
 //   also had, and the rest have no known limit.
@@ -83,14 +82,15 @@
   ];
   const CLOVERS = [0.20983, 0.38229, 0.20337, 0.13556, 0.04032, 0.01633, 0.0033, 0.00221, 0.00276, 0.00186, 0.00108, 0.00054, 0.00032, 0.00015, 0.00007, 0.00001]; // chance of 0, 1, 2… Lucky Clovers
   const CLOVER_POINTS = 2, CHEST_POINTS = 50;
-  const BOUNTY = [{ label: "3 gold-framed gems", p: 0.3, prize: null }, { label: "3 red gems", p: 0.3, prize: null }, { label: "3 green gems", p: 0.4, prize: null }];
+  const BOUNTY = [{ label: "3 gold-framed gems", p: 0.3, coins: 3000 }, { label: "3 red gems", p: 0.3, coins: 2000 }, { label: "3 green gems", p: 0.4, coins: 1000 }];
   const CHEST = [
     ["Governor Gear Mats Chest", 34, 0.04], ["Truegold", 52, 0.24], ["Artisans Vision", 54, 0.09], ["Charm Design", 52, 0.09], ["Charm Guide", 52, 0.09],
     ["Mythic General Hero Shard", 10, 0.09], ["Lucky Hero Gear Chest", 20, 0.09], ["Forgehammer", 20, 0.09], ["100 XP Enhancement", 36, 0.09], ["1hr General Speed", 42, 0.09],
   ].map(([item, qty, p]) => ({ item, qty, p }));
   const avg = (list, f) => list.reduce((a, x, i) => a + f(x, i), 0);
-  const AVERAGE = { // per match
-    coins: avg(SNAPS, (s) => s.p * s.coins), bounty: avg(SNAPS, (s) => (s.bounty ? s.p : 0)),
+  const BOUNTY_COINS = avg(BOUNTY, (b) => b.p * b.coins); // average of one Bounty Gift
+  const AVERAGE = { // per match; coins include Bounty Gifts
+    coins: avg(SNAPS, (s) => s.p * (s.bounty ? BOUNTY_COINS : s.coins)), bounty: avg(SNAPS, (s) => (s.bounty ? s.p : 0)),
     points: avg(SNAPS, (s) => s.p * s.points) + avg(CLOVERS, (p, n) => p * n * CLOVER_POINTS),
   };
 
@@ -134,12 +134,12 @@
   const draw = (chances, x) => { let i = 0; while (i < chances.length - 1 && x >= chances[i]) x -= chances[i++]; return i; };
   let players = null;
   function simulate() {
-    const snaps = SNAPS.map((s) => s.p);
+    const snaps = SNAPS.map((s) => s.p), gifts = BOUNTY.map((b) => b.p);
     players = Array.from({ length: SIMS }, (_, k) => {
       const rand = rng(1000003 * (k + 1)), coins = new Int32Array(MAX_SIM + 1), points = new Int32Array(MAX_SIM + 1);
       for (let n = 1; n <= MAX_SIM; n++) {
         const s = SNAPS[draw(snaps, rand())];
-        coins[n] = coins[n - 1] + s.coins;
+        coins[n] = coins[n - 1] + (s.bounty ? BOUNTY[draw(gifts, rand())].coins : s.coins);
         points[n] = points[n - 1] + s.points + CLOVER_POINTS * draw(CLOVERS, rand());
       }
       return { coins, points };
@@ -190,8 +190,8 @@
     return Math.round(r * spreeDay(q + 1) + (days - r) * spreeDay(q));
   }
 
-  // Play this many matches in a day → shards. Separate missions, so a 35-match day pays all of them.
-  const ROUNDS = [{ matches: 5, qty: 1 }, { matches: 20, qty: 2 }, { matches: 35, qty: 3 }], ROUND_ITEM = "Mythic General Hero Shard";
+  // Play this many matches in a day → shards. Separate missions, so a 60-match day pays all of them.
+  const ROUNDS = [{ matches: 5, qty: 1 }, { matches: 20, qty: 2 }, { matches: 35, qty: 3 }, { matches: 60, qty: 4 }], ROUND_ITEM = "Mythic General Hero Shard";
   // Shards from n matches spread evenly over the days left.
   function roundShards(n, days) {
     if (!days) return 0;
@@ -328,7 +328,7 @@
   }
 
   window.NY = {
-    EVENT, EVENT_DAYS, COIN, VOUCHER, SHOPS_URL, SHOP_PAGE, SHOP_SNAPSHOT, parseShop, SNAPS, CLOVERS, CHEST_POINTS, BOUNTY, CHEST, AVERAGE, MILESTONES, SPREE, spreeDay, spreeCoins, ROUNDS, ROUND_ITEM, roundShards, DAILY_FREE, DAILY_MISSIONS, FREE_PATH, PACKS,
+    EVENT, EVENT_DAYS, COIN, VOUCHER, SHOPS_URL, SHOP_PAGE, SHOP_SNAPSHOT, parseShop, SNAPS, CLOVERS, CHEST_POINTS, BOUNTY, BOUNTY_COINS, CHEST, AVERAGE, MILESTONES, SPREE, spreeDay, spreeCoins, ROUNDS, ROUND_ITEM, roundShards, DAILY_FREE, DAILY_MISSIONS, FREE_PATH, PACKS,
     LUCK, luck, outcome, vouchers, run, daysOf, owns, pathMax, doubled, limitOf, count, left, spendUSD, withPlan, frontier, cheapest, bestWithin, mixesWithin, extraFor, packItems, coinsFor, shopSpend,
   };
 })();

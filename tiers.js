@@ -302,7 +302,7 @@
 
   // ---------- New Year Event (seasonal): Wow Vouchers (typical luck) → Wow Coins, Wow Chests and milestones, plus the packs' Gems ----------
   // Gems per dollar are about the same in every voucher pack, so the best mix of those is the one with the most vouchers.
-  // It's tried with and without each New Voyage pass, which also carry items. Bounty Gift prizes aren't known: nothing.
+  // It's tried with and without each New Voyage pass, which also carry items.
   function newYear(values, shopCsv) {
     const NY = window.NY, AS = window.AS, V = values || AS.VALUES_SNAPSHOT, live = shopCsv ? NY.parseShop(shopCsv) : [];
     const rate = top3((live.length ? live : NY.SHOP_SNAPSHOT).filter((s) => !s.cosmetic).map((s) => { const v = V[s.item]; return v ? (v.unit * s.qty) / s.tokens : 0; }));
